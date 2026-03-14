@@ -1,12 +1,14 @@
-import { Building2, Network, Layers, GitMerge, BookOpen, Scale, Users } from 'lucide-react';
+import { Building2, Network, Layers, GitMerge, BookOpen, Scale, Users, Workflow, Briefcase } from 'lucide-react';
 
 export const navigation = [
   { id: 'overview', label: 'Overview', icon: BookOpen },
   { id: 'types', label: 'Legal Types', icon: Building2 },
   { id: 'design', label: 'Org Design', icon: Layers },
   { id: 'structures', label: 'Org Structures', icon: Network },
+  { id: 'topologies', label: 'Team Topologies', icon: Workflow },
   { id: 'culture', label: 'Org Culture', icon: Users },
   { id: 'comparisons', label: 'Comparisons', icon: Scale },
+  { id: 'casestudies', label: 'Case Studies', icon: Briefcase },
 ];
 
 export const orgTypes = [
@@ -172,3 +174,194 @@ export const orgCulture = {
     }
   ]
 };
+
+export const teamTopologiesData = {
+  coreConcepts: [
+    {
+      title: "Conway's Law",
+      description: "Organizations design systems that mirror their own communication structures. To build a specific software architecture, you must first design your organization to match it (the 'Inverse Conway Maneuver')."
+    },
+    {
+      title: "Cognitive Load",
+      description: "The amount of mental effort required by a team to understand and operate their part of the system. Team Topologies aims to restrict team responsibilities to match their cognitive capacity."
+    }
+  ],
+  teamTypes: [
+    {
+      id: 'stream',
+      name: 'Stream-aligned Team',
+      color: 'bg-yellow-50 border-yellow-300 text-yellow-900',
+      iconColor: 'text-yellow-600',
+      description: 'Aligned to a flow of work from (usually) a segment of the business domain. They work on a continuous stream of features, delivering value directly to the customer.',
+      characteristics: ['Cross-functional', 'Fast flow', 'Minimal hand-offs']
+    },
+    {
+      id: 'platform',
+      name: 'Platform Team',
+      color: 'bg-blue-50 border-blue-300 text-blue-900',
+      iconColor: 'text-blue-600',
+      description: 'Provides a compelling internal product to accelerate delivery by Stream-aligned teams. They reduce cognitive load by abstracting away infrastructure and complex internal services.',
+      characteristics: ['Internal focus', 'Self-service APIs', 'Treats other teams as customers']
+    },
+    {
+      id: 'enabling',
+      name: 'Enabling Team',
+      color: 'bg-fuchsia-50 border-fuchsia-300 text-fuchsia-900 border-dashed',
+      iconColor: 'text-fuchsia-600',
+      description: 'Composed of specialists in a given technical (or product) domain. They help bridge the capability gap for Stream-aligned teams, facilitating learning and adoption of new tools.',
+      characteristics: ['Mentoring', 'Temporary interaction', 'Research & capability building']
+    },
+    {
+      id: 'complicated',
+      name: 'Complicated-Subsystem Team',
+      color: 'bg-orange-50 border-orange-300 text-orange-900',
+      iconColor: 'text-orange-600',
+      description: 'Responsible for building and maintaining a part of the system that depends heavily on specialist knowledge (e.g., a video codec, a complex mathematical model).',
+      characteristics: ['Deep specialization', 'Shields others from complexity', 'Component-focused']
+    }
+  ],
+  interactionModes: [
+    {
+      name: 'Collaboration',
+      description: 'Working closely together with another team to discover new patterns, APIs, or approaches.',
+      whenToUse: 'High degree of discovery is needed; rapid innovation.',
+      overhead: 'High cognitive load; requires constant communication.'
+    },
+    {
+      name: 'X-as-a-Service',
+      description: 'Consuming or providing something with minimal collaboration. One team provides a service, another consumes it.',
+      whenToUse: 'Predictable delivery; well-defined boundaries and APIs.',
+      overhead: 'Low cognitive load; clear ownership.'
+    },
+    {
+      name: 'Facilitating',
+      description: 'One team helping another team to learn or adopt new approaches, clearing impediments.',
+      whenToUse: 'When a team needs to learn a new technology or overcome a specific hurdle.',
+      overhead: 'Medium cognitive load; requires empathy and teaching skills.'
+    }
+  ]
+};
+
+export const caseStudiesData = [
+  {
+    id: 'apple',
+    name: 'Apple',
+    logoColor: 'bg-slate-800',
+    description: 'Known for its highly centralized, functional organizational structure that prioritizes design and product excellence over financial division metrics.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Centralized, Functional',
+    orgCulture: 'Hierarchy / Clan (Design-led, Secretive, Perfectionist)',
+    teamTopologies: 'Heavy reliance on Complicated-Subsystem teams (hardware/silicon) and Platform teams (iOS/macOS core). Stream-aligned teams exist but are tightly coupled to the functional silos.',
+    structureDetails: 'Unlike most companies its size, Apple does not use a divisional structure. The SVP of Software Engineering oversees ALL software (iPhone, Mac, Watch), not just one product line. This ensures a unified ecosystem but requires intense collaboration at the executive level.'
+  },
+  {
+    id: 'google',
+    name: 'Google (Alphabet)',
+    logoColor: 'bg-blue-600',
+    description: 'A massive conglomerate that restructured into Alphabet to separate its core internet business from its ambitious "moonshot" projects.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Decentralized (Alphabet level), Matrix (Google level)',
+    orgCulture: 'Adhocracy (Data-driven, Psychological Safety, Innovation-focused)',
+    teamTopologies: 'Massive Platform teams (Borg, internal developer platforms) enabling thousands of Stream-aligned product teams. Strong use of Enabling teams for specialized tech like AI/ML.',
+    structureDetails: 'Alphabet acts as a holding company. Google itself operates as a matrix, where engineers might report to a functional engineering manager but work day-to-day within a specific product division (like Search or YouTube).'
+  },
+  {
+    id: 'amazon',
+    name: 'Amazon',
+    logoColor: 'bg-orange-500',
+    description: 'Optimized for extreme scalability and speed, utilizing highly autonomous small teams and strict internal API boundaries.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Decentralized, Divisional',
+    orgCulture: 'Market (Customer Obsession, Frugality, Bias for Action, High-pressure)',
+    teamTopologies: 'The pioneer of the "Two-Pizza Team" (Stream-aligned). Strict "X-as-a-Service" interaction modes mandated by Jeff Bezos (the famous API mandate), forcing teams to act like independent startups.',
+    structureDetails: 'Amazon is divided into massive divisions (AWS, Retail, Devices). Within these, the structure is highly decentralized into small, autonomous teams that own their services end-to-end (build, deploy, operate).'
+  },
+  {
+    id: 'microsoft',
+    name: 'Microsoft',
+    logoColor: 'bg-emerald-600',
+    description: 'Transformed under Satya Nadella from a siloed, competitive environment to a collaborative, platform-first organization.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Matrix / Divisional',
+    orgCulture: 'Clan / Adhocracy (Growth Mindset, Collaborative, Inclusive)',
+    teamTopologies: 'Strong Platform teams (Azure) serving both external customers and internal Stream-aligned teams (Office 365, Xbox).',
+    structureDetails: 'Organized into massive engineering groups (Cloud & AI, Experiences & Devices). It operates as a matrix where functional disciplines (design, engineering) cross-cut the product divisions to ensure consistency.'
+  },
+  {
+    id: 'spotify',
+    name: 'Spotify',
+    logoColor: 'bg-green-500',
+    description: 'Famous for popularizing the "Spotify Model," an agile organizational framework designed to maintain startup speed at scale.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Decentralized, Agile Matrix',
+    orgCulture: 'Adhocracy / Clan (Autonomy, Alignment, Fail Fast)',
+    teamTopologies: 'The direct inspiration for Team Topologies. "Squads" are Stream-aligned teams. "Tribes" are groupings of Squads. "Chapters" are functional Enabling/Guild structures. "Infrastructure" acts as the Platform team.',
+    structureDetails: 'A unique matrix where the primary dimension is the product "Squad" (autonomous, cross-functional). The secondary dimension is the "Chapter" (functional grouping like all iOS devs) for coaching and standard-setting.'
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    logoColor: 'bg-teal-700',
+    description: 'A unique hybrid organization structured to balance the mission of developing safe AGI with the massive capital requirements of AI research.',
+    legalType: 'Capped-Profit (Hybrid Non-Profit/For-Profit)',
+    orgDesign: 'Matrix / Research-Driven',
+    orgCulture: 'Adhocracy / Mission-Driven (AGI Focus, High Talent Density)',
+    teamTopologies: 'Heavy reliance on Complicated-Subsystem teams (core foundation models) and Enabling teams (safety, alignment, policy). Product teams act as Stream-aligned teams built on top of the core model platform.',
+    structureDetails: 'Governed by a Non-Profit Board of Directors that oversees a "Capped-Profit" operating company. This structure theoretically allows the board to prioritize safety over profit, while still raising billions from investors like Microsoft.'
+  },
+  {
+    id: 'sony',
+    name: 'Sony',
+    logoColor: 'bg-black',
+    description: 'A massive global conglomerate spanning electronics, gaming, entertainment, and financial services.',
+    legalType: 'Corporation (Kabushiki gaisha)',
+    orgDesign: 'Highly Divisional (Siloed)',
+    orgCulture: 'Hierarchy / Market (Traditional corporate mixed with global entertainment)',
+    teamTopologies: 'Historically operated with highly isolated Stream-aligned teams (divisions) with duplicated Platform efforts. Recently moving towards shared platforms across gaming and entertainment.',
+    structureDetails: 'Divided into distinct, largely autonomous business units (PlayStation, Pictures, Music, Electronics, Financial Services). These divisions historically operated as separate companies, sometimes even competing with each other.'
+  },
+  {
+    id: 'oracle',
+    name: 'Oracle',
+    logoColor: 'bg-red-600',
+    description: 'An enterprise software giant known for its aggressive sales culture and massive database/cloud infrastructure.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Centralized, Functional / Divisional Hybrid',
+    orgCulture: 'Market (Aggressive, Sales-Driven, Competitive)',
+    teamTopologies: 'Strong Platform teams (Oracle Cloud Infrastructure) supporting various enterprise software streams. Heavy separation between engineering and customer-facing teams.',
+    structureDetails: 'Top-down, sales-oriented structure. Engineering and product development are often separated from the massive, highly incentivized global sales and marketing divisions.'
+  },
+  {
+    id: 'meta',
+    name: 'Meta',
+    logoColor: 'bg-blue-700',
+    description: 'A social media and technology conglomerate built around a "hacker culture" and rapid iteration.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Matrix / Product-Based',
+    orgCulture: 'Adhocracy / Market (Move Fast, Hacker Culture, Data-Obsessed)',
+    teamTopologies: 'Massive Platform teams (infrastructure, internal tools, React) empowering rapid iteration by Stream-aligned feature teams across their various apps.',
+    structureDetails: 'Organized around the "Family of Apps" (Facebook, Instagram, WhatsApp) and "Reality Labs" (VR/AR/Metaverse). Underneath, a massive shared engineering infrastructure supports all product lines.'
+  },
+  {
+    id: 'tsmc',
+    name: 'TSMC',
+    logoColor: 'bg-red-700',
+    description: 'The world\'s most valuable semiconductor foundry, operating with extreme precision and manufacturing discipline.',
+    legalType: 'Corporation (Public)',
+    orgDesign: 'Functional / Process-Driven',
+    orgCulture: 'Hierarchy (Precision, Extreme Discipline, Execution-Focused)',
+    teamTopologies: 'Massive Complicated-Subsystem teams (R&D for new nodes like 3nm/2nm) and Platform teams (Fab operations). They do not design chips, acting entirely as a platform for others.',
+    structureDetails: 'Pure-play foundry model. Highly centralized R&D and manufacturing operations, strictly separated from customer chip design. Optimized entirely for yield, scale, and technological leadership in fabrication.'
+  },
+  {
+    id: 'nvidia',
+    name: 'NVIDIA',
+    logoColor: 'bg-green-600',
+    description: 'The dominant force in AI hardware and software, known for a unique, flat organizational structure driven by its founder.',
+    legalType: 'Corporation (C-Corp)',
+    orgDesign: 'Flat / Matrix ("One Team")',
+    orgCulture: 'Adhocracy / Clan (Speed of Light, No Silos, CEO-Centric)',
+    teamTopologies: 'Highly fluid Stream-aligned teams that form and disband around specific architectures, supported by deep Complicated-Subsystem teams (CUDA, silicon design).',
+    structureDetails: 'Jensen Huang famously has dozens of direct reports (30-40+). The company operates as a single highly integrated team rather than isolated divisions, avoiding silos to build full-stack AI solutions (silicon to software).'
+  }
+];
