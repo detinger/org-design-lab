@@ -1,7 +1,7 @@
 import type { OrganizationDocument, OrgUnit } from '../schema';
 import { analyzeConway, interactionModeOf, isService, isTeamLike, serviceOwners } from '../topology';
 
-export type StudioView = 'org-chart' | 'team-topologies' | 'architecture';
+export type StudioView = 'org-chart' | 'team-topologies' | 'architecture' | 'org-topologies' | 'made' | 'unfix' | 'less' | 'compare';
 
 export type ViewLayout = 'tree' | 'flow' | 'network';
 
@@ -9,6 +9,11 @@ export const STUDIO_VIEWS: Array<{ id: StudioView; label: string; layout: ViewLa
   { id: 'org-chart', label: 'Org chart', layout: 'tree' },
   { id: 'team-topologies', label: 'Team Topologies', layout: 'network' },
   { id: 'architecture', label: 'Architecture', layout: 'flow' },
+  { id: 'org-topologies', label: 'Org Topologies', layout: 'network' },
+  { id: 'made', label: 'MADE', layout: 'network' },
+  { id: 'unfix', label: 'unFIX', layout: 'network' },
+  { id: 'less', label: 'LeSS', layout: 'network' },
+  { id: 'compare', label: 'Compare', layout: 'network' },
 ];
 
 export interface GraphNode {
@@ -113,10 +118,46 @@ function projectArchitecture(doc: OrganizationDocument): ViewGraph {
   return { nodes, edges };
 }
 
+/** unFIX Bases are compound parents; Crews and Forums remain distinct organizational units. */
+function projectUnfix(doc: OrganizationDocument): ViewGraph {
+  const visible = doc.units.filter(unit =>
+    unit.kind === 'base' || unit.kind === 'crew' || unit.kind === 'forum' || Boolean(unit.unfix?.role),
+  );
+  const ids = new Set(visible.map(unit => unit.id));
+  const nodes = visible.map(unit => {
+    const classes = [
+      ...(unit.kind === 'base' ? ['container', 'unfix-base'] : []),
+      ...(unit.kind === 'forum' ? ['unfix-forum'] : []),
+      ...(unit.unfix?.crewType === 'governance' ? ['unfix-governance'] : []),
+      ...(unit.unfix?.role ? [`unfix-${unit.unfix.role}`] : []),
+    ];
+    const node = {
+      ...nodeFor(unit, classes),
+      ttType: unit.unfix?.crewType ?? unit.unfix?.baseType ?? unit.unfix?.forumType ?? unit.unfix?.role,
+    };
+    return unit.kind !== 'base' && unit.unfix?.baseId && ids.has(unit.unfix.baseId)
+      ? { ...node, parent: unit.unfix.baseId }
+      : node;
+  });
+  const edges = doc.relations
+    .filter(relation => ids.has(relation.sourceId) && ids.has(relation.targetId) && relation.kind !== 'reports-to')
+    .map(relation => ({
+      id: relation.id, source: relation.sourceId, target: relation.targetId, kind: relation.kind,
+      label: relation.label ?? relation.kind, classes: [],
+    }));
+  return { nodes, edges };
+}
+
 export function projectView(doc: OrganizationDocument, view: StudioView): ViewGraph {
   switch (view) {
     case 'org-chart': return projectOrgChart(doc);
     case 'team-topologies': return projectTeamTopologies(doc);
     case 'architecture': return projectArchitecture(doc);
+    case 'unfix': return projectUnfix(doc);
+    case 'org-topologies':
+    case 'made':
+    case 'less':
+    case 'compare':
+      return { nodes: [], edges: [] };
   }
 }

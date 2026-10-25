@@ -46,7 +46,7 @@
 
 **Why:** Section 1.2 of PLAN.md requires implementing current terminology with explicit legacy notes. Students may encounter both in their course materials.
 
-**How to apply:** Every Org Topologies cell, tooltip, and exported JSON uses the current codes. A `legacyAlias` field in the data model preserves the historical code for search and notes.
+**How to apply:** Every Org Topologies cell, tooltip, and exported JSON uses the current codes. Legacy codes appear only in explanatory content; they are not stored as canonical mappings.
 
 ---
 
@@ -67,3 +67,13 @@
 **Why:** TypeScript objects are type-checked at build time without a separate compilation step. The content schema is shared with the runtime validation layer and challenge evaluators.
 
 **How to apply:** Every article must satisfy `ConceptArticleSchema`. The `src/data/content-index.ts` file imports all articles and challenges, enabling build-time MiniSearch indexing.
+
+---
+
+## ADR-008: Framework lenses are optional overlays on canonical units
+
+**Decision:** Team Topologies, Org Topologies, unFIX, and LeSS fields are optional overlays on the same `OrgUnit` identities. No projection auto-converts one framework into another, and missing evidence is rendered as an explicit unmapped or insufficient-data state.
+
+**Why:** The frameworks use different units of analysis and are not interchangeable taxonomies. Automatic conversion would manufacture unsupported facts and make edits in one lens corrupt another.
+
+**How to apply:** Commands patch only their owned fields, comparison reads each overlay independently, and cross-framework tests assert that creating a Crew, mandate mapping, product, or backlog preserves unrelated reporting and relation data.

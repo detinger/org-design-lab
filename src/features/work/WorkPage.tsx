@@ -16,6 +16,7 @@ import {
 } from '@/lib/persistence/db';
 import { exportDocumentAsJson, importDocumentFromFile } from '@/lib/io/exportImport';
 import { functionalItSample } from '@/data/cases/functional-it-sample';
+import { phase5Saas } from '@/data/cases/phase5-saas';
 import type { OrganizationDocument } from '@/domain/organization/schema';
 
 import styles from './Work.module.css';
@@ -58,6 +59,12 @@ export default function WorkPage() {
     await saveDocument(functionalItSample);
     loadDocument(functionalItSample);
     navigate(`/studio/${functionalItSample.id}`);
+  }, [loadDocument, navigate]);
+
+  const handleLoadFrameworkSample = useCallback(async () => {
+    await saveDocument(phase5Saas);
+    loadDocument(phase5Saas);
+    navigate(`/studio/${phase5Saas.id}?view=compare`);
   }, [loadDocument, navigate]);
 
   const handleDelete = useCallback(async (id: string, name: string) => {
@@ -104,6 +111,10 @@ export default function WorkPage() {
           <Button variant="ghost" size="sm" onClick={handleLoadSample}>
             <FolderOpen size={14} style={{ marginRight: 4 }} />
             Load Sample
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleLoadFrameworkSample}>
+            <FolderOpen size={14} style={{ marginRight: 4 }} />
+            Load Framework Sample
           </Button>
           <Button variant="primary" onClick={() => { setNewName(''); setNewNameError(''); setNewDialogOpen(true); }}>
             <Plus size={14} style={{ marginRight: 4 }} />

@@ -7,6 +7,27 @@ const TT_SOURCE = {
   sourceType: 'official' as const,
 };
 
+const OT_SOURCE = {
+  title: 'Org Topologies glossary and 4×4 map',
+  authorOrOrganization: 'Org Topologies',
+  url: 'https://www.orgtopologies.com/glossary',
+  sourceType: 'official' as const,
+};
+
+const UNFIX_SOURCE = {
+  title: 'unFIX Crew Types, Base Types, and Forum Types',
+  authorOrOrganization: 'unFIX',
+  url: 'https://unfix.com/crew-types',
+  sourceType: 'official' as const,
+};
+
+const LESS_SOURCE = {
+  title: 'The LeSS Rules',
+  authorOrOrganization: 'The LeSS Company',
+  url: 'https://less.works/less/rules',
+  sourceType: 'official' as const,
+};
+
 const FAYOL_SOURCE = {
   title: 'Administration industrielle et générale',
   authorOrOrganization: 'Fayol, H.',
@@ -745,6 +766,139 @@ Little's Law: L = λ × W  →  W = L ÷ λ`,
     sources: [TT_SOURCE],
     modelAnswer: 'Replace both collaborations with Cloud Platform → Claims and Cloud Platform → Policy Admin X-as-a-Service relations describing a self-service deployment path and its service level. A collaboration may remain where something new is being discovered (e.g. migration tooling with Claims), bounded by a date. Before switching, the platform needs documentation, a golden path and a support channel.',
     timeTargetMinutes: 15,
+  },
+
+  // ── C14 ─ Intermediate ────────────────────────────────────────────────────────
+  {
+    id: 'c14-unfix-composition',
+    code: 'C14',
+    title: 'Compose an unFIX Base with Crews and a Forum',
+    version: 1,
+    type: 'graph-edit',
+    difficulty: 'intermediate',
+    tags: ['unFIX', 'Base', 'Crew', 'Forum'],
+    summary: 'Turn an unlabeled structural shell into a coherent unFIX Base with explicit Crew types, governance, and Forum participation.',
+    instructions: [
+      'Open the unFIX view. Edit the Base, three Crews, Forum, and Chief to set their unFIX properties.',
+      'Every Crew and Forum belongs to the Digital Base. Use exactly one Governance Crew.',
+      'Add at least one member-of relation into the Technology Forum so participation is explicit.',
+    ],
+    initialDocumentId: 'c14-starter',
+    referenceDocumentId: 'c14-reference',
+    studioView: 'unfix',
+    rubric: [
+      { id: 'assigned', description: 'Every Crew has a Base and Crew type', weight: 35, grading: 'deterministic', evaluator: 'unfixCrewsAssigned', rationale: 'An untyped or unassigned Crew cannot be interpreted in the compound organization.' },
+      { id: 'governance', description: 'The Base has exactly one Governance Crew', weight: 35, grading: 'deterministic', evaluator: 'unfixExactlyOneGovernance', rationale: 'unFIX places the management team in one Governance Crew per Base.' },
+      { id: 'forum', description: 'The Forum has an explicit participant', weight: 30, grading: 'deterministic', evaluator: 'unfixForumsParticipated', rationale: 'A Forum is a cross-Crew discussion and decision space, so participation must be modeled.' },
+      { id: 'roles', description: 'Explain why Chief, Captain, and Chair are roles rather than synonyms', weight: 0, grading: 'self-reflection', rationale: 'The Chief manages the Base, a Captain leads a Crew mission, and a Chair convenes a Forum.' },
+    ],
+    hints: [
+      { level: 1, text: 'The Direction Crew is the management team, so it is the Governance Crew. The Platform and Customer Value Crews have different Crew types.' },
+      { level: 2, text: 'A Forum is not another line-management team. Add a member-of relation from a Crew or role to the Forum.' },
+    ],
+    expectedConceptIds: ['unfix'],
+    sources: [UNFIX_SOURCE],
+    modelAnswer: 'Use one Fully Integrated Digital Base containing a Governance Crew, Value Stream Crew, Platform Crew, and Technological Forum. Put the Chief in the Governance Crew and add relevant Crew participants to the Forum. The Forum coordinates a concern without becoming a second reporting structure.',
+    timeTargetMinutes: 20,
+  },
+
+  // ── C15 ─ Intermediate ────────────────────────────────────────────────────────
+  {
+    id: 'c15-org-topologies-map',
+    code: 'C15',
+    title: 'Map four mandates on the Org Topologies 4×4',
+    version: 1,
+    type: 'graph-edit',
+    difficulty: 'intermediate',
+    tags: ['Org Topologies', 'mandates', '4×4'],
+    summary: 'Use work evidence—not team names—to place four different mandates in the current 4×4 map.',
+    instructions: [
+      'Open the Org Topologies view and read each unit mission.',
+      'Edit each unit: set its current skills and work mandates, add a rationale, and record at least one evidence statement.',
+      'Keep current codes separate from target aspirations; this challenge maps the current state only.',
+    ],
+    initialDocumentId: 'c15-starter',
+    referenceDocumentId: 'c15-reference',
+    studioView: 'org-topologies',
+    rubric: [
+      { id: 'cells', description: 'All four units are placed in cells consistent with their missions', weight: 65, grading: 'deterministic', evaluator: 'orgTopologiesCodesMatch', params: { expected: { 'c15-helpdesk': 'TASKS-1', 'c15-api': 'CAPS-2', 'c15-checkout': 'PART-3', 'c15-market': 'WHOLE-4' } }, rationale: 'The two axes describe observed skills and work mandates; the current row-name codes avoid legacy terminology.' },
+      { id: 'evidence', description: 'Every placement has a rationale and evidence', weight: 35, grading: 'deterministic', evaluator: 'orgTopologiesEvidencePresent', params: { unitIds: ['c15-helpdesk', 'c15-api', 'c15-checkout', 'c15-market'] }, rationale: 'A placement without evidence should remain unknown rather than become false precision.' },
+    ],
+    hints: [
+      { level: 1, text: 'The four missions form a deliberate diagonal: functional tasks, multi-skilled capability, end-to-end partial solution, expanding whole solution.' },
+      { level: 2, text: 'Current codes are TASKS/CAPS/PART/WHOLE plus skills level 1–4. Older letter-number codes are legacy.' },
+    ],
+    expectedConceptIds: ['org-topologies'],
+    sources: [OT_SOURCE],
+    modelAnswer: 'Helpdesk = TASKS-1; API Capability = CAPS-2; Checkout Slice = PART-3; New Market = WHOLE-4. Each is supported by a mission/work observation. These are current-state claims, not a maturity ranking or a demand that every unit move to the top-right.',
+    timeTargetMinutes: 20,
+  },
+
+  // ── C16 ─ Advanced ────────────────────────────────────────────────────────────
+  {
+    id: 'c16-made-experiments',
+    code: 'C16',
+    title: 'Turn target mandates into MADE experiments',
+    version: 1,
+    type: 'graph-edit',
+    difficulty: 'advanced',
+    tags: ['Org Topologies', 'MADE', 'experiments'],
+    summary: 'Separate current and target mappings, then connect the proposed movement to a measurable, safe-to-try change experiment.',
+    instructions: [
+      'Open MADE. Set target placements for Helpdesk (CAPS-2), API Capability (PART-3), and Checkout Slice (WHOLE-3).',
+      'Add one or more change experiments covering all three units. Each needs a hypothesis, measure, and safe-to-try boundary.',
+      'Move the MADE stage to Elevate when the experiment is ready to run.',
+    ],
+    initialDocumentId: 'c16-starter',
+    referenceDocumentId: 'c16-reference',
+    studioView: 'made',
+    rubric: [
+      { id: 'targets', description: 'Target mandates encode the intended direction without overwriting current state', weight: 55, grading: 'deterministic', evaluator: 'madeTargetsMatch', params: { expected: { 'c15-helpdesk': 'CAPS-2', 'c15-api': 'PART-3', 'c15-checkout': 'WHOLE-3' } }, rationale: 'Current observations and target hypotheses must remain separately inspectable.' },
+      { id: 'experiments', description: 'Safe-to-try change experiments cover all target units', weight: 45, grading: 'deterministic', evaluator: 'madeExperimentsCoverUnits', params: { unitIds: ['c15-helpdesk', 'c15-api', 'c15-checkout'] }, rationale: 'A design becomes testable when it names a hypothesis, measure, scope, and rollback boundary.' },
+      { id: 'causality', description: 'Explain what evidence would falsify the target hypothesis', weight: 0, grading: 'self-reflection', rationale: 'A MADE experiment should permit learning, including evidence that the target is wrong.' },
+    ],
+    hints: [
+      { level: 1, text: 'Double-click a row or use Edit Unit to set target skills/work separately from the current mapping.' },
+      { level: 2, text: 'A safe experiment bounds time and scope, identifies a measure, and says when to stop or roll back.' },
+    ],
+    expectedConceptIds: ['org-topologies'],
+    sources: [OT_SOURCE, { title: 'The MADE Approach', authorOrOrganization: 'Org Topologies', url: 'https://www.orgtopologies.com/made', sourceType: 'official' }],
+    modelAnswer: 'Keep current cells intact and record targets of CAPS-2, PART-3, and WHOLE-3. A six-week pilot on one journey could test whether broader authority reduces blocked days and lead time while escaped defects stay within a threshold. A rollback condition prevents the target from becoming an irreversible reorganization.',
+    timeTargetMinutes: 25,
+  },
+
+  // ── C17 ─ Advanced ────────────────────────────────────────────────────────────
+  {
+    id: 'c17-less-feature-teams',
+    code: 'C17',
+    title: 'Replace component teams with a LeSS product design',
+    version: 1,
+    type: 'graph-edit',
+    difficulty: 'advanced',
+    tags: ['LeSS', 'feature teams', 'Product Backlog'],
+    summary: 'Redesign four component teams around one shared product without creating separate team backlogs.',
+    instructions: [
+      'Open the LeSS view and edit the Claims Product: record one Product Backlog, one Product Owner, and a common Sprint.',
+      'Edit all four teams into feature teams mapped to that same product.',
+      'Rename or rewrite team missions so they no longer promise ownership of only one technical component.',
+    ],
+    initialDocumentId: 'c17-starter',
+    referenceDocumentId: 'c17-reference',
+    studioView: 'less',
+    rubric: [
+      { id: 'product', description: 'One Product Backlog, Product Owner, and common Sprint are recorded', weight: 45, grading: 'deterministic', evaluator: 'lessProductConfigured', params: { productId: 'c17-product' }, rationale: 'LeSS organizes around one product rather than a federation of team backlogs.' },
+      { id: 'teams', description: 'At least four feature teams share the product and no component team remains', weight: 40, grading: 'deterministic', evaluator: 'lessFeatureTeams', params: { productId: 'c17-product', minimum: 4 }, rationale: 'Feature teams reduce component hand-offs by delivering customer-centric work across components.' },
+      { id: 'consistent', description: 'LeSS consistency checks pass', weight: 15, grading: 'deterministic', evaluator: 'lessConsistent', rationale: 'The product-level facts and team mappings must agree.' },
+      { id: 'transition', description: 'Identify one skill-development risk in the component-to-feature-team transition', weight: 0, grading: 'self-reflection', rationale: 'Relabeling teams does not instantly create cross-component skills.' },
+    ],
+    hints: [
+      { level: 1, text: 'Use Edit product in the LeSS view for product-level facts, then Edit Unit for each team.' },
+      { level: 2, text: 'A feature team is long-lived and cross-functional enough to deliver end-customer features—not a temporary project group or a renamed component team.' },
+    ],
+    expectedConceptIds: ['less'],
+    sources: [LESS_SOURCE],
+    modelAnswer: 'Configure Claims as one product with one Product Backlog, one Product Owner, and a shared Sprint. Convert Web, API, Data, and QA component teams into cross-functional feature teams drawing work from the same backlog. The difficult transition is skill broadening and shared code ownership, so use mentoring and gradual work selection rather than changing names alone.',
+    timeTargetMinutes: 25,
   },
 
   // ── C19 ─ Advanced ────────────────────────────────────────────────────────────

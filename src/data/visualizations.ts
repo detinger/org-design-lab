@@ -30,6 +30,36 @@ export const VISUALIZATIONS: VisualizationRecipe[] = [
     to: '/studio?sample=ecommerce-initial&view=architecture',
   },
   {
+    id: 'org-topologies-map',
+    title: 'Org Topologies 2×2 and 4×4 mandate map',
+    description: 'Inspect all 16 current cell codes, toggle current and target state, and edit rationale, evidence, and strategic fit.',
+    to: '/studio?sample=phase5-nimbus&view=org-topologies',
+  },
+  {
+    id: 'made-workspace',
+    title: 'MADE change-experiment workspace',
+    description: 'Compare current and target mandates, then inspect or edit measurable safe-to-try change experiments.',
+    to: '/studio?sample=phase5-nimbus&view=made',
+  },
+  {
+    id: 'unfix-view',
+    title: 'unFIX Base, Crew, Forum, and roles graph',
+    description: 'Explore three compound Bases with typed Crews, Forums, Governance Crews, and explicit role relationships.',
+    to: '/studio?sample=phase5-nimbus&view=unfix',
+  },
+  {
+    id: 'less-view',
+    title: 'LeSS product and Requirement Area view',
+    description: 'Inspect one shared Product Backlog, Product Owner, common Sprint, feature teams, and LeSS Huge Requirement Areas.',
+    to: '/studio?sample=phase5-nimbus&view=less',
+  },
+  {
+    id: 'framework-compare',
+    title: 'Same-project framework comparison',
+    description: 'Compare Team Topologies, Org Topologies, unFIX, and LeSS mappings without manufacturing equivalence where data is missing.',
+    to: '/studio?sample=phase5-nimbus&view=compare',
+  },
+  {
     id: 'timeline',
     title: 'Historical timeline',
     description: 'See where this idea sits among overlapping schools of management thought.',

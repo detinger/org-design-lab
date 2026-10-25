@@ -6,6 +6,11 @@ const EXPLANATIONS: Record<StudioView, string> = {
   'org-chart': 'Formal reporting lines only. A reporting line says who manages whom — not who depends on or works with whom.',
   'team-topologies': 'Teams by purpose and how they interact. Shape and border show the team type; line style shows the interaction mode. Orange arrows are blocking hand-offs ("waits for").',
   architecture: 'Services grouped inside the team that owns them. Blue arrows cross a team boundary with an agreed interaction; red dashed arrows cross one without any — a Conway mismatch.',
+  'org-topologies': 'A mandate map: skills run left to right and work runs bottom to top. Current and target placements are kept separate.',
+  made: 'MADE links present evidence to a target hypothesis and a safe-to-try change experiment: Map, Assess, Design, Elevate.',
+  unfix: 'Bases contain Crews and Forums. The highlighted Governance Crew carries management responsibility; role diamonds show Chief, Captain, or Chair.',
+  less: 'Product-level view of the single Product Backlog, Product Owner, common Sprint, feature teams, and optional LeSS Huge Requirement Areas.',
+  compare: 'The same canonical units shown through four lenses. Missing mappings remain explicit as insufficient data.',
 };
 
 type Item = { label: string; swatch: React.ReactNode };
@@ -40,6 +45,16 @@ const ITEMS: Record<StudioView, Item[]> = {
     { label: 'Cross-team, supported', swatch: line('--primary', 'solid') },
     { label: 'Cross-team, no interaction', swatch: line('--error', 'dashed') },
   ],
+  'org-topologies': [],
+  made: [],
+  unfix: [
+    { label: 'Base (container)', swatch: box('--bg-subtle', '--primary', { width: 24 }) },
+    { label: 'Crew', swatch: box('--org-stream-aligned-soft', '--org-stream-aligned') },
+    { label: 'Forum', swatch: box('--org-enabling-soft', '--org-enabling', { borderRadius: '50%', borderStyle: 'dashed' }) },
+    { label: 'Governance Crew', swatch: box('--bg-elevated', '--warning', { borderWidth: 3 }) },
+  ],
+  less: [],
+  compare: [],
 };
 
 const STORAGE_KEY = 'org-design-lab:legend-open';

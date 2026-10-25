@@ -471,6 +471,171 @@
   border-radius: var(--radius);
 }
 
+/* ─── Phase 5 framework workspaces ─────────────────────────── */
+.frameworkSurface {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 10px 120px;
+  color: var(--text);
+}
+
+.frameworkHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.frameworkHeader h2,
+.productPanel h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.frameworkHeader p,
+.productPanel p,
+.frameworkCard p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.goalBanner {
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.otGrid {
+  display: grid;
+  gap: 5px;
+  min-width: 760px;
+  align-items: stretch;
+}
+
+.otCell {
+  min-height: 104px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.otCode {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.otRowLabel,
+.otColumnLabel,
+.otAxisLabel,
+.otBottomLabel {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.otRowLabel { align-self: center; text-align: right; padding-right: 6px; }
+.otColumnLabel { text-align: center; padding: 5px; }
+.otAxisLabel { margin: 0 0 5px 2px; }
+.otBottomLabel { margin: 3px 0 16px 96px; text-align: center; }
+
+.unitCard,
+.teamTile {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+  padding: 6px 8px;
+  text-align: left;
+  margin-bottom: 5px;
+}
+
+.unitCard span,
+.teamTile span { color: var(--text-muted); font-size: 10px; }
+.unitCard:hover,
+.teamTile:hover { background: var(--primary-soft); }
+.emptyCell { color: var(--text-subtle); font-size: 11px; font-style: italic; }
+
+.frameworkSection { margin-top: 18px; }
+.frameworkSection h3 { font-size: 14px; margin: 0 0 8px; }
+.frameworkSection ul { margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.6; }
+.frameworkFootnote { color: var(--text-muted); font-size: 12px; line-height: 1.5; margin-top: 18px; }
+.frameworkEmpty { display: grid; place-items: center; min-height: 240px; color: var(--text-muted); }
+
+.chipList { display: flex; gap: 6px; flex-wrap: wrap; }
+.dataChip { border: 1px solid var(--border); border-radius: 100px; background: var(--bg-elevated); color: var(--text); padding: 4px 9px; cursor: pointer; }
+
+.madeSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.madeSteps button {
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 9px;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.madeSteps button[aria-current="step"] { border-color: var(--primary); background: var(--primary-soft); color: var(--text); font-weight: 650; }
+
+.frameworkTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.frameworkTable caption { text-align: left; font-weight: 650; padding: 8px 0; }
+.frameworkTable th,
+.frameworkTable td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+.frameworkTable thead th { color: var(--text-muted); background: var(--bg-subtle); }
+.insufficient { color: var(--text-muted); font-style: italic; }
+
+.cardGrid,
+.areaGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.frameworkCard,
+.productPanel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); padding: 12px; }
+.productPanel { margin-bottom: 14px; }
+.cardTitle { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
+.factGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 7px; margin: 12px 0; }
+.factGrid div { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px; }
+.factGrid dt { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+.factGrid dd { font-size: 12px; margin: 3px 0 0; }
+.teamLane { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 7px; margin: 12px 0; }
+.teamTile[data-team-type="component"] { border-style: dashed; border-color: var(--warning); }
+
 /* ─── Narrow screens: stack inspector under canvas ──────────── */
 @media (max-width: 1024px) {
   .body {
@@ -487,4 +652,6 @@
   .legend {
     max-width: calc(100% - 48px);
   }
+
+  .frameworkHeader { flex-direction: column; }
 }

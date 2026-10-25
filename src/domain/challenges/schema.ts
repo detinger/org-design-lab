@@ -55,6 +55,8 @@ export interface ChallengeDefinition {
   initialDocumentId?: string;
   /** A valid redesign shown on request; other designs can also score fully */
   referenceDocumentId?: string;
+  /** Preferred Studio projection for graph-edit challenges. */
+  studioView?: 'org-chart' | 'team-topologies' | 'architecture' | 'org-topologies' | 'made' | 'unfix' | 'less' | 'compare';
   /** Inline quiz or matching data for non-graph challenges */
   exerciseData?: ExerciseScenario;
   rubric: RubricCriterion[];

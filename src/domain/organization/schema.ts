@@ -44,6 +44,29 @@ export type UnfixCrewType =
   | 'partnership'
   | 'governance';
 
+export type UnfixBaseType =
+  | 'fully-integrated'
+  | 'strongly-aligned'
+  | 'loosely-aligned'
+  | 'fully-segregated';
+
+export type UnfixForumType =
+  | 'business-model'
+  | 'channel'
+  | 'customer-journey'
+  | 'functional'
+  | 'market'
+  | 'organizational'
+  | 'product'
+  | 'regional'
+  | 'seasonal'
+  | 'technological';
+
+export type UnfixRole = 'chief' | 'captain' | 'chair';
+
+export type LessTeamType = 'feature' | 'component';
+export type OrgTopologiesFit = 'aligned' | 'partial' | 'misaligned' | 'unknown';
+
 export type OrgTopologiesSkillsLevel = 1 | 2 | 3 | 4;
 export type OrgTopologiesWorkLevel = 1 | 2 | 3 | 4;
 
@@ -84,11 +107,25 @@ export interface OrgUnit {
     rationale: string;
     evidence: string[];
     assessmentVersion: string;
+    strategyFit?: OrgTopologiesFit;
+    targetSkillsMandate?: OrgTopologiesSkillsLevel;
+    targetWorkMandate?: OrgTopologiesWorkLevel;
+    targetRationale?: string;
   };
   unfix?: {
     crewType?: UnfixCrewType;
     baseId?: string;
+    baseType?: UnfixBaseType;
+    forumType?: UnfixForumType;
+    role?: UnfixRole;
+    /** @deprecated Preserved for documents created before role was explicit. */
     isCaptain?: boolean;
+  };
+  less?: {
+    teamType: LessTeamType;
+    productId: string;
+    requirementAreaId?: string;
+    rationale?: string;
   };
   tags: string[];
   metadata?: Record<string, string | number | boolean | null>;
@@ -115,6 +152,10 @@ export interface ProductArea {
   productId: string;
   name: string;
   description?: string;
+  /** An Area Backlog is a customer-centric view into the one Product Backlog. */
+  areaBacklogId?: string;
+  areaProductOwnerUnitId?: string;
+  /** @deprecated Read for backward compatibility; use areaBacklogId. */
   productBacklogId?: string;
 }
 
@@ -123,6 +164,8 @@ export interface Product {
   name: string;
   vision?: string;
   backlogId?: string;
+  productOwnerUnitId?: string;
+  commonSprint?: boolean;
 }
 
 export interface ValueStream {
@@ -150,6 +193,20 @@ export interface DesignIntent {
   strategicGoal?: string;
   targetOutcomes?: string[];
   constraints?: string[];
+  orgTopologies?: {
+    madeStage: 'map' | 'assess' | 'design' | 'elevate';
+    experiments: ChangeExperiment[];
+  };
+}
+
+export interface ChangeExperiment {
+  id: string;
+  title: string;
+  hypothesis: string;
+  unitIds: string[];
+  measure: string;
+  safeToTry: string;
+  status: 'proposed' | 'running' | 'complete';
 }
 
 export interface Annotation {

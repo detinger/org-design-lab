@@ -7,6 +7,7 @@ import { Callout } from '@/components/ui/Callout';
 const CASES_PREVIEW = [
   { id: 'campus-it', title: 'Campus IT Service Desk', scale: '20–35 staff', status: 'planned' },
   { id: 'ecommerce-platform', title: 'E-commerce Platform', scale: '80–120 staff', status: 'available' },
+  { id: 'nimbus-frameworks', title: 'Nimbus Multi-Framework SaaS', scale: '46 modeled units', status: 'available' },
   { id: 'saas-startup-scaling', title: 'SaaS Startup Scaling', scale: '12 → 90 staff', status: 'planned' },
   { id: 'ai-augmented-division', title: 'AI-Augmented Product Division', scale: '60–100 staff', status: 'planned' },
   { id: 'platform-team-overload', title: 'Platform Team Overload', scale: '45–100 staff', status: 'planned' },
@@ -22,8 +23,7 @@ export default function CasesPage() {
       </p>
 
       <Callout variant="info" title="Case library in progress">
-        The flagship E-commerce case is available, with an initial design, a reference redesign and linked
-        challenges. The other cases are planned for Phase 8.
+        The E-commerce redesign and Nimbus multi-framework cases are available. The other cases are planned for Phase 8.
       </Callout>
 
       <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>

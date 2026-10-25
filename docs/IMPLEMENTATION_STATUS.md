@@ -1,7 +1,7 @@
 # Implementation Status
 
 **Last updated:** 2026-10-25
-**Current phase:** Phase 7 complete — Phase 5 (Org Topologies, unFIX, LeSS) remains deferred at the owner's request; next: Phase 5 or 8
+**Current phase:** Phase 5 and Phase 7 complete; next: Phase 8
 
 ---
 
@@ -21,10 +21,10 @@
 - [x] Domain validation: `src/domain/organization/validation.ts` (Zod schemas)
 
 ### In Progress
-- [ ] Confirm framework terminology versions (Org Topologies TASKS-1/WHOLE-4, unFIX v2, LeSS current)
+- [x] Confirm framework terminology versions (Org Topologies TASKS-1/WHOLE-4, current unFIX pattern library, LeSS rules dated November 2024)
 
 ### Known Issues / Limitations
-- Org Topologies legacy-to-current term mapping is noted but not yet verified against official sources
+- Framework facts used in Phase 5 are recorded in `docs/PHASE5_PROVENANCE.md`; re-review when an upstream framework changes
 - `package-lock.json` will be generated on first `npm install`
 
 ---
@@ -95,7 +95,7 @@
 ### Open items / known issues
 - [x] Graded challenges linked from articles (done in Phase 4 for Team Topologies / Conway concepts)
 - [ ] Verify the 6 new `draft` articles against primary sources and promote to `verified`
-- [ ] Org Topologies legacy (Y0/C3) ↔ current (TASKS-1…WHOLE-4) mapping still unverified (from Phase 0)
+- [x] Org Topologies current 4×4 terminology verified; legacy codes are labeled separately and never used as canonical codes
 - [ ] Idea graph (Cytoscape concept network) not built — not required by the Phase 3 gate
 - [x] ESLint flat config and React Hooks rules added during Phase 7; `npm run lint` and `npm run check` run normally
 - [ ] Studio chunk is ~565 kB (Cytoscape); consider code-splitting later
@@ -133,7 +133,27 @@
 
 ## Phase 5 — Org Topologies, unFIX and LeSS
 
-**Skipped for now at the project owner's request (2026-10-25); Phase 6 was done first.** Not started.
+### Completed
+- [x] Canonical, additive schema fields for current/target Org Topologies mandates, strategy fit, unFIX Base/Crew/Forum/roles, LeSS products/feature teams/Requirement Areas, and MADE experiments
+- [x] Accessible Org Topologies 2×2 and 4×4 views with all 16 current codes, rationale/evidence editing, goal fit, target state, and explicit unmapped state
+- [x] MADE workspace with separate current/target cells, selectable stage, and editable measurable safe-to-try experiments
+- [x] unFIX compound graph with Base containment, seven Crew types, ten Forum types, Governance Crew highlighting, and Chief/Captain/Chair relationships
+- [x] LeSS product workspace with one Product Backlog/Product Owner/common Sprint, feature/component teams, and LeSS Huge Requirement Area views
+- [x] Same-project comparison table across Team Topologies, Org Topologies, unFIX, and LeSS; missing claims show “Insufficient data”
+- [x] 46-unit Nimbus case: 16 Crew identities span all 16 OT cells and remain the same identities in TT, unFIX, LeSS, and comparison views
+- [x] C14–C17 graph challenges with deterministic evaluators, starter documents, and 100%-scoring reference documents
+- [x] Additive schema-v1 migration of legacy `isCaptain` and `productBacklogId` aliases; cross-reference validation covers Base, product, Requirement Area, product-owner, area-owner, and experiment references
+
+### Exit Gate Status
+- [x] Unit coverage verifies all 16 OT codes, unFIX acyclic containment/governance and Crew–Forum JSON round-trip, LeSS unsupported-combination diagnostics, 46 stable unit identities, and non-corrupting Crew/product commands
+- [x] Reference solutions for C14–C17 score 100; starters remain below 60
+- [x] Framework terminology and modeling decisions documented from official primary sources in `docs/PHASE5_PROVENANCE.md`
+- [x] Browser coverage edits a new Crew with TT/OT/unFIX fields, finds the same identity in all three views, preserves the shared backlog on export, and verifies all four Phase 5 reference challenges; full Playwright suite 13/13
+- [x] Final gates: 155 unit tests, typecheck, lint, production build, content validation, and 24-scenario validation all pass
+
+### Open items
+- [ ] Large-graph performance beyond the 46-unit reference case remains part of the Phase 9 200–500-node audit
+- [ ] LeSS consistency checks diagnose supported structural facts; they do not claim process conformance from a diagram alone
 
 ---
 
@@ -165,8 +185,8 @@
 ## Phase 7 — Challenge engine, cultural and classical depth
 
 ### Completed
-- [x] **20 working challenges**: C01–C13, C19–C24, plus the flagship checkout redesign. C14–C18 remain coupled to the deferred Phase 5/VSM work rather than being shipped as placeholders.
-- [x] All 20 challenges have deterministic checks; 10 also include explicit self-reflection criteria. Mechanics cover classify/match, culture scenarios, model diagnosis, constrained graph redesign, experiment-and-infer reasoning, case recommendation, and evidence critique.
+- [x] **24 working challenges**: C01–C17, C19–C24, plus the flagship checkout redesign. C18 remains coupled to future VSM editing work rather than being shipped as a placeholder.
+- [x] All 24 challenges have deterministic checks; several also include explicit self-reflection criteria. Mechanics cover classify/match, culture scenarios, model diagnosis, constrained graph redesign, experiment-and-infer reasoning, case recommendation, and evidence critique.
 - [x] Inline quiz and matching renderers with multi-select support, per-criterion explanations, hints without score penalties, model answers, and local reflection notes.
 - [x] `ChallengeAttempt` history in IndexedDB (database v2), best-score/completion indicators on the catalogue, and a confirmed local reset that removes checks, reflection, and the graph working copy.
 - [x] Five original interactive visualizations: Schein iceberg, Competing Values Framework quadrant, Westrum comparison, span-of-control explorer, and organisation-structure gallery. All are routed through `/viz/:vizId`, linked from relevant articles, and have text/table alternatives.
@@ -174,12 +194,12 @@
 - [x] ESLint 9 flat configuration plus React Hooks rules; removed the stale lint blocker and cleaned the pre-existing unused imports it exposed.
 
 ### Exit Gate Status
-- [x] 20 fully data-backed challenges; all 20 objectively check at least one criterion, and subjective decisions remain explicitly self-assessed.
+- [x] 24 fully data-backed challenges; all 24 objectively check at least one criterion, and subjective decisions remain explicitly self-assessed.
 - [x] Reference graph solutions and every configured inline answer key score 100 in tests; graph starters do not already pass.
 - [x] Browser coverage verifies inline grading/history/reset, all five visualization routes and controls, and 390px horizontal fit.
 
 ### Open items
-- [ ] C14–C18 (unFIX, Org Topologies, MADE, LeSS, VSM) await the corresponding Phase 5/VSM editors and canonical fields.
+- [ ] C18 (VSM) awaits the corresponding VSM editor and canonical fields; C14–C17 are complete.
 - [ ] C10, C11, and C19 are deterministic scenario calculations, not yet submissions from the live simulation engine.
 
-### Next: Phase 5 (deferred) or Phase 8 — case library and synthesis
+### Next: Phase 8 — case library and synthesis

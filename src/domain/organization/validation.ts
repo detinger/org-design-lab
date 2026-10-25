@@ -24,6 +24,15 @@ const unfixCrewTypes = [
   'experience', 'partnership', 'governance',
 ] as const;
 
+const unfixBaseTypes = [
+  'fully-integrated', 'strongly-aligned', 'loosely-aligned', 'fully-segregated',
+] as const;
+
+const unfixForumTypes = [
+  'business-model', 'channel', 'customer-journey', 'functional', 'market',
+  'organizational', 'product', 'regional', 'seasonal', 'technological',
+] as const;
+
 const mandateLevel = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 
 export const OrgUnitSchema = z.object({
@@ -55,11 +64,24 @@ export const OrgUnitSchema = z.object({
     rationale: z.string().min(1),
     evidence: z.array(z.string()),
     assessmentVersion: z.string().min(1),
+    strategyFit: z.enum(['aligned', 'partial', 'misaligned', 'unknown']).optional(),
+    targetSkillsMandate: mandateLevel.optional(),
+    targetWorkMandate: mandateLevel.optional(),
+    targetRationale: z.string().optional(),
   }).optional(),
   unfix: z.object({
     crewType: z.enum(unfixCrewTypes).optional(),
     baseId: z.string().optional(),
+    baseType: z.enum(unfixBaseTypes).optional(),
+    forumType: z.enum(unfixForumTypes).optional(),
+    role: z.enum(['chief', 'captain', 'chair']).optional(),
     isCaptain: z.boolean().optional(),
+  }).optional(),
+  less: z.object({
+    teamType: z.enum(['feature', 'component']),
+    productId: z.string().min(1),
+    requirementAreaId: z.string().optional(),
+    rationale: z.string().optional(),
   }).optional(),
   tags: z.array(z.string()),
   metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
@@ -95,12 +117,16 @@ export const OrganizationDocumentSchema = z.object({
     name: z.string().min(1),
     vision: z.string().optional(),
     backlogId: z.string().optional(),
+    productOwnerUnitId: z.string().optional(),
+    commonSprint: z.boolean().optional(),
   })),
   productAreas: z.array(z.object({
     id: z.string().min(1),
     productId: z.string().min(1),
     name: z.string().min(1),
     description: z.string().optional(),
+    areaBacklogId: z.string().optional(),
+    areaProductOwnerUnitId: z.string().optional(),
     productBacklogId: z.string().optional(),
   })),
   valueStreams: z.array(z.object({
@@ -129,6 +155,18 @@ export const OrganizationDocumentSchema = z.object({
     strategicGoal: z.string().optional(),
     targetOutcomes: z.array(z.string()).optional(),
     constraints: z.array(z.string()).optional(),
+    orgTopologies: z.object({
+      madeStage: z.enum(['map', 'assess', 'design', 'elevate']),
+      experiments: z.array(z.object({
+        id: z.string().min(1),
+        title: z.string().min(1),
+        hypothesis: z.string().min(1),
+        unitIds: z.array(z.string().min(1)),
+        measure: z.string().min(1),
+        safeToTry: z.string().min(1),
+        status: z.enum(['proposed', 'running', 'complete']),
+      })),
+    }).optional(),
   }),
   annotations: z.array(z.object({
     id: z.string().min(1),
@@ -148,15 +186,48 @@ export const OrganizationDocumentSchema = z.object({
   })),
 }) satisfies z.ZodType<OrganizationDocument>;
 
+/**
+ * Additive schema-v1 migration for Phase 5 field names. It preserves unknown-free,
+ * previously valid documents while translating the two legacy aliases we emitted.
+ */
+export function migrateOrganizationDocument(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const source = raw as Record<string, unknown>;
+  const rawUnits = Array.isArray(source['units']) ? source['units'] : [];
+  const units = rawUnits.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const unit = item as Record<string, unknown>;
+    const legacy = unit['unfix'];
+    if (!legacy || typeof legacy !== 'object' || Array.isArray(legacy)) return item;
+    const unfix = legacy as Record<string, unknown>;
+    return unfix['isCaptain'] === true && !unfix['role']
+      ? { ...unit, unfix: { ...unfix, role: 'captain' } }
+      : item;
+  });
+  const rawAreas = Array.isArray(source['productAreas']) ? source['productAreas'] : [];
+  const productAreas = rawAreas.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const area = item as Record<string, unknown>;
+    return area['productBacklogId'] && !area['areaBacklogId']
+      ? { ...area, areaBacklogId: area['productBacklogId'] }
+      : item;
+  });
+  return { ...source, units, productAreas };
+}
+
 /** Validate a document imported from JSON. Returns parsed+typed document or throws ZodError. */
 export function parseOrganizationDocument(raw: unknown): OrganizationDocument {
-  return OrganizationDocumentSchema.parse(raw);
+  return OrganizationDocumentSchema.parse(migrateOrganizationDocument(raw));
 }
 
 /** Validate cross-references: all unit IDs referenced in relations must exist. */
 export function validateDocumentRefs(doc: OrganizationDocument): string[] {
   const errors: string[] = [];
   const unitIds = new Set(doc.units.map(u => u.id));
+  const unitsById = new Map(doc.units.map(unit => [unit.id, unit]));
+  const productIds = new Set(doc.products.map(product => product.id));
+  const areaIds = new Set(doc.productAreas.map(area => area.id));
+  const areasById = new Map(doc.productAreas.map(area => [area.id, area]));
 
   for (const rel of doc.relations) {
     if (!unitIds.has(rel.sourceId)) {
@@ -170,6 +241,40 @@ export function validateDocumentRefs(doc: OrganizationDocument): string[] {
   for (const unit of doc.units) {
     if (unit.parentId && !unitIds.has(unit.parentId)) {
       errors.push(`Unit ${unit.id}: parentId "${unit.parentId}" not found`);
+    }
+    if (unit.unfix?.baseId && !unitIds.has(unit.unfix.baseId)) {
+      errors.push(`Unit ${unit.id}: unFIX baseId "${unit.unfix.baseId}" not found`);
+    } else if (unit.unfix?.baseId && unitsById.get(unit.unfix.baseId)?.kind !== 'base') {
+      errors.push(`Unit ${unit.id}: unFIX baseId "${unit.unfix.baseId}" does not reference a Base`);
+    }
+    if (unit.less && !productIds.has(unit.less.productId)) {
+      errors.push(`Unit ${unit.id}: LeSS productId "${unit.less.productId}" not found`);
+    }
+    if (unit.less?.requirementAreaId && !areaIds.has(unit.less.requirementAreaId)) {
+      errors.push(`Unit ${unit.id}: LeSS requirementAreaId "${unit.less.requirementAreaId}" not found`);
+    } else if (unit.less?.requirementAreaId && areasById.get(unit.less.requirementAreaId)?.productId !== unit.less.productId) {
+      errors.push(`Unit ${unit.id}: LeSS Requirement Area belongs to a different product`);
+    }
+  }
+
+  for (const product of doc.products) {
+    if (product.productOwnerUnitId && !unitIds.has(product.productOwnerUnitId)) {
+      errors.push(`Product ${product.id}: productOwnerUnitId "${product.productOwnerUnitId}" not found`);
+    }
+  }
+
+  for (const area of doc.productAreas) {
+    if (!productIds.has(area.productId)) {
+      errors.push(`Product area ${area.id}: productId "${area.productId}" not found`);
+    }
+    if (area.areaProductOwnerUnitId && !unitIds.has(area.areaProductOwnerUnitId)) {
+      errors.push(`Product area ${area.id}: areaProductOwnerUnitId "${area.areaProductOwnerUnitId}" not found`);
+    }
+  }
+
+  for (const experiment of doc.designIntent.orgTopologies?.experiments ?? []) {
+    for (const unitId of experiment.unitIds) {
+      if (!unitIds.has(unitId)) errors.push(`Experiment ${experiment.id}: unitId "${unitId}" not found`);
     }
   }
 

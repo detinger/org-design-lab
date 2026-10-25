@@ -8,13 +8,13 @@ The core application is static and works without an account, backend, API key, o
 
 - 35 encyclopedia articles with primary-source references, limitations, related concepts, search, a historical timeline, and side-by-side comparison.
 - Two learning paths containing 14 lessons and checked quizzes.
-- A canonical organisation editor with Org Chart, Team Topologies, and Architecture views; typed relations; diagnostics; undo/redo; IndexedDB autosave; and JSON/PNG export.
+- A canonical organisation editor with Org Chart, Team Topologies, Architecture, Org Topologies, MADE, unFIX, LeSS, and cross-framework comparison views; typed relations; diagnostics; undo/redo; IndexedDB autosave; and JSON/PNG export.
 - A reproducible simulation lab for bottlenecks, AI capacity shifts, organisation redesign, and cognitive-load sensitivity.
-- 20 challenges with deterministic criteria, reflection rubrics, hints, model answers, persistent attempt history, and graph-based reference designs where applicable.
+- 24 challenges with deterministic criteria, reflection rubrics, hints, model answers, persistent attempt history, and graph-based reference designs where applicable.
 - Interactive culture and classical-organisation visualizations, including Schein, CVF, Westrum, span of control, and structural patterns.
 - Responsive light, dark, and system themes.
 
-Org Topologies, unFIX, LeSS, and their associated challenges are intentionally deferred. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the exact phase status and known limitations.
+The 46-unit Nimbus case demonstrates all four modern framework lenses on one canonical document, including explicit partial mappings and insufficient-data states. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the exact phase status and known limitations.
 
 ## Technology
 

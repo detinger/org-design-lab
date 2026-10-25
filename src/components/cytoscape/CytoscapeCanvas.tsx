@@ -71,6 +71,11 @@ function buildStylesheet(): Array<{ selector: string; style: Style }> {
     { selector: 'node.retiring', style: { opacity: 0.55 } },
     { selector: 'node.unowned', style: { 'border-color': 'var(--error)', 'border-width': 2.5, 'border-style': 'dashed' } },
     { selector: 'node.shared', style: { 'border-color': 'var(--warning)', 'border-width': 2.5 } },
+    { selector: 'node.unfix-base', style: { 'background-color': 'var(--bg-subtle)', 'border-color': 'var(--primary)', 'border-width': 2 } },
+    { selector: 'node[kind = "crew"]', style: { shape: 'round-rectangle', 'background-color': 'var(--org-stream-aligned-soft)', 'border-color': 'var(--org-stream-aligned)' } },
+    { selector: 'node.unfix-forum', style: { shape: 'ellipse', 'background-color': 'var(--org-enabling-soft)', 'border-color': 'var(--org-enabling)', 'border-style': 'dashed' } },
+    { selector: 'node.unfix-governance', style: { 'border-width': 3, 'border-color': 'var(--warning)' } },
+    { selector: 'node.unfix-chief, node.unfix-captain, node.unfix-chair', style: { shape: 'diamond', width: 92, height: 58, 'font-size': 10 } },
     {
       selector: 'node.container',
       style: {

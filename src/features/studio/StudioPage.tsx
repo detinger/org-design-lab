@@ -16,6 +16,7 @@ import { AnalysisPanel } from './AnalysisPanel';
 import { ChallengePanel } from './ChallengePanel';
 import { GraphTable } from './GraphTable';
 import { ViewLegend } from './ViewLegend';
+import { FrameworkCompareView, LessView, MadeView, OrgTopologiesView } from './FrameworkViews';
 
 import { useOrgStore } from '@/hooks/useOrgStore';
 import { useAutosave } from '@/lib/persistence/autosave';
@@ -28,6 +29,7 @@ import { exportDocumentAsJson, importDocumentFromFile } from '@/lib/io/exportImp
 import { projectView, STUDIO_VIEWS, type StudioView } from '@/domain/organization/projections/views';
 import { interactionModeOf, isService, serviceOwners } from '@/domain/organization/topology';
 import type { OrgUnit, OrgRelation, Diagnostic, OrganizationDocument } from '@/domain/organization/schema';
+import { orgTopologiesCode } from '@/domain/organization/frameworks';
 
 import styles from './Studio.module.css';
 
@@ -261,6 +263,7 @@ export default function StudioPage() {
   const warningCount = diagnostics.filter(d => d.level === 'warning').length;
   const tabs = challenge ? [{ id: 'challenge', label: 'Challenge' }, ...BASE_TABS] : BASE_TABS;
   const currentView = STUDIO_VIEWS.find(v => v.id === view)!;
+  const customView = view === 'org-topologies' || view === 'made' || view === 'less' || view === 'compare';
 
   return (
     <div className={styles.studio}>
@@ -309,17 +312,17 @@ export default function StudioPage() {
         <div className={styles.toolbarGroup}>
           <Button
             variant={showTable ? 'selected' : 'ghost'} size="sm" aria-pressed={showTable}
-            onClick={() => setShowTable(t => !t)} title="Show the current view as a table"
+            onClick={() => setShowTable(t => !t)} title="Show the current view as a table" disabled={customView}
           >
             <Table2 size={14} style={{ marginRight: 4 }} />Table
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setViewPositions(view, null)} title="Discard manual positions and re-run the automatic layout">
+          <Button variant="ghost" size="sm" onClick={() => setViewPositions(view, null)} title="Discard manual positions and re-run the automatic layout" disabled={customView}>
             <LayoutGrid size={14} style={{ marginRight: 4 }} />Re-layout
           </Button>
           <Button variant="ghost" size="sm" onClick={() => exportDocumentAsJson(doc)} title="Export JSON">
             <Download size={14} style={{ marginRight: 4 }} />JSON
           </Button>
-          <Button variant="ghost" size="sm" onClick={handleExportPng} disabled={showTable} title="Export the current view as PNG">
+          <Button variant="ghost" size="sm" onClick={handleExportPng} disabled={showTable || customView} title="Export the current view as PNG">
             <Image size={14} style={{ marginRight: 4 }} />PNG
           </Button>
           <Button variant="ghost" size="sm" onClick={handleImport} title="Import JSON">
@@ -353,7 +356,15 @@ export default function StudioPage() {
       {/* ── Body ────────────────────────────────────────────── */}
       <div className={styles.body}>
         <div className={styles.canvasArea}>
-          {showTable ? (
+          {view === 'org-topologies' ? (
+            <OrgTopologiesView doc={doc} onSelect={selectAndShow} onEdit={handleEditUnit} />
+          ) : view === 'made' ? (
+            <MadeView doc={doc} dispatch={dispatch} onSelect={selectAndShow} onEdit={handleEditUnit} />
+          ) : view === 'less' ? (
+            <LessView doc={doc} dispatch={dispatch} onSelect={selectAndShow} onEdit={handleEditUnit} />
+          ) : view === 'compare' ? (
+            <FrameworkCompareView doc={doc} onSelect={selectAndShow} />
+          ) : showTable ? (
             <GraphTable graph={graph} selectedId={selectedId} onSelect={selectAndShow} />
           ) : (
             <CytoscapeCanvas
@@ -430,6 +441,8 @@ export default function StudioPage() {
         onSave={handleSaveUnit}
         initial={editingUnit ?? {}}
         units={doc.units}
+        products={doc.products}
+        productAreas={doc.productAreas}
         mode={editingUnit ? 'edit' : 'create'}
       />
       <RelationDialog
@@ -514,6 +527,11 @@ function UnitProperties({ doc, unit, onSelect, onEdit, onRemove }: {
             <PropRow label="Headcount"    value={unit.headcount} />
             <PropRow label="Capacity FTE" value={unit.capacityFte} />
             <PropRow label="Why this type" value={unit.teamTopologies?.justification} />
+            <PropRow label="OT current" value={orgTopologiesCode(unit) ?? undefined} />
+            <PropRow label="OT target" value={orgTopologiesCode(unit, 'target') ?? undefined} />
+            <PropRow label="Strategy fit" value={unit.orgTopologies?.strategyFit} />
+            <PropRow label="unFIX" value={unit.unfix?.crewType ?? unit.unfix?.baseType ?? unit.unfix?.forumType ?? unit.unfix?.role} />
+            <PropRow label="LeSS" value={unit.less ? `${unit.less.teamType} team` : undefined} />
             {owned.length > 0 && <PropRow label="Owns" value={<UnitList ids={owned} doc={doc} onSelect={onSelect} />} />}
             {unit.teamTopologies?.loadEstimate && (
               <PropRow

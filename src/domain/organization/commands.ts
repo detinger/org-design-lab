@@ -1,7 +1,8 @@
-import type { OrganizationDocument, OrgUnit, OrgRelation, Diagnostic } from './schema';
+import type { OrganizationDocument, OrgUnit, OrgRelation, Diagnostic, Product, ProductArea, ChangeExperiment, DesignIntent } from './schema';
 import { detectReportingCycles, validateDocumentRefs } from './validation';
 import { analyzeConway, interactionModeOf } from './topology';
 import { generateId } from '@/lib/id';
+import { frameworkDiagnostics } from './frameworks';
 
 export type StudioCommand =
   | { type: 'unit.create'; unit: OrgUnit }
@@ -11,6 +12,16 @@ export type StudioCommand =
   | { type: 'relation.update'; id: string; patch: Partial<OrgRelation> }
   | { type: 'relation.remove'; id: string }
   | { type: 'unit.reparent'; id: string; parentId: string | null }
+  | { type: 'product.create'; product: Product }
+  | { type: 'product.update'; id: string; patch: Partial<Product> }
+  | { type: 'product.remove'; id: string }
+  | { type: 'productArea.create'; area: ProductArea }
+  | { type: 'productArea.update'; id: string; patch: Partial<ProductArea> }
+  | { type: 'productArea.remove'; id: string }
+  | { type: 'designIntent.update'; patch: Partial<DesignIntent> }
+  | { type: 'experiment.create'; experiment: ChangeExperiment }
+  | { type: 'experiment.update'; id: string; patch: Partial<ChangeExperiment> }
+  | { type: 'experiment.remove'; id: string }
   | { type: 'snapshot.create'; name: string }
   | { type: 'view.positions'; view: string; positions: Record<string, { x: number; y: number }> | null };
 
@@ -40,6 +51,7 @@ export function runDiagnostics(doc: OrganizationDocument): Diagnostic[] {
     });
   }
   diags.push(...socioTechnicalDiagnostics(doc));
+  diags.push(...frameworkDiagnostics(doc));
   return diags;
 }
 
@@ -137,14 +149,22 @@ export function applyCommand(doc: OrganizationDocument, cmd: StudioCommand): Com
             r => !toRemove.has(r.sourceId) && !toRemove.has(r.targetId)
           ),
         };
+        next = removeUnitReferences(next, toRemove);
       } else {
         next = {
           ...next,
-          units: next.units.filter(u => u.id !== cmd.id),
+          units: next.units
+            .filter(u => u.id !== cmd.id)
+            .map(u => ({
+              ...u,
+              parentId: u.parentId === cmd.id ? null : u.parentId,
+              unfix: u.unfix?.baseId === cmd.id ? { ...u.unfix, baseId: undefined } : u.unfix,
+            })),
           relations: next.relations
             .filter(r => r.sourceId !== cmd.id && r.targetId !== cmd.id)
             .map(r => r),
         };
+        next = removeUnitReferences(next, new Set([cmd.id]));
       }
       break;
     }
@@ -181,6 +201,67 @@ export function applyCommand(doc: OrganizationDocument, cmd: StudioCommand): Com
       }
       break;
     }
+    case 'product.create':
+      next = { ...next, products: [...next.products, cmd.product] };
+      break;
+    case 'product.update':
+      next = { ...next, products: next.products.map(product => product.id === cmd.id ? { ...product, ...cmd.patch } : product) };
+      break;
+    case 'product.remove':
+      next = {
+        ...next,
+        products: next.products.filter(product => product.id !== cmd.id),
+        productAreas: next.productAreas.filter(area => area.productId !== cmd.id),
+        units: next.units.map(unit => unit.less?.productId === cmd.id ? { ...unit, less: undefined } : unit),
+      };
+      break;
+    case 'productArea.create':
+      next = { ...next, productAreas: [...next.productAreas, cmd.area] };
+      break;
+    case 'productArea.update':
+      next = { ...next, productAreas: next.productAreas.map(area => area.id === cmd.id ? { ...area, ...cmd.patch } : area) };
+      break;
+    case 'productArea.remove':
+      next = {
+        ...next,
+        productAreas: next.productAreas.filter(area => area.id !== cmd.id),
+        units: next.units.map(unit => unit.less?.requirementAreaId === cmd.id
+          ? { ...unit, less: { ...unit.less, requirementAreaId: undefined } }
+          : unit),
+      };
+      break;
+    case 'designIntent.update':
+      next = { ...next, designIntent: { ...next.designIntent, ...cmd.patch } };
+      break;
+    case 'experiment.create': {
+      const current = next.designIntent.orgTopologies;
+      next = {
+        ...next,
+        designIntent: {
+          ...next.designIntent,
+          orgTopologies: { madeStage: current?.madeStage ?? 'design', experiments: [...(current?.experiments ?? []), cmd.experiment] },
+        },
+      };
+      break;
+    }
+    case 'experiment.update': {
+      const current = next.designIntent.orgTopologies;
+      if (!current) break;
+      next = {
+        ...next,
+        designIntent: { ...next.designIntent, orgTopologies: { ...current, experiments: current.experiments.map(experiment => experiment.id === cmd.id ? { ...experiment, ...cmd.patch } : experiment) } },
+      };
+      break;
+    }
+    case 'experiment.remove': {
+      const current = next.designIntent.orgTopologies;
+      if (!current) break;
+      next = {
+        ...next,
+        designIntent: { ...next.designIntent, orgTopologies: { ...current, experiments: current.experiments.filter(experiment => experiment.id !== cmd.id) } },
+      };
+      break;
+    }
     case 'view.positions': {
       const viewStates = { ...next.viewStates };
       if (cmd.positions === null) delete viewStates[cmd.view];
@@ -211,4 +292,24 @@ function collectSubtree(doc: OrganizationDocument, rootId: string): Set<string> 
     }
   }
   return result;
+}
+
+function removeUnitReferences(doc: OrganizationDocument, removed: Set<string>): OrganizationDocument {
+  const ot = doc.designIntent.orgTopologies;
+  return {
+    ...doc,
+    products: doc.products.map(product => removed.has(product.productOwnerUnitId ?? '')
+      ? { ...product, productOwnerUnitId: undefined }
+      : product),
+    productAreas: doc.productAreas.map(area => removed.has(area.areaProductOwnerUnitId ?? '')
+      ? { ...area, areaProductOwnerUnitId: undefined }
+      : area),
+    designIntent: ot ? {
+      ...doc.designIntent,
+      orgTopologies: {
+        ...ot,
+        experiments: ot.experiments.map(experiment => ({ ...experiment, unitIds: experiment.unitIds.filter(id => !removed.has(id)) })),
+      },
+    } : doc.designIntent,
+  };
 }

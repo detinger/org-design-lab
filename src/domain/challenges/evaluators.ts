@@ -1,5 +1,6 @@
-import type { OrganizationDocument, TeamTopologiesType } from '@/domain/organization/schema';
+import type { OrganizationDocument, OrgTopologiesCode, TeamTopologiesType } from '@/domain/organization/schema';
 import { analyzeConway, analyzeValueStreams, interactionModeOf, serviceOwners } from '@/domain/organization/topology';
+import { analyzeLess, analyzeUnfix, orgTopologiesCode } from '@/domain/organization/frameworks';
 import type { ChallengeDefinition, ChallengeGrade, CriterionResult } from './schema';
 
 export interface EvalContext {
@@ -182,6 +183,110 @@ export const EVALUATORS: Record<string, Evaluator> = {
     return bare.length === 0
       ? { achieved: true, feedback: 'Every X-as-a-Service relation describes its contract.' }
       : { achieved: false, feedback: `Describe the service contract (context field) for: ${bare.map(r => `${nameOf(d, r.sourceId)} → ${nameOf(d, r.targetId)}`).join('; ')}.` };
+  },
+
+  unfixCrewsAssigned({ doc }) {
+    const d = doc!;
+    const report = analyzeUnfix(d);
+    const crews = report.crews.filter(crew => !crew.unfix?.baseId || !crew.unfix?.crewType);
+    return crews.length === 0
+      ? { achieved: true, feedback: 'Every Crew has a Base and an explicit Crew type.' }
+      : { achieved: false, feedback: `Complete the Base and Crew type for: ${names(d, crews.map(crew => crew.id))}.` };
+  },
+
+  unfixExactlyOneGovernance({ doc }) {
+    const d = doc!;
+    const report = analyzeUnfix(d);
+    const wrong = Object.entries(report.governanceCrewCounts).filter(([, count]) => count !== 1);
+    return wrong.length === 0 && report.bases.length > 0
+      ? { achieved: true, feedback: 'Every Base has exactly one Governance Crew.' }
+      : { achieved: false, feedback: wrong.length === 0 ? 'Create at least one Base.' : wrong.map(([id, count]) => `${nameOf(d, id)} has ${count}`).join('; ') + ' Governance Crews.' };
+  },
+
+  unfixForumsParticipated({ doc }) {
+    const d = doc!;
+    const forums = d.units.filter(unit => unit.kind === 'forum');
+    const empty = forums.filter(forum => !d.relations.some(relation => relation.kind === 'member-of' && relation.targetId === forum.id));
+    return forums.length > 0 && empty.length === 0
+      ? { achieved: true, feedback: 'Each Forum has at least one explicit participant.' }
+      : { achieved: false, feedback: forums.length === 0 ? 'Create a Forum.' : `Add participants to: ${names(d, empty.map(forum => forum.id))}.` };
+  },
+
+  orgTopologiesCodesMatch({ doc }, p) {
+    const d = doc!;
+    const expected = p['expected'] as Record<string, OrgTopologiesCode>;
+    const codeFor = (id: string) => {
+      const unit = d.units.find(item => item.id === id);
+      return unit ? orgTopologiesCode(unit) : null;
+    };
+    const wrong = Object.entries(expected).filter(([id, code]) => codeFor(id) !== code);
+    return wrong.length === 0
+      ? { achieved: true, feedback: 'Every unit is in the expected Org Topologies cell.' }
+      : { achieved: false, feedback: `Review: ${wrong.map(([id]) => `${nameOf(d, id)} (${codeFor(id) ?? 'unmapped'})`).join('; ')}.` };
+  },
+
+  orgTopologiesEvidencePresent({ doc }, p) {
+    const d = doc!;
+    const ids = p['unitIds'] as string[];
+    const missing = ids.filter(id => {
+      const mapping = d.units.find(unit => unit.id === id)?.orgTopologies;
+      return !mapping?.rationale.trim() || mapping.evidence.length === 0;
+    });
+    return missing.length === 0
+      ? { achieved: true, feedback: 'Every placement has a rationale and evidence.' }
+      : { achieved: false, feedback: `Add rationale and evidence for: ${names(d, missing)}.` };
+  },
+
+  madeTargetsMatch({ doc }, p) {
+    const d = doc!;
+    const expected = p['expected'] as Record<string, OrgTopologiesCode>;
+    const wrong = Object.entries(expected).filter(([id, code]) => {
+      const unit = d.units.find(item => item.id === id);
+      return !unit || orgTopologiesCode(unit, 'target') !== code;
+    });
+    return wrong.length === 0
+      ? { achieved: true, feedback: 'Target mandates match the intended experiment direction.' }
+      : { achieved: false, feedback: `Set target placements for: ${names(d, wrong.map(([id]) => id))}.` };
+  },
+
+  madeExperimentsCoverUnits({ doc }, p) {
+    const d = doc!;
+    const ids = p['unitIds'] as string[];
+    const experiments = d.designIntent.orgTopologies?.experiments ?? [];
+    const covered = new Set(experiments.flatMap(experiment => experiment.unitIds));
+    const missing = ids.filter(id => !covered.has(id));
+    return experiments.length > 0 && missing.length === 0
+      ? { achieved: true, feedback: 'The target units are covered by safe-to-try, measurable change experiments.' }
+      : { achieved: false, feedback: experiments.length === 0 ? 'Add a MADE change experiment.' : `Experiments do not cover: ${names(d, missing)}.` };
+  },
+
+  lessProductConfigured({ doc }, p) {
+    const d = doc!;
+    const product = d.products.find(item => item.id === String(p['productId']));
+    const achieved = Boolean(product?.backlogId && product.productOwnerUnitId && product.commonSprint === true);
+    return achieved
+      ? { achieved: true, feedback: `${product!.name} has one Product Backlog, one Product Owner, and a common Sprint.` }
+      : { achieved: false, feedback: 'Record the shared Product Backlog, single Product Owner, and common product-level Sprint.' };
+  },
+
+  lessFeatureTeams({ doc }, p) {
+    const d = doc!;
+    const productId = String(p['productId']);
+    const minimum = Number(p['minimum'] ?? 1);
+    const teams = d.units.filter(unit => unit.less?.productId === productId);
+    const components = teams.filter(unit => unit.less?.teamType === 'component');
+    return teams.length >= minimum && components.length === 0
+      ? { achieved: true, feedback: `${teams.length} feature teams share the product.` }
+      : { achieved: false, feedback: components.length > 0 ? `Convert component teams: ${names(d, components.map(unit => unit.id))}.` : `Map at least ${minimum} teams to the product.` };
+  },
+
+  lessConsistent({ doc }) {
+    const d = doc!;
+    const report = analyzeLess(d);
+    const issues = [...report.productIssues, ...report.areaIssues];
+    return issues.length === 0
+      ? { achieved: true, feedback: 'The LeSS product and Requirement Area model is internally consistent.' }
+      : { achieved: false, feedback: issues.map(issue => issue.message).join(' ') };
   },
 
   diagnosisFindsAllUnsupported({ doc, answers }) {

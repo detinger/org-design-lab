@@ -1419,12 +1419,12 @@ For each imported illustration, retain `source`, `license`, `permission record`,
 ### Phase 5 — Org Topologies, unFIX and LeSS (P0 → P1)
 
 **Tasks**
-- [ ] Implement accessible Org Topologies 2×2 and 4×4, 16 codes, rationale, strategy-goal fit and mapping unknown states.
-- [ ] Implement MADE as-is/target and change experiments; legacy terms explained separately.
-- [ ] Implement unFIX Base/Crew/Forum compound graph and role/gov relationships.
-- [ ] Implement LeSS single-product shared backlog/team view and LeSS Huge requirement-area concept.
-- [ ] Add comparable scenarios and C14–C17 challenges.
-- [ ] Implement **same-project multi-lens comparison** with explicit partial mapping and “insufficient data” states.
+- [x] Implement accessible Org Topologies 2×2 and 4×4, 16 codes, rationale, strategy-goal fit and mapping unknown states.
+- [x] Implement MADE as-is/target and change experiments; legacy terms explained separately.
+- [x] Implement unFIX Base/Crew/Forum compound graph and role/gov relationships.
+- [x] Implement LeSS single-product shared backlog/team view and LeSS Huge requirement-area concept.
+- [x] Add comparable scenarios and C14–C17 challenges.
+- [x] Implement **same-project multi-lens comparison** with explicit partial mapping and “insufficient data” states.
 
 **Exit gate:** one 40+ unit example can be viewed/edited in TT, OT and unFIX without data corruption. Creating a Crew, a mapped mandate and a shared product backlog does **not** rewrite unrelated team/reporting data. Export/reimport roundtrip succeeds.
 

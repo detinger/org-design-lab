@@ -5,6 +5,7 @@ import { Callout } from '@/components/ui/Callout';
 import { Card } from '@/components/ui/Card';
 import { CHALLENGES } from '@/data/challenges';
 import { ecommerceInitial, ecommerceTarget } from '@/data/cases/ecommerce-checkout';
+import { phase5Saas } from '@/data/cases/phase5-saas';
 import type { OrganizationDocument } from '@/domain/organization/schema';
 import { analyzeConway, analyzeValueStreams, isService, isTeamLike } from '@/domain/organization/topology';
 import { assessCognitiveLoad } from '@/domain/organization/cognitive-load';
@@ -103,11 +104,31 @@ function EcommerceCase() {
         ))}
       </div>
 
-      <Callout variant="info" title="Still to come for this case">
-        Org Topologies, unFIX and LeSS lenses (Phase 5) and same-seed flow simulations (Phase 6).
+      <Callout variant="info" title="Related multi-framework case">
+        The Nimbus case demonstrates Org Topologies, MADE, unFIX, LeSS, and same-project comparison on one canonical document.
       </Callout>
     </>
   );
+}
+
+function NimbusCase() {
+  const studio = (view: string) => `/studio?sample=${phase5Saas.id}&view=${view}`;
+  return <>
+    <h1 style={{ marginBottom: 8 }}>Nimbus multi-framework SaaS</h1>
+    <p style={{ color: 'var(--text-muted)', marginBottom: 20, maxWidth: '66ch' }}>Phase 5 reference case · fictional · {phase5Saas.units.length} modeled units</p>
+    <Callout variant="info" title="Purpose">Use the same unit identities to compare what Team Topologies, Org Topologies, unFIX, and LeSS reveal—and what each lens cannot claim from the available data.</Callout>
+    <h2 style={{ fontSize: 17, margin: '24px 0 8px' }}>Open a lens</h2>
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 14 }}>
+      <Link to={studio('team-topologies')}>Team Topologies</Link>
+      <Link to={studio('org-topologies')}>Org Topologies 4×4</Link>
+      <Link to={studio('made')}>MADE experiments</Link>
+      <Link to={studio('unfix')}>unFIX compound graph</Link>
+      <Link to={studio('less')}>LeSS product</Link>
+      <Link to={studio('compare')}>Compare all lenses</Link>
+    </div>
+    <h2 style={{ fontSize: 17, margin: '24px 0 8px' }}>What is represented</h2>
+    <ul style={{ fontSize: 14, lineHeight: 1.7 }}><li>All 16 current Org Topologies cell codes, plus separate targets and MADE experiments.</li><li>Three unFIX Bases with Crews, Forums, role relationships, and one Governance Crew per Base.</li><li>One LeSS Huge product with a shared Product Backlog, nine feature teams, and two Requirement Areas.</li><li>Explicit insufficient-data states in the comparison view—no automatic framework equivalence.</li></ul>
+  </>;
 }
 
 export default function CasePage() {
@@ -118,7 +139,7 @@ export default function CasePage() {
         <ArrowLeft size={14} aria-hidden="true" />
         Case Studies
       </Link>
-      {caseId === 'ecommerce-platform' ? <EcommerceCase /> : (
+      {caseId === 'ecommerce-platform' ? <EcommerceCase /> : caseId === 'nimbus-frameworks' ? <NimbusCase /> : (
         <>
           <h1 style={{ marginBottom: 8 }}>{caseId?.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</h1>
           <Callout variant="info" title="Planned case">

@@ -302,7 +302,7 @@ export default function ChallengePage() {
 
   const isInlineExercise = challenge.exerciseData !== undefined;
   const isGraphExercise = challenge.type === 'graph-edit' || challenge.type === 'model-diagnosis';
-  const studioView = challenge.type === 'model-diagnosis' ? 'architecture' : 'team-topologies';
+  const studioView = challenge.studioView ?? (challenge.type === 'model-diagnosis' ? 'architecture' : 'team-topologies');
   const startUrl = `/studio?sample=${challenge.initialDocumentId}&challenge=${challenge.id}&view=${studioView}`;
   const inspectUrl = `/studio?sample=${challenge.initialDocumentId}&view=architecture`;
   const referenceKey = challenge.referenceDocumentId;

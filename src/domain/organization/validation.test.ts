@@ -32,6 +32,19 @@ describe('parseOrganizationDocument', () => {
     expect(() => parseOrganizationDocument({ ...BASE_DOC, schemaVersion: 2 })).toThrow();
   });
 
+  it('migrates Phase 5 legacy aliases without mutating the input', () => {
+    const raw = {
+      ...BASE_DOC,
+      units: [{ id: 'captain', kind: 'person-role', name: 'Captain', tags: [], unfix: { isCaptain: true } }],
+      productAreas: [{ id: 'area', productId: 'product', name: 'Area', productBacklogId: 'area-view' }],
+      products: [{ id: 'product', name: 'Product' }],
+    };
+    const parsed = parseOrganizationDocument(raw);
+    expect(parsed.units[0]!.unfix?.role).toBe('captain');
+    expect(parsed.productAreas[0]!.areaBacklogId).toBe('area-view');
+    expect(raw.units[0]!.unfix).toEqual({ isCaptain: true });
+  });
+
   it('rejects a document missing required fields', () => {
     const withoutName = Object.fromEntries(Object.entries(BASE_DOC).filter(([key]) => key !== 'name'));
     expect(() => parseOrganizationDocument(withoutName)).toThrow();
