@@ -1,7 +1,7 @@
 # Implementation Status
 
 **Last updated:** 2026-10-24  
-**Current phase:** Phase 4 complete — Phase 5 (Org Topologies, unFIX, LeSS) next
+**Current phase:** Phase 6 complete — Phase 5 (Org Topologies, unFIX, LeSS) deferred at the owner's request; remaining: 5, 7+
 
 ---
 
@@ -129,4 +129,35 @@
 - [ ] Cognitive-load weights are not persisted per document
 - [ ] Large-graph behaviour (200–500 nodes) untested
 
-### Next: Phase 5 — Org Topologies, unFIX and LeSS
+---
+
+## Phase 5 — Org Topologies, unFIX and LeSS
+
+**Skipped for now at the project owner's request (2026-10-25); Phase 6 was done first.** Not started.
+
+---
+
+## Phase 6 — Simulation and metrics
+
+### Completed
+- [x] Seeded discrete-event flow engine (`src/domain/simulation/engine.ts`): multi-server FIFO stages, triangular/constant service times, fixed/Poisson arrivals, rework with visit cap, probabilistic routes with hand-off delays; deterministic event ordering (time, sequence); half-open measured window [warm-up, end); time-weighted queue, utilization and WIP; warnings for near-saturation, piling-up work, rework caps and small samples; `ENGINE_VERSION` in every result
+- [x] Zod config validation: probabilities in [0,1], route sums ≤ 1, unique stages, valid entry stage, triangular ordering, positive capacity
+- [x] Paired A/B experiments (`experiment.ts`): common random numbers, explicit `diffConfigs` changed-parameter list, multi-seed summaries (median, p10–p90 of paired deltas), binding-stage detection, JSON report with engine version, seeds, assumptions and `origin: 'simulated'`
+- [x] Scenarios (`scenarios.ts`): TOC pipeline, AI bottleneck migration, and value streams generated from the canonical org model with conserved total work (only hand-offs and queueing differ)
+- [x] Non-blocking, cancellable runs via Web Worker (`simulation.worker.ts`, `useExperiment`), with synchronous fallback
+- [x] Graph diagnostics with origin/derivation labels (`graph-metrics.ts`): coordination links, density, degree concentration, components, broker teams (articulation points), longest blocking chain — shown in Studio's Analysis tab with a "centrality is not automatically bad" note
+- [x] Simulation Lab UI: TOC lab, AI bottleneck migration, Org redesign (reference or the learner's own challenge attempt), cognitive-load threshold sensitivity; metric tiles with verdicts, utilization/queue charts (validated palette, both themes) + data tables, per-seed table, warnings, assumptions, report export
+
+### Exit Gate Status
+- [x] Identical seed → identical output for baseline and redesign (unit tests + `e2e/simulation.spec.ts` runs seed 12345 twice across a reload); changed parameters listed explicitly
+- [x] Capacity at a non-bottleneck is not rewarded (unit test: Development 4 → 8 changes throughput < 0.1/day; e2e shows "no meaningful change"); capacity at the bottleneck raises throughput to demand
+- [x] Metrics validate against hand-calculated fixtures (utilization, lead time, throughput, Little's law, rework, hand-off delay, overload) and hand-counted graph metrics
+- [x] No hidden framework bonus: with zero hand-off delay the redesigned org is *slower* in the simulation (test)
+- [x] `npm test` 74/74, typecheck clean, build clean (worker bundled separately), Playwright 8/8
+
+### Open items
+- [ ] Saved/named experiments (currently configured in the UI each time; reports can be exported)
+- [ ] Coordination-load, reliability and staffing models from PLAN §7.2 not built
+- [ ] Simulation results not yet used by challenges (e.g. C10, C11, C19)
+
+### Next: Phase 5 (deferred) or Phase 7 — challenge engine, cultural and classical depth

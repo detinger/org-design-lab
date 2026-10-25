@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Callout } from '@/components/ui/Callout';
 import type { OrganizationDocument } from '@/domain/organization/schema';
 import { analyzeConway, analyzeValueStreams } from '@/domain/organization/topology';
+import { graphMetrics } from '@/domain/organization/graph-metrics';
 import {
   assessCognitiveLoad, DEFAULT_LOAD_THRESHOLD, DEFAULT_LOAD_WEIGHTS, LOAD_FACTORS,
   type LoadWeights,
@@ -23,6 +24,7 @@ export function AnalysisPanel({ doc, onSelect }: Props) {
   const conway = useMemo(() => analyzeConway(doc), [doc]);
   const streams = useMemo(() => analyzeValueStreams(doc), [doc]);
   const loads = useMemo(() => assessCognitiveLoad(doc, weights, threshold), [doc, weights, threshold]);
+  const metrics = useMemo(() => graphMetrics(doc), [doc]);
   const name = (id: string) => doc.units.find(u => u.id === id)?.name ?? id;
 
   const UnitLink = ({ id }: { id: string }) => (
@@ -107,6 +109,35 @@ export function AnalysisPanel({ doc, onSelect }: Props) {
         <p className={styles.small}>
           Teams involved = owners of the stream's services plus every team they wait for (team → team <code>depends-on</code>,
           followed transitively). X-as-a-Service and facilitating are not counted as hand-offs.
+        </p>
+      </section>
+
+      {/* ── Graph metrics ────────────────────────────────── */}
+      <section>
+        <h3 className={styles.panelHeading}>Team coordination graph</h3>
+        <table className={styles.dataTable}>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Origin</th></tr></thead>
+          <tbody>
+            {metrics.map(m => (
+              <tr key={m.id} title={m.derivation}>
+                <td>
+                  {m.label}
+                  <div className={styles.small}>{m.derivation}</div>
+                  {m.entityIds && m.entityIds.length > 0 && (
+                    <div className={styles.small}>
+                      {m.entityIds.map((id, i) => <React.Fragment key={id}>{i > 0 && ', '}<UnitLink id={id} /></React.Fragment>)}
+                    </div>
+                  )}
+                </td>
+                <td className={styles.num}>{m.unit === 'ratio' ? m.value.toFixed(2) : m.value}</td>
+                <td><Badge variant="default">{m.origin}</Badge></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className={styles.small}>
+          High connectivity or broker positions are not automatically bad — a platform or a specialist team is often
+          central by design. Use them to ask where coordination concentrates, not to score the organization.
         </p>
       </section>
 
