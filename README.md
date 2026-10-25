@@ -1,65 +1,72 @@
-# OrgLearn
+# Org Design Lab
 
-OrgLearn is an interactive, static educational platform designed to help students and professionals understand the fundamentals of organizational types, design, structures, and culture. 
+Org Design Lab is a local-first learning application for understanding, modelling, and testing IT organisation designs. It combines an evidence-labelled encyclopedia, guided lessons, a multi-view organisation studio, seeded flow simulations, and data-backed challenges.
 
-## Features
+The core application is static and works without an account, backend, API key, or AI service. Organisation documents, snapshots, challenge attempts, and progress are stored in the browser.
 
-- **100% Static & Free:** No backend, no API keys, and no ongoing costs. All educational data is bundled within the application.
-- **Interactive Navigation:** A clean, modern sidebar (with a mobile-friendly hamburger menu) for seamless switching between learning modules.
-- **Legal Types Module:** Learn about Sole Proprietorships, Partnerships, Corporations, and LLCs, including their respective advantages and disadvantages.
-- **Org Design Module:** Explore core concepts such as Work Specialization, Departmentalization, Chain of Command, Span of Control, Centralization, and Formalization.
-- **Org Structures Module:** Detailed breakdowns of Functional, Divisional, Matrix, Flat, and Network structures, complete with custom CSS/SVG visual diagrams and mental models.
-- **Org Culture Module:** Understand the "invisible glue" of organizations through Schein's Iceberg Model (Levels of Culture) and the Competing Values Framework (Types of Culture).
-- **Comparisons Module:** A side-by-side comparison table of primary structures across key dimensions like resource efficiency and responsiveness.
-- **Modern UI:** Built with Tailwind CSS, utilizing a clean "utility/minimal" design with the Inter font, subtle shadows, and smooth page transitions using Framer Motion.
+## Implemented
 
-## Tech Stack
+- 35 encyclopedia articles with primary-source references, limitations, related concepts, search, a historical timeline, and side-by-side comparison.
+- Two learning paths containing 14 lessons and checked quizzes.
+- A canonical organisation editor with Org Chart, Team Topologies, and Architecture views; typed relations; diagnostics; undo/redo; IndexedDB autosave; and JSON/PNG export.
+- A reproducible simulation lab for bottlenecks, AI capacity shifts, organisation redesign, and cognitive-load sensitivity.
+- 20 challenges with deterministic criteria, reflection rubrics, hints, model answers, persistent attempt history, and graph-based reference designs where applicable.
+- Interactive culture and classical-organisation visualizations, including Schein, CVF, Westrum, span of control, and structural patterns.
+- Responsive light, dark, and system themes.
 
-- **Framework:** React 19
-- **Build Tool:** Vite
-- **Styling:** Tailwind CSS (v4)
-- **Animations:** Framer Motion (`motion/react`)
-- **Icons:** Lucide React
-- **Typography:** Inter (Google Fonts)
+Org Topologies, unFIX, LeSS, and their associated challenges are intentionally deferred. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the exact phase status and known limitations.
 
-## Getting Started
+## Technology
 
-### Prerequisites
+- React 19, TypeScript, Vite, and React Router
+- Zustand and IndexedDB (`idb`) for local state and persistence
+- Cytoscape and Dagre for organisation/service graphs
+- Recharts for quantitative results
+- Zod for imported-document validation
+- Vitest and Playwright for unit and browser coverage
 
-- Node.js (v18 or higher recommended)
-- npm or yarn
+## Local development
 
-### Installation
+Prerequisite: Node.js 22 (see `.nvmrc`) and npm.
 
-1. Clone the repository (if applicable) or download the source code.
-2. Navigate to the project directory.
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-5. Open your browser and navigate to `http://localhost:3000` (or the port specified in your terminal).
+```bash
+npm install
+npm run dev
+```
 
-### Building for Production
+Vite prints the local URL when it starts (normally `http://localhost:5173`).
 
-To create a production-ready build:
+Useful checks:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run validate:content
+npm run validate:scenarios
+npm run build
+npm run test:e2e
+```
+
+`npm run check` runs type checking, linting, unit tests, and the production build.
+
+## Production build and hosting
 
 ```bash
 npm run build
+npm run preview
 ```
 
-The compiled assets will be available in the `dist` directory, ready to be deployed to any static hosting service (e.g., Vercel, Netlify, GitHub Pages).
+The static output is written to `dist/`. Netlify configuration is provided in `netlify.toml`; the included `Dockerfile` and `Caddyfile` serve the same single-page application in a container. Both hosting targets must redirect unknown routes to `index.html` so deep links work.
 
-## Project Structure
+## Project map
 
-- `src/App.tsx`: The main application component containing the layout, navigation, and all view components (Overview, Types, Design, Structures, Culture, Comparisons).
-- `src/data.ts`: The central repository for all the educational content and data used throughout the app.
-- `src/index.css`: Global styles and Tailwind CSS configuration.
-- `src/main.tsx`: The entry point for the React application.
+- `src/domain/` — canonical organisation, simulation, and challenge contracts and pure logic
+- `src/data/` — reviewed learning content, challenge definitions, and built-in cases
+- `src/features/` — route-level UI for learning, studio, simulations, challenges, cases, and visualizations
+- `src/lib/persistence/` — IndexedDB documents, snapshots, and challenge attempts
+- `scripts/` — content and scenario integrity validators
+- `e2e/` — Playwright exit-gate journeys
+- `docs/` — architecture decisions, content guidance, provenance, crosswalks, and implementation status
 
-## License
-
-This project is open-source and available under the MIT License.
+Imported organisation files are validated before use. The application does not send user documents or challenge responses to a server.

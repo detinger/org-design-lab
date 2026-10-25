@@ -3,9 +3,16 @@ import { analyzeConway, analyzeValueStreams, interactionModeOf, serviceOwners } 
 import type { ChallengeDefinition, ChallengeGrade, CriterionResult } from './schema';
 
 export interface EvalContext {
-  doc: OrganizationDocument;
-  /** Answers for non-graph challenges, e.g. selected relation ids */
-  answers?: { selected?: string[] };
+  /** Present for graph-based challenges; absent for quiz/matching */
+  doc?: OrganizationDocument;
+  answers?: {
+    /** Relation IDs selected for a model-diagnosis challenge */
+    selected?: string[];
+    /** { questionId: chosenOptionId } for quiz challenges */
+    responses?: Record<string, string>;
+    /** { leftId: rightId } for matching challenges */
+    matching?: Record<string, string>;
+  };
 }
 
 export interface EvalResult {
@@ -20,123 +27,171 @@ const names = (doc: OrganizationDocument, ids: string[]) => ids.map(id => nameOf
 
 /** Allow-listed, pure evaluators. Feedback always describes the current model state. */
 export const EVALUATORS: Record<string, Evaluator> = {
+  // ── Quiz / matching evaluators (no document required) ──────────────────────
+
+  /** Check a single quiz question response against the expected option id. */
+  singleAnswerCorrect({ answers }, p) {
+    const questionId = String(p['questionId']);
+    const correctId = String(p['correctId']);
+    const chosen = answers?.responses?.[questionId];
+    if (!chosen) return { achieved: false, feedback: 'No answer selected yet.' };
+    return chosen === correctId
+      ? { achieved: true, feedback: 'Correct.' }
+      : { achieved: false, feedback: `Chosen option is not the best answer. Consider the options again.` };
+  },
+
+  /** Check a multi-select question: selected set must equal the correct set exactly. */
+  multiSelectCorrect({ answers }, p) {
+    const questionId = String(p['questionId']);
+    const correct = new Set((p['correctIds'] as string[]).map(String));
+    const chosen = new Set((answers?.responses?.[questionId] ?? '').split(',').filter(Boolean));
+    const missed = [...correct].filter(id => !chosen.has(id));
+    const extra = [...chosen].filter(id => !correct.has(id));
+    if (missed.length === 0 && extra.length === 0) return { achieved: true, feedback: 'All correct options selected.' };
+    const parts: string[] = [];
+    if (missed.length) parts.push(`${missed.length} correct option(s) not selected`);
+    if (extra.length) parts.push(`${extra.length} incorrect option(s) selected`);
+    return { achieved: false, feedback: parts.join('; ') + '.' };
+  },
+
+  /** Check all matching pairs: answers.matching must match params.expected exactly. */
+  matchingAllCorrect({ answers }, p) {
+    const expected = p['expected'] as Record<string, string>;
+    const given = answers?.matching ?? {};
+    const wrong = Object.entries(expected).filter(([lid, rid]) => given[lid] !== rid);
+    if (wrong.length === 0) return { achieved: true, feedback: 'All pairs matched correctly.' };
+    return { achieved: false, feedback: `${wrong.length} pair(s) not matched correctly. Review each item again.` };
+  },
+
+  // ── Graph-based evaluators ─────────────────────────────────────────────────
+
   valueStreamHandoffsAtMost({ doc }, p) {
-    const vs = analyzeValueStreams(doc).find(v => v.valueStreamId === p['valueStreamId']);
+    const vs = analyzeValueStreams(doc!).find(v => v.valueStreamId === p['valueStreamId']);
     const max = Number(p['max']);
     if (!vs) return { achieved: false, feedback: 'The value stream is missing from the model.' };
     const achieved = vs.handoffs <= max;
     return {
       achieved,
-      feedback: `"${vs.name}" involves ${vs.teamIds.length} team(s) — ${vs.handoffs} hand-off(s): ${names(doc, vs.teamIds)}. ${achieved ? 'Within' : 'Above'} the target of ${max}.`
+      feedback: `"${vs.name}" involves ${vs.teamIds.length} team(s) — ${vs.handoffs} hand-off(s): ${names(doc!, vs.teamIds)}. ${achieved ? 'Within' : 'Above'} the target of ${max}.`
         + (achieved ? '' : ' Look for blocking team → team dependencies and for services owned by different teams on this path.'),
     };
   },
 
   allServicesOwned({ doc }) {
-    const { unownedServiceIds } = analyzeConway(doc);
+    const d = doc!;
+    const { unownedServiceIds } = analyzeConway(d);
     return unownedServiceIds.length === 0
       ? { achieved: true, feedback: 'Every service has an owning team.' }
-      : { achieved: false, feedback: `Unowned: ${names(doc, unownedServiceIds)}. Someone must be accountable for each service.` };
+      : { achieved: false, feedback: `Unowned: ${names(d, unownedServiceIds)}. Someone must be accountable for each service.` };
   },
 
   specialistOwnsOnlyDomain({ doc }, p) {
+    const d = doc!;
     const serviceId = String(p['serviceId']);
     const domain = String(p['domain']);
-    const owners = serviceOwners(doc);
+    const owners = serviceOwners(d);
     const o = owners.get(serviceId) ?? [];
-    if (o.length === 0) return { achieved: false, feedback: `${nameOf(doc, serviceId)} has no owner — the specialist capability has been lost.` };
-    const unitById = new Map(doc.units.map(u => [u.id, u]));
+    if (o.length === 0) return { achieved: false, feedback: `${nameOf(d, serviceId)} has no owner — the specialist capability has been lost.` };
+    const unitById = new Map(d.units.map(u => [u.id, u]));
     const diluted = o.filter(teamId =>
       [...owners].some(([sid, ow]) => ow.includes(teamId) && unitById.get(sid)?.metadata?.['domain'] !== domain),
     );
     return diluted.length === 0
-      ? { achieved: true, feedback: `${nameOf(doc, serviceId)} stays with a team focused on ${domain} (${names(doc, o)}).` }
-      : { achieved: false, feedback: `${names(doc, diluted)} owns ${nameOf(doc, serviceId)} alongside unrelated services, so the specialist focus is diluted.` };
+      ? { achieved: true, feedback: `${nameOf(d, serviceId)} stays with a team focused on ${domain} (${names(d, o)}).` }
+      : { achieved: false, feedback: `${names(d, diluted)} owns ${nameOf(d, serviceId)} alongside unrelated services, so the specialist focus is diluted.` };
   },
 
   congruenceAtLeast({ doc }, p) {
+    const d = doc!;
     const min = Number(p['min']);
-    const report = analyzeConway(doc);
+    const report = analyzeConway(d);
     if (report.congruence === null) return { achieved: true, feedback: 'No cross-team service dependencies remain — nothing requires coordination.' };
     const pct = Math.round(report.congruence * 100);
-    const missing = report.unsupported.map(d => `${nameOf(doc, d.fromServiceId)} → ${nameOf(doc, d.toServiceId)}`);
+    const missing = report.unsupported.map(x => `${nameOf(d, x.fromServiceId)} → ${nameOf(d, x.toServiceId)}`);
     return report.congruence >= min
       ? { achieved: true, feedback: `${pct}% of cross-team dependencies are backed by a team interaction.` }
       : { achieved: false, feedback: `${pct}% congruence (target ${Math.round(min * 100)}%). Unsupported: ${missing.join('; ')}.` };
   },
 
   collaborationsTimeBounded({ doc }) {
-    const open = doc.relations.filter(r => interactionModeOf(r) === 'collaboration' && !r.activeUntil);
+    const d = doc!;
+    const open = d.relations.filter(r => interactionModeOf(r) === 'collaboration' && !r.activeUntil);
     return open.length === 0
       ? { achieved: true, feedback: 'Every collaboration has an end date.' }
-      : { achieved: false, feedback: `Open-ended collaboration: ${open.map(r => `${nameOf(doc, r.sourceId)} — ${nameOf(doc, r.targetId)}`).join('; ')}. Set "active until" or change the interaction mode.` };
+      : { achieved: false, feedback: `Open-ended collaboration: ${open.map(r => `${nameOf(d, r.sourceId)} — ${nameOf(d, r.targetId)}`).join('; ')}. Set "active until" or change the interaction mode.` };
   },
 
   teamTypesMatch({ doc }, p) {
+    const d = doc!;
     const expected = p['expected'] as Record<string, TeamTopologiesType>;
-    const wrong = Object.entries(expected).filter(([id, t]) => doc.units.find(u => u.id === id)?.teamTopologies?.type !== t);
+    const wrong = Object.entries(expected).filter(([id, t]) => d.units.find(u => u.id === id)?.teamTopologies?.type !== t);
     if (wrong.length === 0) return { achieved: true, feedback: 'All four teams are classified consistently with their missions.' };
     return {
       achieved: false,
       feedback: `${wrong.length} team(s) do not match their mission: ${wrong.map(([id]) => {
-        const actual = doc.units.find(u => u.id === id)?.teamTopologies?.type ?? 'unclassified';
-        return `${nameOf(doc, id)} (currently ${actual})`;
+        const actual = d.units.find(u => u.id === id)?.teamTopologies?.type ?? 'unclassified';
+        return `${nameOf(d, id)} (currently ${actual})`;
       }).join('; ')}. Re-read each mission: who is it for, and is the engagement permanent?`,
     };
   },
 
   interactionBetweenTypes({ doc }, p) {
+    const d = doc!;
     const mode = String(p['mode']);
     const from = String(p['fromType']);
     const to = String(p['toType']);
-    const typeOf = (id: string) => doc.units.find(u => u.id === id)?.teamTopologies?.type;
-    const found = doc.relations.find(r => interactionModeOf(r) === mode && typeOf(r.sourceId) === from && typeOf(r.targetId) === to);
+    const typeOf = (id: string) => d.units.find(u => u.id === id)?.teamTopologies?.type;
+    const found = d.relations.find(r => interactionModeOf(r) === mode && typeOf(r.sourceId) === from && typeOf(r.targetId) === to);
     return found
-      ? { achieved: true, feedback: `${mode}: ${nameOf(doc, found.sourceId)} → ${nameOf(doc, found.targetId)}.` }
+      ? { achieved: true, feedback: `${mode}: ${nameOf(d, found.sourceId)} → ${nameOf(d, found.targetId)}.` }
       : { achieved: false, feedback: `No ${mode} interaction from a ${from} team to a ${to} team yet.` };
   },
 
   teamsJustified({ doc }, p) {
+    const d = doc!;
     const ids = p['teamIds'] as string[];
-    const missing = ids.filter(id => !doc.units.find(u => u.id === id)?.teamTopologies?.justification?.trim());
+    const missing = ids.filter(id => !d.units.find(u => u.id === id)?.teamTopologies?.justification?.trim());
     return missing.length === 0
       ? { achieved: true, feedback: 'Each classification has a written justification (content is for your own review, not graded).' }
-      : { achieved: false, feedback: `Add a justification for: ${names(doc, missing)}.` };
+      : { achieved: false, feedback: `Add a justification for: ${names(d, missing)}.` };
   },
 
   providerServesDependents({ doc }, p) {
+    const d = doc!;
     const providerId = String(p['providerId']);
-    const owners = serviceOwners(doc);
+    const owners = serviceOwners(d);
     const providerServices = new Set([...owners].filter(([, o]) => o.includes(providerId)).map(([sid]) => sid));
     const dependents = new Set<string>();
-    for (const r of doc.relations) {
+    for (const r of d.relations) {
       if (r.kind === 'depends-on' && providerServices.has(r.targetId) && !providerServices.has(r.sourceId)) {
         (owners.get(r.sourceId) ?? []).forEach(t => dependents.add(t));
       }
     }
-    const unserved = [...dependents].filter(t => !doc.relations.some(r =>
+    const unserved = [...dependents].filter(t => !d.relations.some(r =>
       interactionModeOf(r) === 'x-as-a-service' && r.sourceId === providerId && r.targetId === t));
     return unserved.length === 0
-      ? { achieved: true, feedback: `${nameOf(doc, providerId)} offers X-as-a-Service to every team that depends on its services (${names(doc, [...dependents])}).` }
-      : { achieved: false, feedback: `${names(doc, unserved)} depend(s) on ${nameOf(doc, providerId)}'s services without an X-as-a-Service relation.` };
+      ? { achieved: true, feedback: `${nameOf(d, providerId)} offers X-as-a-Service to every team that depends on its services (${names(d, [...dependents])}).` }
+      : { achieved: false, feedback: `${names(d, unserved)} depend(s) on ${nameOf(d, providerId)}'s services without an X-as-a-Service relation.` };
   },
 
   xaasHasContract({ doc }) {
-    const xaas = doc.relations.filter(r => interactionModeOf(r) === 'x-as-a-service');
+    const d = doc!;
+    const xaas = d.relations.filter(r => interactionModeOf(r) === 'x-as-a-service');
     const bare = xaas.filter(r => !(r.context?.trim() || r.label?.trim()));
     if (xaas.length === 0) return { achieved: false, feedback: 'There are no X-as-a-Service relations yet.' };
     return bare.length === 0
       ? { achieved: true, feedback: 'Every X-as-a-Service relation describes its contract.' }
-      : { achieved: false, feedback: `Describe the service contract (context field) for: ${bare.map(r => `${nameOf(doc, r.sourceId)} → ${nameOf(doc, r.targetId)}`).join('; ')}.` };
+      : { achieved: false, feedback: `Describe the service contract (context field) for: ${bare.map(r => `${nameOf(d, r.sourceId)} → ${nameOf(d, r.targetId)}`).join('; ')}.` };
   },
 
   diagnosisFindsAllUnsupported({ doc, answers }) {
-    const truth = new Set(analyzeConway(doc).unsupported.map(d => d.relationId));
+    const d = doc!;
+    const truth = new Set(analyzeConway(d).unsupported.map(x => x.relationId));
     const picked = new Set(answers?.selected ?? []);
     const missed = [...truth].filter(id => !picked.has(id));
     const label = (id: string) => {
-      const r = doc.relations.find(x => x.id === id)!;
-      return `${nameOf(doc, r.sourceId)} → ${nameOf(doc, r.targetId)}`;
+      const r = d.relations.find(x => x.id === id)!;
+      return `${nameOf(d, r.sourceId)} → ${nameOf(d, r.targetId)}`;
     };
     return missed.length === 0
       ? { achieved: true, feedback: `You found every dependency whose owning teams have no defined interaction (${[...truth].map(label).join('; ')}).` }
@@ -144,14 +199,15 @@ export const EVALUATORS: Record<string, Evaluator> = {
   },
 
   diagnosisNoFalsePositives({ doc, answers }) {
-    const report = analyzeConway(doc);
-    const truth = new Set(report.unsupported.map(d => d.relationId));
+    const d = doc!;
+    const report = analyzeConway(d);
+    const truth = new Set(report.unsupported.map(x => x.relationId));
     const wrong = (answers?.selected ?? []).filter(id => !truth.has(id));
     if (wrong.length === 0) return { achieved: true, feedback: 'No supported dependency was flagged by mistake.' };
     const why = wrong.map(id => {
-      const d = report.crossTeamDependencies.find(x => x.relationId === id);
-      return d
-        ? `${nameOf(doc, d.fromServiceId)} → ${nameOf(doc, d.toServiceId)} is backed by ${d.modes.join(' + ')}`
+      const dep = report.crossTeamDependencies.find(x => x.relationId === id);
+      return dep
+        ? `${nameOf(d, dep.fromServiceId)} → ${nameOf(d, dep.toServiceId)} is backed by ${dep.modes.join(' + ')}`
         : `${id} is not a cross-team dependency`;
     });
     return { achieved: false, feedback: `Flagged but supported: ${why.join('; ')}.` };

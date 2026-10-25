@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';
 import { ALL_PATHS } from '@/data/learning/paths';
+import { CHALLENGES } from '@/data/challenges';
 
 const FEATURED_IDS = ['team-topologies', 'conways-law', 'cynefin', 'org-topologies', 'dora-metrics', 'schein-culture'];
 
@@ -58,7 +59,7 @@ const SECTIONS = [
     to: '/challenges',
     icon: Trophy,
     title: 'Challenges',
-    description: '24+ guided design puzzles, scenario decisions, and open missions with deterministic feedback.',
+    description: `${CHALLENGES.length} guided design puzzles, scenario decisions, and open missions with deterministic feedback.`,
     badge: 'Phase 7',
     badgeVariant: 'info' as const,
   },

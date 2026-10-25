@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Callout } from '@/components/ui/Callout';
-import { Card } from '@/components/ui/Card';
 import type { ConceptKind, EvidenceClass } from '@/domain/encyclopedia/schema';
 import { getArticle, getRelatedArticles } from '@/data/encyclopedia/index';
 import { getPathForLesson, getQuizLessonsForConcept, LESSON_BY_ID } from '@/data/learning/paths';

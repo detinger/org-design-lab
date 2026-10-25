@@ -38,6 +38,7 @@ export const router = createBrowserRouter([
       { path: 'challenges/:challengeId', element: lazyPage(() => import('@/features/challenges/ChallengePage')) },
       { path: 'cases', element: lazyPage(() => import('@/features/cases/CasesPage')) },
       { path: 'cases/:caseId', element: lazyPage(() => import('@/features/cases/CasePage')) },
+      { path: 'viz/:vizId', element: lazyPage(() => import('@/features/visualizations/VizPage')) },
       { path: 'work', element: lazyPage(() => import('@/features/work/WorkPage')) },
       { path: 'settings', element: lazyPage(() => import('@/features/home/SettingsPage')) },
     ],

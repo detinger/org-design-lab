@@ -1,7 +1,7 @@
 # Implementation Status
 
-**Last updated:** 2026-10-24  
-**Current phase:** Phase 6 complete — Phase 5 (Org Topologies, unFIX, LeSS) deferred at the owner's request; remaining: 5, 7+
+**Last updated:** 2026-10-25
+**Current phase:** Phase 7 complete — Phase 5 (Org Topologies, unFIX, LeSS) remains deferred at the owner's request; next: Phase 5 or 8
 
 ---
 
@@ -97,7 +97,7 @@
 - [ ] Verify the 6 new `draft` articles against primary sources and promote to `verified`
 - [ ] Org Topologies legacy (Y0/C3) ↔ current (TASKS-1…WHOLE-4) mapping still unverified (from Phase 0)
 - [ ] Idea graph (Cytoscape concept network) not built — not required by the Phase 3 gate
-- [ ] No ESLint config exists (`eslint.config.js` missing), so `npm run lint` and therefore `npm run check` fail
+- [x] ESLint flat config and React Hooks rules added during Phase 7; `npm run lint` and `npm run check` run normally
 - [ ] Studio chunk is ~565 kB (Cytoscape); consider code-splitting later
 - [ ] Phase 1 browser exit-gate items (theme toggle, keyboard nav) still not formally checked
 
@@ -124,7 +124,7 @@
 - [x] `npm test` 44/44, typecheck clean, build clean, `validate:content` passes, Playwright 5/5
 
 ### Open items
-- [ ] Challenge attempts/progress are not yet stored as `ChallengeAttempt` records (the attempt *document* persists in IndexedDB; reflections in localStorage)
+- [x] Challenge checks are now stored as immutable `ChallengeAttempt` records in IndexedDB (added in Phase 7); graph working documents still persist independently
 - [ ] Snapshots and before/after compare view (V38) not built — the case page compares two fixed documents
 - [ ] Cognitive-load weights are not persisted per document
 - [ ] Large-graph behaviour (200–500 nodes) untested
@@ -158,6 +158,28 @@
 ### Open items
 - [ ] Saved/named experiments (currently configured in the UI each time; reports can be exported)
 - [ ] Coordination-load, reliability and staffing models from PLAN §7.2 not built
-- [ ] Simulation results not yet used by challenges (e.g. C10, C11, C19)
+- [ ] Simulation results are not directly consumed by challenge graders; C10, C11 and C19 currently use fixed, documented scenario results
 
-### Next: Phase 5 (deferred) or Phase 7 — challenge engine, cultural and classical depth
+---
+
+## Phase 7 — Challenge engine, cultural and classical depth
+
+### Completed
+- [x] **20 working challenges**: C01–C13, C19–C24, plus the flagship checkout redesign. C14–C18 remain coupled to the deferred Phase 5/VSM work rather than being shipped as placeholders.
+- [x] All 20 challenges have deterministic checks; 10 also include explicit self-reflection criteria. Mechanics cover classify/match, culture scenarios, model diagnosis, constrained graph redesign, experiment-and-infer reasoning, case recommendation, and evidence critique.
+- [x] Inline quiz and matching renderers with multi-select support, per-criterion explanations, hints without score penalties, model answers, and local reflection notes.
+- [x] `ChallengeAttempt` history in IndexedDB (database v2), best-score/completion indicators on the catalogue, and a confirmed local reset that removes checks, reflection, and the graph working copy.
+- [x] Five original interactive visualizations: Schein iceberg, Competing Values Framework quadrant, Westrum comparison, span-of-control explorer, and organisation-structure gallery. All are routed through `/viz/:vizId`, linked from relevant articles, and have text/table alternatives.
+- [x] Real `validate:scenarios` script now checks IDs, evaluators, rubric weights, documents, reference solutions, inline answer keys, hints, sources, and model-answer presence; related concept IDs are covered by `validate:content`.
+- [x] ESLint 9 flat configuration plus React Hooks rules; removed the stale lint blocker and cleaned the pre-existing unused imports it exposed.
+
+### Exit Gate Status
+- [x] 20 fully data-backed challenges; all 20 objectively check at least one criterion, and subjective decisions remain explicitly self-assessed.
+- [x] Reference graph solutions and every configured inline answer key score 100 in tests; graph starters do not already pass.
+- [x] Browser coverage verifies inline grading/history/reset, all five visualization routes and controls, and 390px horizontal fit.
+
+### Open items
+- [ ] C14–C18 (unFIX, Org Topologies, MADE, LeSS, VSM) await the corresponding Phase 5/VSM editors and canonical fields.
+- [ ] C10, C11, and C19 are deterministic scenario calculations, not yet submissions from the live simulation engine.
+
+### Next: Phase 5 (deferred) or Phase 8 — case library and synthesis

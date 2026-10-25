@@ -1,6 +1,7 @@
 import { ALL_ARTICLES, ARTICLE_BY_ID, TIMELINE_EVENTS } from './encyclopedia/index';
 import { ALL_LESSONS, ALL_PATHS, LESSON_BY_ID } from './learning/paths';
 import { VISUALIZATION_BY_ID } from './visualizations';
+import { CHALLENGES } from './challenges';
 
 /** Shared by the unit test and `npm run validate:content`. Returns human-readable issues. */
 export function checkContent(): string[] {
@@ -72,6 +73,46 @@ export function checkContent(): string[] {
     }
     if (p.capstoneConceptId && !ARTICLE_BY_ID.has(p.capstoneConceptId)) {
       issues.push(`path ${p.id}: capstone concept "${p.capstoneConceptId}" does not exist`);
+    }
+  }
+
+  const challengeIds = new Set<string>();
+  const challengeCodes = new Set<string>();
+  for (const challenge of CHALLENGES) {
+    const at = `challenge ${challenge.code}`;
+    if (challengeIds.has(challenge.id)) issues.push(`${at}: duplicate id "${challenge.id}"`);
+    if (challengeCodes.has(challenge.code)) issues.push(`${at}: duplicate code`);
+    challengeIds.add(challenge.id);
+    challengeCodes.add(challenge.code);
+
+    for (const id of challenge.expectedConceptIds) {
+      if (!ARTICLE_BY_ID.has(id)) issues.push(`${at}: related concept "${id}" does not exist`);
+    }
+
+    const deterministic = challenge.rubric.filter(r => r.grading === 'deterministic');
+    if (deterministic.length > 0) {
+      const weight = deterministic.reduce((sum, criterion) => sum + criterion.weight, 0);
+      if (weight !== 100) issues.push(`${at}: deterministic rubric weights total ${weight}, expected 100`);
+      for (const criterion of deterministic) {
+        if (!criterion.evaluator) issues.push(`${at}: deterministic criterion "${criterion.id}" has no evaluator`);
+      }
+    }
+
+    if (challenge.exerciseData?.kind === 'quiz') {
+      const questionIds = new Set<string>();
+      for (const question of challenge.exerciseData.questions) {
+        if (questionIds.has(question.id)) issues.push(`${at}: duplicate question id "${question.id}"`);
+        questionIds.add(question.id);
+        const optionIds = question.options.map(option => option.id);
+        if (new Set(optionIds).size !== optionIds.length) issues.push(`${at}: question "${question.id}" has duplicate option ids`);
+      }
+    }
+
+    if (challenge.exerciseData?.kind === 'matching') {
+      const leftIds = challenge.exerciseData.leftItems.map(item => item.id);
+      const rightIds = challenge.exerciseData.rightItems.map(item => item.id);
+      if (new Set(leftIds).size !== leftIds.length) issues.push(`${at}: duplicate left-side matching ids`);
+      if (new Set(rightIds).size !== rightIds.length) issues.push(`${at}: duplicate right-side matching ids`);
     }
   }
 

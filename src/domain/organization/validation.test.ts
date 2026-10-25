@@ -33,7 +33,7 @@ describe('parseOrganizationDocument', () => {
   });
 
   it('rejects a document missing required fields', () => {
-    const { name: _, ...withoutName } = BASE_DOC;
+    const withoutName = Object.fromEntries(Object.entries(BASE_DOC).filter(([key]) => key !== 'name'));
     expect(() => parseOrganizationDocument(withoutName)).toThrow();
   });
 

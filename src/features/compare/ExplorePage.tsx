@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { TabList } from '@/components/ui/TabList';
 import type { ConceptArticle, ConceptCategory, EvidenceClass } from '@/domain/encyclopedia/schema';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';

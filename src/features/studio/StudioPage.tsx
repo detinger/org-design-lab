@@ -19,7 +19,7 @@ import { ViewLegend } from './ViewLegend';
 
 import { useOrgStore } from '@/hooks/useOrgStore';
 import { useAutosave } from '@/lib/persistence/autosave';
-import { getLastDocumentId, loadDocument, saveDocument } from '@/lib/persistence/db';
+import { getLastDocumentId, loadDocument, saveChallengeAttempt, saveDocument } from '@/lib/persistence/db';
 import { CASE_DOCUMENTS } from '@/data/cases';
 import { CHALLENGE_BY_ID } from '@/data/challenges';
 import { gradeChallenge } from '@/domain/challenges/evaluators';
@@ -221,7 +221,19 @@ export default function StudioPage() {
 
   const handleCheck = useCallback(() => {
     if (!challenge || !doc) return;
-    setGrade({ result: gradeChallenge(challenge, { doc }), at: doc.updatedAt });
+    const result = gradeChallenge(challenge, { doc });
+    const submittedAt = new Date().toISOString();
+    setGrade({ result, at: doc.updatedAt });
+    void saveChallengeAttempt({
+      id: `${challenge.id}:${submittedAt}:${globalThis.crypto.randomUUID()}`,
+      challengeId: challenge.id,
+      challengeVersion: challenge.version,
+      submittedAt,
+      answers: {},
+      appliedDocumentSnapshot: doc,
+      criterionResults: result.criterionResults,
+      score: result.score,
+    });
     setInspectorTab('challenge');
   }, [challenge, doc]);
 

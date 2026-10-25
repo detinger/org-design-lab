@@ -1,5 +1,5 @@
 import MiniSearch from 'minisearch';
-import type { ConceptArticle, ConceptCategory, TimelineEvent } from '@/domain/encyclopedia/schema';
+import type { ConceptArticle, TimelineEvent } from '@/domain/encyclopedia/schema';
 
 import { classicalArticles } from './classical';
 import { systemsArticles } from './systems';

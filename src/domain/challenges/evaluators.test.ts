@@ -6,16 +6,22 @@ import { analyzeConway } from '@/domain/organization/topology';
 import { applyCommand } from '@/domain/organization/commands';
 import { EVALUATORS, gradeChallenge } from './evaluators';
 
-const grade = (id: string, doc = CASE_DOCUMENTS[CHALLENGE_BY_ID.get(id)!.initialDocumentId]!, selected?: string[]) =>
+const grade = (id: string, doc = CASE_DOCUMENTS[CHALLENGE_BY_ID.get(id)!.initialDocumentId!], selected?: string[]) =>
   gradeChallenge(CHALLENGE_BY_ID.get(id)!, { doc, answers: { selected } });
 
 describe('challenge definitions', () => {
-  it.each(CHALLENGES)('$code uses registered evaluators, known documents, and deterministic weights summing to 100', c => {
-    expect(CASE_DOCUMENTS[c.initialDocumentId]).toBeDefined();
+  it.each(CHALLENGES)('$code uses registered evaluators and valid documents', c => {
+    if (c.initialDocumentId) expect(CASE_DOCUMENTS[c.initialDocumentId]).toBeDefined();
     if (c.referenceDocumentId) expect(CASE_DOCUMENTS[c.referenceDocumentId]).toBeDefined();
     for (const r of c.rubric) if (r.evaluator) expect(EVALUATORS[r.evaluator]).toBeDefined();
-    expect(c.rubric.filter(r => r.grading === 'deterministic').reduce((s, r) => s + r.weight, 0)).toBe(100);
   });
+
+  it.each(CHALLENGES.filter(c => c.rubric.some(r => r.grading === 'deterministic')))(
+    '$code deterministic weights sum to 100',
+    c => {
+      expect(c.rubric.filter(r => r.grading === 'deterministic').reduce((s, r) => s + r.weight, 0)).toBe(100);
+    },
+  );
 
   it.each(CHALLENGES.filter(c => c.referenceDocumentId))('$code reference solution scores 100', c => {
     expect(grade(c.id, CASE_DOCUMENTS[c.referenceDocumentId!]).score).toBe(100);
@@ -23,6 +29,24 @@ describe('challenge definitions', () => {
 
   it.each(CHALLENGES.filter(c => c.type === 'graph-edit'))('$code starting model does not already pass', c => {
     expect(grade(c.id).score).toBeLessThan(60);
+  });
+
+  it.each(CHALLENGES.filter(c => c.exerciseData))('$code inline answer key scores 100', c => {
+    const responses: Record<string, string> = {};
+    let matching: Record<string, string> = {};
+    for (const criterion of c.rubric) {
+      const params = criterion.params ?? {};
+      if (criterion.evaluator === 'singleAnswerCorrect') {
+        responses[String(params['questionId'])] = String(params['correctId']);
+      }
+      if (criterion.evaluator === 'multiSelectCorrect') {
+        responses[String(params['questionId'])] = (params['correctIds'] as string[]).join(',');
+      }
+      if (criterion.evaluator === 'matchingAllCorrect') {
+        matching = params['expected'] as Record<string, string>;
+      }
+    }
+    expect(gradeChallenge(c, { answers: { responses, matching } }).score).toBe(100);
   });
 });
 

@@ -108,7 +108,7 @@ export const classicalArticles: ConceptArticle[] = [
       ],
     },
     linkedConceptIds: ['bureaucracy-weber', 'contingency-theory', 'mintzberg-structures', 'star-model'],
-    visualizations: ['org-chart', 'timeline'],
+    visualizations: ['org-chart', 'span-of-control', 'org-structure-gallery', 'timeline'],
     exercises: [],
     lastReviewed: '2026-10-24',
     provenance: ['primary-source-verified'],
