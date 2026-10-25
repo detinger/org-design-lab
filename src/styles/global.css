@@ -1,0 +1,184 @@
+@import './tokens.css';
+
+/* System dark fallback when no explicit theme is set */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f141b;
+    --bg-elevated: #171e27;
+    --bg-subtle: #1c2430;
+    --bg-sunken: #121821;
+    --bg-hover: #233042;
+    --border: #2b3645;
+    --border-strong: #3b4a5e;
+    --text: #e6ebf1;
+    --text-muted: #b2bdcb;
+    --text-subtle: #8a97a8;
+    --text-on-primary: #0b1520;
+    --primary: #5aa7d8;
+    --primary-hover: #7ab9e3;
+    --primary-soft: #16314a;
+    --primary-strong: #a8d3ef;
+    --accent: #f0a457;
+    --accent-soft: #3a2a17;
+    --error: #f2776a;
+    --error-soft: #3b1d1a;
+    --warning: #e8b45a;
+    --warning-soft: #3a2d14;
+    --recommendation: #79b2ec;
+    --recommendation-soft: #172a40;
+    --info: #a3afbf;
+    --info-soft: #1f2833;
+    --success: #6fcf97;
+    --success-soft: #16301f;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-grid: #2c2c2a;
+    --chart-axis: #383835;
+    --chart-muted: #898781;
+    --chart-surface: #171e27;
+    --canvas-bg: #141a22;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --focus-ring: 0 0 0 3px rgba(90, 167, 216, 0.45);
+    --org-stream-aligned: #5aa7d8;
+    --org-stream-aligned-soft: #16314a;
+    --org-platform: #38bfa8;
+    --org-platform-soft: #0d2e2c;
+    --org-enabling: #a78bda;
+    --org-enabling-soft: #2a1a40;
+    --org-complicated-subsystem: #e8b45a;
+    --org-complicated-subsystem-soft: #3a2d14;
+    --org-governance: #a3afbf;
+    --org-governance-soft: #1f2833;
+    --org-experience: #e879b0;
+    --org-experience-soft: #3b102a;
+    --org-partnership: #6fcf97;
+    --org-partnership-soft: #16301f;
+    --org-proposed: #f0a457;
+    --org-proposed-soft: #3a2a17;
+  }
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+/* Typography scale */
+h1 { font-size: 26px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+h2 { font-size: 20px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: 16px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+h4 { font-size: 14px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+
+h1, h2, h3, h4 { margin-bottom: 0.5em; }
+p { margin-bottom: 0.75em; }
+p:last-child { margin-bottom: 0; }
+
+/* Monospace */
+code, kbd, pre, samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Links */
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 3px;
+}
+
+/* Focus */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Skip to content — visually hidden but focusable */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition: top 0.1s;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+/* Prose width */
+.prose-width { max-width: 76ch; }
+.header-desc-width { max-width: 72ch; }
+
+/* Tabular numbers utility */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Eyebrow utility */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}

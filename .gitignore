@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+/TEMP
+
+# Playwright
+/test-results
+/playwright-report

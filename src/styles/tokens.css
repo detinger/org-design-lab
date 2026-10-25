@@ -1,0 +1,183 @@
+/* Exact token values from STYLE.md — do not override here, only in theme layers */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f4f6f9;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eef1f5;
+  --bg-sunken: #e6eaf0;
+  --bg-hover: #e9eef5;
+
+  /* Borders */
+  --border: #d6dce5;
+  --border-strong: #b7c1cf;
+
+  /* Text */
+  --text: #17202c;
+  --text-muted: #4b5867;
+  --text-subtle: #6b7787;
+  --text-on-primary: #ffffff;
+
+  /* Brand */
+  --primary: #1f5f8b;
+  --primary-hover: #184d72;
+  --primary-soft: #e3eef7;
+  --primary-strong: #123b59;
+
+  /* Accent */
+  --accent: #d9822b;
+  --accent-soft: #fbeedd;
+
+  /* Semantic feedback */
+  --error: #c0392b;
+  --error-soft: #fbe9e7;
+  --warning: #b7791f;
+  --warning-soft: #fdf3dc;
+  --recommendation: #2b6cb0;
+  --recommendation-soft: #e6f0fa;
+  --info: #5a6779;
+  --info-soft: #eef1f5;
+  --success: #2f855a;
+  --success-soft: #e3f4ea;
+
+  /* Charts */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-grid: #e1e0d9;
+  --chart-axis: #c3c2b7;
+  --chart-muted: #898781;
+  --chart-surface: #ffffff;
+
+  /* Canvas / workspace */
+  --canvas-bg: #ffffff;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow: 0 2px 8px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16);
+  --focus-ring: 0 0 0 3px rgba(31, 95, 139, 0.35);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f141b;
+  --bg-elevated: #171e27;
+  --bg-subtle: #1c2430;
+  --bg-sunken: #121821;
+  --bg-hover: #233042;
+
+  --border: #2b3645;
+  --border-strong: #3b4a5e;
+
+  --text: #e6ebf1;
+  --text-muted: #b2bdcb;
+  --text-subtle: #8a97a8;
+  --text-on-primary: #0b1520;
+
+  --primary: #5aa7d8;
+  --primary-hover: #7ab9e3;
+  --primary-soft: #16314a;
+  --primary-strong: #a8d3ef;
+
+  --accent: #f0a457;
+  --accent-soft: #3a2a17;
+
+  --error: #f2776a;
+  --error-soft: #3b1d1a;
+  --warning: #e8b45a;
+  --warning-soft: #3a2d14;
+  --recommendation: #79b2ec;
+  --recommendation-soft: #172a40;
+  --info: #a3afbf;
+  --info-soft: #1f2833;
+  --success: #6fcf97;
+  --success-soft: #16301f;
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-grid: #2c2c2a;
+  --chart-axis: #383835;
+  --chart-muted: #898781;
+  --chart-surface: #171e27;
+
+  --canvas-bg: #141a22;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 3px rgba(90, 167, 216, 0.45);
+}
+
+/* Status scale — same in both themes */
+:root {
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+}
+
+/* Shape */
+:root {
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+
+/* Typography stacks */
+:root {
+  --font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Layout shell tokens */
+:root {
+  --nav-width: 232px;
+  --nav-width-collapsed: 64px;
+  --header-height: 56px;
+  --inspector-width: 420px;
+}
+
+/* Org-domain categorical colors — stable across themes */
+:root {
+  --org-stream-aligned: #1e6fb5;
+  --org-stream-aligned-soft: #dceef8;
+  --org-platform: #0d7a75;
+  --org-platform-soft: #d4eeec;
+  --org-enabling: #6b3fa0;
+  --org-enabling-soft: #ede4f8;
+  --org-complicated-subsystem: #c47a1b;
+  --org-complicated-subsystem-soft: #fdf0d9;
+  --org-governance: #4a5568;
+  --org-governance-soft: #edf2f7;
+  --org-experience: #b83280;
+  --org-experience-soft: #fce7f3;
+  --org-partnership: #276749;
+  --org-partnership-soft: #dcf5e7;
+  --org-proposed: #d9822b;
+  --org-proposed-soft: #fbeedd;
+}
+
+[data-theme="dark"] {
+  --org-stream-aligned: #5aa7d8;
+  --org-stream-aligned-soft: #16314a;
+  --org-platform: #38bfa8;
+  --org-platform-soft: #0d2e2c;
+  --org-enabling: #a78bda;
+  --org-enabling-soft: #2a1a40;
+  --org-complicated-subsystem: #e8b45a;
+  --org-complicated-subsystem-soft: #3a2d14;
+  --org-governance: #a3afbf;
+  --org-governance-soft: #1f2833;
+  --org-experience: #e879b0;
+  --org-experience-soft: #3b102a;
+  --org-partnership: #6fcf97;
+  --org-partnership-soft: #16301f;
+  --org-proposed: #f0a457;
+  --org-proposed-soft: #3a2a17;
+}

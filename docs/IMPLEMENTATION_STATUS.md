@@ -1,0 +1,132 @@
+# Implementation Status
+
+**Last updated:** 2026-10-24  
+**Current phase:** Phase 4 complete — Phase 5 (Org Topologies, unFIX, LeSS) next
+
+---
+
+## Phase 0 — Research, normalization, repo governance
+
+### Completed
+- [x] PLAN.md and STYLE.md placed at repo root (copied from TEMP/)
+- [x] `package.json` updated: removed Tailwind, @google/genai, express, better-sqlite3, motion; added react-router-dom, zustand, zod, cytoscape, recharts, idb, minisearch, vitest, playwright, testing-library
+- [x] `tsconfig.json` strict mode enabled (`"strict": true`, `"noUncheckedIndexedAccess": true`)
+- [x] `vite.config.ts` cleaned up: removed Tailwind plugin, added Vitest config
+- [x] `.nvmrc` set to Node 22
+- [x] Deployment files: `netlify.toml`, `Dockerfile`, `Caddyfile`, `.dockerignore`
+- [x] `docs/DECISIONS.md` created with ADR-001 through ADR-007
+- [x] `docs/CONTENT_GUIDELINES.md` created
+- [x] `docs/FRAMEWORK_CROSSWALK.md` created
+- [x] Domain schema: `src/domain/organization/schema.ts` (TypeScript types)
+- [x] Domain validation: `src/domain/organization/validation.ts` (Zod schemas)
+
+### In Progress
+- [ ] Confirm framework terminology versions (Org Topologies TASKS-1/WHOLE-4, unFIX v2, LeSS current)
+
+### Known Issues / Limitations
+- Org Topologies legacy-to-current term mapping is noted but not yet verified against official sources
+- `package-lock.json` will be generated on first `npm install`
+
+---
+
+## Phase 1 — Shell, design system and routing
+
+### Completed
+- [x] CSS token system: `src/styles/tokens.css` (exact STYLE.md values), `src/styles/global.css`, `src/styles/components.css`
+- [x] `src/app/theme.tsx` — ThemeProvider with light/dark/system switching, localStorage persistence
+- [x] `src/app/router.tsx` — createBrowserRouter with all 9 main routes + lazy loading
+- [x] `src/app/AppShell.tsx` — 232px/64px sidebar, 56px header, responsive collapse at 820px
+- [x] Shared components: Button, Card, Badge, Callout, EmptyState, TabList
+- [x] All 9 routes have working placeholder pages (not blank)
+
+### Exit Gate Status
+- [ ] Routes verified via `vite preview` (pending first install)
+- [ ] Color/spacing matches STYLE.md tokens (pending browser check)
+- [ ] Theme toggle works in both themes
+- [ ] Keyboard navigation confirmed
+
+---
+
+## Phase 2 — Canonical model and first real editor
+
+### Completed
+- [x] `src/hooks/useOrgStore.ts` — Zustand store with undo/redo (max 50), dirty flag, save status
+- [x] `src/lib/persistence/db.ts` — IndexedDB via idb: documents + snapshots stores
+- [x] `src/lib/persistence/autosave.ts` — 600ms debounce autosave hook
+- [x] `src/lib/io/exportImport.ts` — JSON export (file download) and import (Zod-validated)
+- [x] `src/data/cases/functional-it-sample.ts` — 20-unit functional IT org with hierarchy and relations
+- [x] `src/domain/organization/projections/org-chart.ts` — projectOrgChart() + projectHierarchy()
+- [x] `src/components/cytoscape/CytoscapeCanvas.tsx` — Cytoscape wrapper with dagre layout, TT colouring
+- [x] `src/components/ui/Dialog.tsx` + `Dialog.module.css` — accessible modal with keyboard trap
+- [x] `src/features/studio/UnitDialog.tsx` — create/edit org unit form
+- [x] `src/features/studio/RelationDialog.tsx` — create/edit typed relation form
+- [x] `src/features/studio/StudioPage.tsx` — full canvas + toolbar (undo/redo/add/export) + inspector
+- [x] `src/features/work/WorkPage.tsx` — doc list with create, load sample, import, export, delete
+
+### Exit Gate Status
+- [x] `npm test` passes (12/12)
+- [x] `npm run build` succeeds
+- [x] `npm run typecheck` clean
+
+### Fixed after the fact (2026-10-24, during Phase 3)
+- **IndexedDB never opened in real browsers.** `db.ts` created the `snapshots` store with a nested-array keyPath (`[['docId','snapshotId']]`), which throws during upgrade and aborts it. Every save/load/autosave silently failed; jsdom unit tests could not catch it. Fixed to `['docId','snapshotId']`; regression covered by `e2e/persistence.spec.ts`.
+
+---
+
+## Phase 3 — Encyclopedia and guided learning
+
+### Completed
+- [x] Encyclopedia schema (`src/domain/encyclopedia/schema.ts`), routes `/encyclopedia` and `/encyclopedia/:conceptId`, category filters, evidence-class and kind badges, related concepts
+- [x] **35 articles** (29 `verified`, 6 `draft`) across classical, systems, org-design, flow/ops, culture, strategy, governance, measurement, agile
+- [x] New in this pass (all `draft` / `pedagogical-example`, sources cited but not re-verified online): `it-governance`, `sociotechnical-systems`, `site-reliability-engineering`, `littles-law`, `product-operating-model`, `management-3-0`
+- [x] Search via MiniSearch (`searchArticles`): title/alias/author boosting, prefix + fuzzy matching, accent-insensitive (Croatian aliases) — `src/data/encyclopedia/search.test.ts`
+- [x] Two learning paths (foundations, modern-toolkits), **14 lessons**, every lesson has a quiz with per-answer explanations
+- [x] Historical timeline (29 events) and compare desk (2–4 entries) on `/explore`; compare desk deep-linkable via `?tab=compare&ids=a,b,c`
+- [x] Article → working example → quiz wiring: concept pages have a **Try it** panel listing registered visualizations (`src/data/visualizations.ts`), lessons/quizzes covering the concept, and a pre-filled compare link
+- [x] `/studio?sample=functional-it` opens the sample organization (used by the `org-chart` visualization)
+- [x] Content integrity checks (`src/data/contentChecks.ts`) shared by `content.test.ts` and `npm run validate:content`: unique ids, linked concepts/timeline/lessons/paths resolve, visualization ids registered, required sections non-empty, primary sources present, ISO review dates, summary length, quiz answer indices in range
+- [x] Fact audit: removed invented "real-world" cases presented as fact (unnamed UK bank, European telecom, regional bank, security team with exact cycle times) and replaced them with labelled hypothetical scenarios; corrected the State of DevOps attribution (no longer "2013 report, 30x/200x/60x"); scoped Project Aristotle claims and noted its non-peer-reviewed status; hedged unsupported benchmark figures ("<20% flow efficiency")
+
+### Exit Gate Status
+- [x] Learner journey home → Weber/Conway/Team Topologies → compare → working diagram → quiz with correct/incorrect feedback: `e2e/learning-journey.spec.ts` passes (Chromium)
+- [x] `npm test` 19/19, `npm run typecheck` clean, `npm run build` clean, `npm run validate:content` passes, `npx playwright test` 2/2
+- [~] "No unsupported invention presented as fact": audited all `itExample` fields and numeric claims in articles and lessons; a full line-by-line review of mechanism/limits text against primary sources is still outstanding
+
+### Open items / known issues
+- [x] Graded challenges linked from articles (done in Phase 4 for Team Topologies / Conway concepts)
+- [ ] Verify the 6 new `draft` articles against primary sources and promote to `verified`
+- [ ] Org Topologies legacy (Y0/C3) ↔ current (TASKS-1…WHOLE-4) mapping still unverified (from Phase 0)
+- [ ] Idea graph (Cytoscape concept network) not built — not required by the Phase 3 gate
+- [ ] No ESLint config exists (`eslint.config.js` missing), so `npm run lint` and therefore `npm run check` fail
+- [ ] Studio chunk is ~565 kB (Cytoscape); consider code-splitting later
+- [ ] Phase 1 browser exit-gate items (theme toggle, keyboard nav) still not formally checked
+
+
+---
+
+## Phase 4 — Team Topologies and architecture alignment
+
+### Completed
+- [x] Model: `service` unit kind; `owns` (team → service), `depends-on` (service → service = technical dependency; team → team = blocking hand-off); Team Topologies interaction modes on `collaborates-with` / `provides-service` / `facilitates` with `interactionMode`, contract (`context`) and `activeUntil`; `ValueStream.serviceIds`
+- [x] Pure analysis (`src/domain/organization/topology.ts`): service ownership, Conway alignment / socio-technical congruence, unsupported cross-team dependencies, value-stream hand-offs
+- [x] Cognitive load **proxy** (`cognitive-load.ts`): visible model counts + optional self-assessment, user-adjustable weights and threshold, ±25% sensitivity classification; never uses headcount; labelled as a teaching proxy in the UI
+- [x] Socio-technical diagnostics (unowned/shared services, Conway mismatches, open-ended collaboration); diagnostics now also computed on load and undo/redo
+- [x] Studio: three views over one canonical model — Org chart (reporting only), Team Topologies (type shown by shape + colour, mode by line style), Architecture (services grouped by owning team, mismatches flagged); per-view saved positions, re-layout, PNG export, accessible table alternative, legend, Analysis tab, clickable diagnostics
+- [x] Unit dialog: Service kind + domain, structural parent selector (reporting line kept in sync), team-type justification, load self-assessment. Relation dialog: mode labels, contract/context, active-until
+- [x] E-commerce flagship case: initial component-team design + reference redesign (`src/data/cases/ecommerce-checkout.ts`); case page with live before/after indicators
+- [x] Challenge engine core: schema, allow-listed pure evaluators, `gradeChallenge`; C07 (diagnosis, on-page), C12, C13, and the graded checkout redesign (Studio "Check design"); hints without penalty, model answers, reference designs, reflection notes stored locally
+- [x] Fixed along the way: Cytoscape ignored CSS custom properties (team colours never rendered) — tokens are now resolved at runtime and re-resolved on theme change; Studio used undefined CSS tokens (`--fg-*`, `--bg-card`, `--bg-canvas`); canvas re-ran layout on every click; dialog `<label>`s were not associated with their controls
+
+### Exit Gate Status
+- [x] Real edits flow between reporting, Team Topologies and architecture views — `e2e/team-topologies.spec.ts`
+- [x] Challenge feedback derived from model state — evaluator unit tests (reference solutions score 100, starters < 60, an alternative valid design scores 100) + e2e
+- [x] Exported JSON preserves relations, team types and service ownership — unit round-trip test + e2e download check
+- [x] `npm test` 44/44, typecheck clean, build clean, `validate:content` passes, Playwright 5/5
+
+### Open items
+- [ ] Challenge attempts/progress are not yet stored as `ChallengeAttempt` records (the attempt *document* persists in IndexedDB; reflections in localStorage)
+- [ ] Snapshots and before/after compare view (V38) not built — the case page compares two fixed documents
+- [ ] Cognitive-load weights are not persisted per document
+- [ ] Large-graph behaviour (200–500 nodes) untested
+
+### Next: Phase 5 — Org Topologies, unFIX and LeSS

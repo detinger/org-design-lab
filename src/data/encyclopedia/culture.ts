@@ -1,0 +1,213 @@
+import type { ConceptArticle } from '@/domain/encyclopedia/schema';
+
+export const cultureArticles: ConceptArticle[] = [
+  {
+    id: 'schein-culture',
+    title: "Schein's Culture Model (Three Levels)",
+    aliases: ["Schein's Culture Iceberg", 'Edgar Schein', 'Organisational culture levels', 'Artifacts espoused values basic assumptions', 'Scheinov model kulture', 'Tri razine kulture', 'Organizacijska kultura'],
+    summary: 'Edgar Schein\'s three-level model describes organisational culture through visible artifacts (surface level), espoused beliefs and values (conscious level), and basic underlying assumptions (deepest, mostly unconscious level). Culture change that addresses only the surface level (artifacts) typically fails because the deeper assumptions remain intact and regenerate the visible symptoms.',
+    category: 'culture',
+    kind: 'model',
+    historicalPeriod: '1980s–2000s',
+    authors: [{ name: 'Edgar H. Schein', role: 'originator' }],
+    primarySources: [
+      { title: 'Organizational Culture and Leadership', authorOrOrganization: 'Schein, E. H.', year: 1985, sourceType: 'book', note: '4th edition 2010 is current' },
+      { title: 'The Corporate Culture Survival Guide', authorOrOrganization: 'Schein, E. H.', year: 1999, sourceType: 'book' },
+    ],
+    supplementalSources: [],
+    courseAnchors: [{ document: 'Organizacijska kultura', pages: [2, 3, 4, 5] }],
+    evidenceClass: 'theory',
+    sections: {
+      problem: 'Organisations attempt culture change through slogans, values posters, and rebranding exercises — and are perplexed when the "old culture" persists. Schein argued this is because culture has depth: what is visible and stated is not the same as what is actually assumed and practised.',
+      mechanism: 'Three levels: (1) Artifacts — observable structures and processes; office layout, dress code, rituals, stories, explicit symbols, org charts. Easy to see, hard to decipher. (2) Espoused values — stated strategies, goals, philosophies; what the organisation says it stands for; often captured in mission statements, values declarations. May or may not align with behaviour. (3) Basic underlying assumptions — taken-for-granted beliefs that are rarely explicitly discussed; assumptions about the nature of human nature, time, space, relationships, truth. These drive behaviour automatically without conscious choice. Culture change requires identifying and shifting basic assumptions — the hardest and most important level.',
+      itExample: 'An IT organisation\'s artifact: a blameless post-mortem process. Espoused value: "we learn from failure." Basic underlying assumption: "outages reflect individual engineer competence." If the basic assumption is present, engineers will comply with post-mortem format while still experiencing blame privately, escalations will still focus on who caused the incident, and psychological safety will remain low despite the formal process. Changing the artifact (adding a post-mortem template) without addressing the basic assumption produces compliance without culture change.',
+      howToApply: 'Start with cultural diagnosis: interview people at multiple levels about what they observe, what they are told the organisation values, and what they actually believe happens when things go wrong. Look for gaps between espoused values and observable behaviours — these gaps reveal the underlying assumptions. Target culture change at the assumption level through leadership modelling, structural reinforcement (reward systems aligned to stated values), and repeated consistent behaviour over time. Culture change is measured in years, not quarters.',
+      strengths: [
+        'Explains why surface-level culture interventions fail — most common culture-change failure mode',
+        'Provides a diagnostic framework for identifying culture as a system, not a collection of observed behaviours',
+        'The assumption level is directly applicable to IT safety culture, blame culture, and learning culture diagnostics',
+      ],
+      limits: [
+        'Basic underlying assumptions are difficult to surface — they are tacit by definition; skilled facilitation is required',
+        'The model describes culture at an organisational level; subcultures and countercultures within departments are less well addressed',
+        'Schein\'s framework is largely qualitative; quantitative cultural assessment (like the CVF) trades depth for comparability',
+      ],
+      comparisons: [
+        'Complements CVF (Cameron & Quinn) — CVF provides a quantitative typology of culture; Schein explains the mechanics of cultural change',
+        'Westrum\'s typology (pathological/bureaucratic/generative) addresses one specific dimension (information flow safety) within the broader culture space Schein describes',
+      ],
+      whenNotToUse: [
+        'Do not use Schein\'s model as a shortcut to declare culture "fixed" after changing artifacts — it explicitly predicts that artifact changes alone do not change culture',
+        'Avoid applying the model as a diagnosis by outsiders without significant immersion — basic assumptions require patient cultural investigation, not a survey',
+      ],
+      misconceptions: [
+        '"Culture is just the stuff on the walls" — this confuses artifacts (level 1) with culture; the model explicitly shows artifacts are the least explanatory level',
+        '"Culture change is a communications project" — espoused values (communications) are level 2; changing them does not change level 3 assumptions without aligned leadership behaviour and structural reinforcement',
+      ],
+    },
+    linkedConceptIds: ['cvf-culture', 'westrum-culture', 'psychological-safety'],
+    visualizations: [],
+    exercises: [],
+    lastReviewed: '2026-10-24',
+    provenance: ['lecture-derived', 'primary-source-verified'],
+    reviewStatus: 'verified',
+  },
+
+  {
+    id: 'cvf-culture',
+    title: 'Competing Values Framework (CVF)',
+    aliases: ['CVF', 'Competing Values Framework', 'Cameron and Quinn', 'Clan adhocracy hierarchy market', 'Organizational Culture Assessment Instrument', 'OCAI', 'Okvir konkurentnih vrijednosti'],
+    summary: 'Kim Cameron and Robert Quinn\'s Competing Values Framework maps organisational cultures along two dimensions: internal focus vs external focus, and stability/control vs flexibility/discretion. The four resulting quadrants — Clan, Adhocracy, Hierarchy, and Market — provide a typology for diagnosing current and preferred culture and identifying the values in tension within an organisation.',
+    category: 'culture',
+    kind: 'model',
+    historicalPeriod: '1980s–1990s',
+    authors: [{ name: 'Kim Cameron', role: 'co-originator' }, { name: 'Robert Quinn', role: 'co-originator' }],
+    primarySources: [
+      { title: 'Diagnosing and Changing Organizational Culture', authorOrOrganization: 'Cameron, K. S. & Quinn, R. E.', year: 1999, sourceType: 'book', note: '3rd edition 2011 current' },
+    ],
+    supplementalSources: [],
+    courseAnchors: [{ document: 'Organizacijska kultura', pages: [6, 7, 8] }],
+    evidenceClass: 'research',
+    sections: {
+      problem: 'Organisations need to compare their culture across units, over time, or with a desired target state. Schein\'s model provides depth but is difficult to quantify or compare. CVF provides a standardised instrument (OCAI) that produces a cultural profile comparable across organisations and time points.',
+      mechanism: 'Two axes: Internal/External orientation; Stability-Control/Flexibility-Discretion. Four quadrants: Clan (internal + flexible) — teamwork, collaboration, loyalty, participation, human development. Adhocracy (external + flexible) — innovation, agility, entrepreneurship, creativity, growth through product leadership. Hierarchy (internal + stability) — control, consistency, efficiency, rules, formal processes. Market (external + stability) — results, competition, achievement, goal orientation, external focus. The OCAI asks respondents to allocate 100 points across four descriptions in six domains (dominant characteristics, leadership, management style, organisational glue, strategic emphasis, success criteria) for both current and preferred culture.',
+      itExample: 'IT operations departments often have strong Hierarchy culture (formal processes, ITSM frameworks, change control boards). An Agile transformation that requires Adhocracy or Clan values will face significant cultural resistance if the transformation plan does not address the Hierarchy values that make the existing operating model work for the operations team. CVF helps make this tension visible: the current state has high Hierarchy; the transformation target assumes high Adhocracy. The gap is not laziness — it is a genuine values conflict that needs explicit attention.',
+      howToApply: 'Use OCAI to profile current and preferred culture by team, department, or organisation. Compare profiles to identify: (1) cultural strength (how homogeneous is the profile?); (2) culture gaps (what is desired that is currently missing?); (3) culture conflict (where do different groups have incompatible profiles?). Use profiles to design interventions — do not assume the "best" culture is maximum Adhocracy; the right profile depends on strategy and context.',
+      strengths: [
+        'OCAI provides a standardised, quantifiable assessment that enables comparison and tracking over time',
+        'The competing values concept (no quadrant is inherently superior) is pedagogically honest — organisations genuinely need elements of all four',
+        'Research base is stronger than most culture assessment instruments',
+      ],
+      limits: [
+        'OCAI measures stated preferences and perceptions, not actual behaviours — shares the espoused-values limitation Schein identified',
+        'Aggregating team or department profiles to an organisational level masks important subculture variation',
+        'The four types are simplified archetypes; real cultures are mixed and contextual',
+      ],
+      comparisons: [
+        'Complements Schein — CVF provides comparability; Schein provides mechanistic depth',
+        'Westrum typology focuses specifically on information flow and safety; CVF covers a broader culture landscape',
+      ],
+      whenNotToUse: [
+        'Do not use OCAI as the only cultural diagnostic — pair it with qualitative methods to validate the quantitative profile',
+        'Avoid using CVF profiles to "rank" cultures — different profiles are appropriate for different strategic contexts',
+      ],
+      misconceptions: [
+        '"High Adhocracy is the goal for IT organisations" — many IT functions (security, compliance, operations) legitimately require high Hierarchy culture to function reliably',
+        '"OCAI measures actual culture" — it measures perceptions and stated preferences; observed behaviour patterns require qualitative investigation',
+      ],
+    },
+    linkedConceptIds: ['schein-culture', 'westrum-culture', 'psychological-safety'],
+    visualizations: [],
+    exercises: [],
+    lastReviewed: '2026-10-24',
+    provenance: ['lecture-derived', 'primary-source-verified'],
+    reviewStatus: 'verified',
+  },
+
+  {
+    id: 'westrum-culture',
+    title: "Westrum's Organisational Typology",
+    aliases: ['Westrum', 'Ron Westrum', 'Generative culture', 'Pathological culture', 'Bureaucratic culture', 'Westernova tipologija', 'Generativna kultura'],
+    summary: 'Ron Westrum\'s typology classifies organisations by how they handle information: Pathological (power-oriented, information as currency for personal advantage), Bureaucratic (rule-oriented, information processed by standard procedure), and Generative (performance-oriented, information actively sought and shared). DORA research found generative culture is a predictor of both software delivery performance and organisational outcomes.',
+    category: 'culture',
+    kind: 'model',
+    historicalPeriod: '1990s–2000s',
+    authors: [{ name: 'Ron Westrum', role: 'originator' }],
+    primarySources: [
+      { title: 'A typology of organisational cultures', authorOrOrganization: 'Westrum, R.', year: 2004, sourceType: 'paper', doi: '10.1136/qhc.13.suppl_2.ii22', note: 'BMJ Quality and Safety' },
+    ],
+    supplementalSources: [
+      { title: 'Accelerate', authorOrOrganization: 'Forsgren, N., Humble, J. & Kim, G.', year: 2018, sourceType: 'book', note: 'Validated Westrum typology as predictor of DevOps performance' },
+    ],
+    courseAnchors: [{ document: 'Organizacijska kultura', pages: [9, 10] }],
+    evidenceClass: 'research',
+    sections: {
+      problem: 'High-reliability organisations (aviation, nuclear, healthcare) exhibit different information-handling patterns than organisations with poor safety records. Westrum asked: what organisational climate predicts whether information about failures reaches those who can act on it?',
+      mechanism: 'Three types by information flow: Pathological — messengers are shot; failure is hidden; scapegoating is common; new ideas are crushed unless politically useful. Bureaucratic — messengers are tolerated; organisation is compartmentalised; failure leads to local justice (find the rule that was broken); new ideas create problems (procedure must be updated). Generative — messengers are trained; responsibilities are shared; failure leads to inquiry (what can we learn?); new ideas are welcomed. DORA research operationalised this as a survey construct and found generative culture scores correlate strongly with DORA metrics and organisational performance.',
+      itExample: 'Illustrative scenario — three possible responses to the same production outage. Pathological: the on-call engineer who deployed the change is named in the incident report; engineers learn to avoid deploying near weekends to avoid blame. Bureaucratic: a new approval step is added to the change policy and the engineer must document extra checks. Generative: a blameless post-incident review explores system design choices, test coverage gaps and deployment process design; several contributing factors are identified and the team improves its canary releases.',
+      howToApply: 'Use Westrum\'s typology as a diagnostic, not an assessment instrument — it describes patterns of behaviour around failure and information, not overall culture. Assess: when a failure occurs, what happens to the person who reports it? When a near-miss is identified, who hears about it and how? When a new idea challenges current practice, what is the typical reaction? Target interventions at the information-flow mechanics: blameless post-mortems, psychological safety, explicit "no-shoot-the-messenger" norms from leadership.',
+      strengths: [
+        'Specific to information flow and safety — more actionable for IT operations than broad culture frameworks',
+        'DORA research provides empirical support for generative culture as a predictor of delivery performance',
+        'The typology is simple and memorable — practitioners can discuss incidents through the Westrum lens without an assessment instrument',
+      ],
+      limits: [
+        'DORA survey-based measurement of Westrum culture is coarser than Westrum\'s original intent',
+        'Pathological/bureaucratic/generative are archetypes; most organisations mix all three in different contexts or for different types of failure',
+        'The typology focuses on one dimension of culture (information flow); broader culture factors (identity, values, power) are not addressed',
+      ],
+      comparisons: [
+        'Complements Schein — Westrum\'s typology is observable in Schein\'s artifact and espoused-value levels, but the underlying driver is basic assumptions about failure and human nature',
+        'CVF\'s Hierarchy quadrant does not automatically produce pathological culture — the Westrum dimension cuts across CVF quadrants',
+      ],
+      whenNotToUse: [
+        'Do not use Westrum culture labels as individual diagnoses — "you are pathological" is not a useful or accurate intervention',
+        'Do not use DORA\'s Westrum survey score as a standalone culture metric — it measures one specific dimension and must be interpreted alongside other evidence',
+      ],
+      misconceptions: [
+        '"Bureaucratic is always bad" — bureaucratic organisations may be safe and predictable; Westrum\'s argument is that generative is safer, not that bureaucratic is always pathological',
+        '"Generative culture means no rules" — generative culture has high information flow and performance orientation; it can coexist with formal procedures and clear accountability',
+      ],
+    },
+    linkedConceptIds: ['schein-culture', 'cvf-culture', 'psychological-safety', 'dora-metrics'],
+    visualizations: [],
+    exercises: [],
+    lastReviewed: '2026-10-24',
+    provenance: ['primary-source-verified'],
+    reviewStatus: 'verified',
+  },
+
+  {
+    id: 'psychological-safety',
+    title: 'Psychological Safety',
+    aliases: ['Psychological safety', 'Amy Edmondson', 'Team safety', 'Psihološka sigurnost'],
+    summary: 'Amy Edmondson\'s concept of psychological safety describes a shared belief among team members that the team is safe for interpersonal risk-taking — speaking up, asking questions, admitting mistakes, and challenging the status quo without fear of punishment or humiliation. Google\'s Project Aristotle (2016) found psychological safety to be the strongest predictor of team effectiveness among Google\'s own teams.',
+    category: 'culture',
+    kind: 'theory',
+    historicalPeriod: '1990s–present',
+    authors: [{ name: 'Amy C. Edmondson', role: 'originator' }],
+    primarySources: [
+      { title: 'Psychological Safety and Learning Behavior in Work Teams', authorOrOrganization: 'Edmondson, A. C.', year: 1999, sourceType: 'paper', doi: '10.2307/2666999', note: 'Administrative Science Quarterly' },
+      { title: 'The Fearless Organization', authorOrOrganization: 'Edmondson, A. C.', year: 2018, sourceType: 'book' },
+    ],
+    supplementalSources: [
+      { title: 'Project Aristotle (re:Work)', authorOrOrganization: 'Google', url: 'https://rework.withgoogle.com/guides/understanding-team-effectiveness/', sourceType: 'official', year: 2016, note: 'Internal Google study; results published publicly' },
+    ],
+    courseAnchors: [{ document: 'Organizacijska kultura', pages: [10, 11] }],
+    evidenceClass: 'research',
+    sections: {
+      problem: 'Teams that could benefit from each member\'s knowledge and experience fail to do so because members self-censor: they do not report errors, ask questions that might seem ignorant, or challenge authority. The problem is not individual willingness but a collective climate that makes risk-taking feel unsafe.',
+      mechanism: 'Psychological safety is a group-level property — it describes the climate of the team, not individual courage or confidence. It has four components: the feeling that it is safe to speak up; the feeling that it is safe to ask for help; the feeling that it is safe to admit uncertainty; the feeling that it is safe to take risks or offer novel ideas. Edmondson distinguishes psychological safety from group cohesion (agreeable teams can have low psychological safety) and from individual trust (which is dyadic, not group-level). Psychological safety enables learning behaviour (information seeking, error reporting, help-asking) which in turn drives performance.',
+      itExample: 'Google\'s Project Aristotle (summarised on its re:Work site, 2015–2016) studied 180+ internal teams and reported psychological safety as the most important of five team dynamics it identified (with dependability, structure and clarity, meaning, and impact). It is an internal, non-peer-reviewed study; Edmondson\'s peer-reviewed work (1999 onwards) is the stronger evidence base. For IT: if junior engineers do not raise concerns in code review, incident reviews or architecture discussions, the team loses information it needs — a plausible mechanism for quality problems, though not a measured defect rate.',
+      howToApply: 'Leaders create psychological safety through: (1) framing work as learning problems, not performance problems; (2) acknowledging their own fallibility ("I may be wrong about this"); (3) modelling inquiry behaviour ("what am I missing here?"); (4) responding productively to mistakes — neither punishing nor ignoring. Measure psychological safety directly through Edmondson\'s survey (7 items on team climate). Distinguish psychological safety from accountability — you can hold a team accountable for outcomes while maintaining psychological safety for the process of achieving them.',
+      strengths: [
+        'Empirically well-validated across multiple contexts including healthcare, military, software development, and general knowledge work',
+        'Google\'s large-scale internal study provides strong practitioner-relevant evidence',
+        'The construct is specific enough to measure and intervene on — it is not just "good culture"',
+      ],
+      limits: [
+        'Psychological safety can be misused to justify avoiding difficult performance conversations — Edmondson is explicit that it does not mean absence of accountability',
+        'High psychological safety in a team with misaligned incentives or poor strategy does not produce better outcomes',
+        'Creating psychological safety is primarily a leadership behaviour change — hard to sustain if leadership changes',
+      ],
+      comparisons: [
+        'Westrum\'s generative culture includes psychological safety as a component (information safety)',
+        'Schein\'s basic assumptions about human nature are the deep cultural determinant of whether psychological safety is achievable',
+      ],
+      whenNotToUse: [
+        'Do not conflate psychological safety with permission to avoid accountability — the fearless organisation framework explicitly includes high standards as a complement to psychological safety',
+        'Do not use it as a shield against feedback — psychological safety enables honest feedback, not its absence',
+      ],
+      misconceptions: [
+        '"Psychological safety means being nice to everyone" — it means being able to take interpersonal risks, including delivering hard feedback, without fear of retaliation',
+        '"High psychological safety leads to lazy teams" — Edmondson distinguishes between high-safety/high-accountability (the target) and high-safety/low-accountability (comfort zone)',
+      ],
+    },
+    linkedConceptIds: ['schein-culture', 'westrum-culture', 'cvf-culture'],
+    visualizations: [],
+    exercises: [],
+    lastReviewed: '2026-10-24',
+    provenance: ['primary-source-verified'],
+    reviewStatus: 'verified',
+  },
+];
