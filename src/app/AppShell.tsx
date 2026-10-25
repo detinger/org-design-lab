@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen, Compass, FlaskConical, Home, LayoutTemplate,
@@ -48,7 +48,32 @@ export function AppShell() {
   const { resolved, setPreference } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 820px)');
+    const update = () => setIsNarrow(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      mobileButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [mobileOpen]);
 
   function toggleTheme() {
     setPreference(resolved === 'light' ? 'dark' : 'light');
@@ -74,10 +99,12 @@ export function AppShell() {
 
       {/* Sidebar */}
       <nav
+        id="main-navigation"
         className={styles.sidebar}
         data-collapsed={collapsed}
         data-mobile-open={mobileOpen}
         aria-label="Main navigation"
+        inert={isNarrow && !mobileOpen ? true : undefined}
       >
         {/* Brand */}
         <div className={styles.brand}>
@@ -157,7 +184,14 @@ export function AppShell() {
         {/* Topbar */}
         <header className={styles.topbar}>
           <div className={styles.topbarLeft}>
-            <MobileMenuButton onClick={() => setMobileOpen(o => !o)} isOpen={mobileOpen} />
+            <MobileMenuButton
+              buttonRef={mobileButtonRef}
+              onClick={() => {
+                setCollapsed(false);
+                setMobileOpen(open => !open);
+              }}
+              isOpen={mobileOpen}
+            />
             <span style={{ fontSize: 14, fontWeight: 550, color: 'var(--text)' }}>{pageTitle}</span>
           </div>
           <div className={styles.topbarRight}>
@@ -184,14 +218,16 @@ export function AppShell() {
   );
 }
 
-function MobileMenuButton({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) {
+function MobileMenuButton({ buttonRef, onClick, isOpen }: { buttonRef: React.RefObject<HTMLButtonElement | null>; onClick: () => void; isOpen: boolean }) {
   return (
     <div className={styles.mobileBtnWrap}>
       <button
+        ref={buttonRef}
         className={styles.themeToggle}
         onClick={onClick}
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={isOpen}
+        aria-controls="main-navigation"
       >
         {isOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
       </button>

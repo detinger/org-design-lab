@@ -259,35 +259,36 @@ function DiagnosisExercise({ challenge, onSubmit }: {
 
 export default function ChallengePage() {
   const { challengeId } = useParams<{ challengeId: string }>();
-  const challenge = challengeId ? CHALLENGE_BY_ID.get(challengeId) : undefined;
+  const resolvedChallengeId = challengeId === 'feature-team-redesign' ? 'tt-checkout-redesign' : challengeId;
+  const challenge = resolvedChallengeId ? CHALLENGE_BY_ID.get(resolvedChallengeId) : undefined;
   const [hintLevel, setHintLevel] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [reflection, setReflection] = useState(() => {
-    try { return localStorage.getItem(`org-design-lab:reflection:${challengeId}`) ?? ''; } catch { return ''; }
+    try { return localStorage.getItem(`org-design-lab:reflection:${resolvedChallengeId}`) ?? ''; } catch { return ''; }
   });
   const [attempts, setAttempts] = useState<ChallengeAttempt[]>([]);
   const [historyError, setHistoryError] = useState('');
   const [exerciseKey, setExerciseKey] = useState(0);
 
   const refreshAttempts = useCallback(async () => {
-    if (!challengeId) return;
+    if (!resolvedChallengeId) return;
     try {
-      setAttempts(await listChallengeAttempts(challengeId));
+      setAttempts(await listChallengeAttempts(resolvedChallengeId));
       setHistoryError('');
     } catch {
       setHistoryError('Attempt history is unavailable in this browser.');
     }
-  }, [challengeId]);
+  }, [resolvedChallengeId]);
 
   useEffect(() => { void refreshAttempts(); }, [refreshAttempts]);
 
   useEffect(() => {
-    try { setReflection(localStorage.getItem(`org-design-lab:reflection:${challengeId}`) ?? ''); } catch { setReflection(''); }
+    try { setReflection(localStorage.getItem(`org-design-lab:reflection:${resolvedChallengeId}`) ?? ''); } catch { setReflection(''); }
     setAttempts([]);
     setHintLevel(0);
     setShowAnswer(false);
     setExerciseKey(key => key + 1);
-  }, [challengeId]);
+  }, [resolvedChallengeId]);
 
   if (!challenge) {
     return (

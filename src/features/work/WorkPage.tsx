@@ -170,8 +170,9 @@ export default function WorkPage() {
         }
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          <label style={{ fontSize: 13, fontWeight: 500 }}>Design name</label>
+          <label htmlFor="new-design-name" style={{ fontSize: 13, fontWeight: 500 }}>Design name</label>
           <input
+            id="new-design-name"
             style={{
               fontSize: 14, fontFamily: 'var(--font-sans)',
               color: 'var(--text)', background: 'var(--bg-subtle)',
@@ -181,10 +182,12 @@ export default function WorkPage() {
             value={newName}
             onChange={e => { setNewName(e.target.value); setNewNameError(''); }}
             placeholder="e.g. ACME IT Org — Stream-aligned model"
+            aria-describedby={newNameError ? 'new-design-name-error' : undefined}
+            aria-invalid={newNameError ? true : undefined}
             autoFocus
             onKeyDown={e => { if (e.key === 'Enter') void handleCreate(); }}
           />
-          {newNameError && <span style={{ fontSize: 12, color: 'var(--error)' }}>{newNameError}</span>}
+          {newNameError && <span id="new-design-name-error" role="alert" style={{ fontSize: 12, color: 'var(--error)' }}>{newNameError}</span>}
         </div>
       </Dialog>
     </div>

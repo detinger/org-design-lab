@@ -123,6 +123,37 @@ describe('validateDocumentRefs', () => {
     };
     expect(validateDocumentRefs(doc)).toHaveLength(1);
   });
+
+  it('rejects duplicate ids, self-relations, and parent cycles in imported graphs', () => {
+    const doc: OrganizationDocument = {
+      ...BASE_DOC,
+      units: [
+        { id: 'a', kind: 'team', name: 'A', parentId: 'b', tags: [] },
+        { id: 'b', kind: 'team', name: 'B', parentId: 'a', tags: [] },
+        { id: 'duplicate', kind: 'team', name: 'Duplicate', tags: [] },
+        { id: 'duplicate', kind: 'team', name: 'Duplicate again', tags: [] },
+      ],
+      relations: [{ id: 'self', kind: 'depends-on', sourceId: 'a', targetId: 'a', direction: 'directed' }],
+    };
+    const errors = validateDocumentRefs(doc);
+    expect(errors).toContain('Unit: duplicate id "duplicate"');
+    expect(errors).toContain('Relation self: sourceId and targetId must differ');
+    expect(errors.some(error => error.startsWith('Parent cycle:'))).toBe(true);
+  });
+
+  it('checks value-stream and stage ownership references', () => {
+    const doc: OrganizationDocument = {
+      ...BASE_DOC,
+      units: [{ id: 'team', kind: 'team', name: 'Team', tags: [] }],
+      stageDefinitions: [{ id: 'stage', name: 'Stage', owningUnitId: 'missing' }],
+      valueStreams: [{ id: 'stream', name: 'Stream', stageIds: ['unknown'], serviceIds: ['team'] }],
+    };
+    expect(validateDocumentRefs(doc)).toEqual(expect.arrayContaining([
+      'Stage stage: owningUnitId "missing" not found',
+      'Value stream stream: stageId "unknown" not found',
+      'Value stream stream: serviceId "team" is not a Service',
+    ]));
+  });
 });
 
 describe('detectReportingCycles', () => {

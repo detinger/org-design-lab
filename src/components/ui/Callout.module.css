@@ -17,7 +17,7 @@
 
 .body { flex: 1; min-width: 0; }
 .title { font-weight: 650; margin-bottom: 2px; }
-.content { color: inherit; opacity: 0.9; }
+.content { color: inherit; }
 
 /* Semantic variants */
 .recommendation {
@@ -28,7 +28,7 @@
 
 .warning {
   background: var(--warning-soft);
-  color: var(--warning);
+  color: var(--warning-text);
   border-color: rgba(183, 121, 31, 0.35);
 }
 
@@ -40,7 +40,7 @@
 
 .success {
   background: var(--success-soft);
-  color: var(--success);
+  color: var(--success-text);
   border-color: rgba(47, 133, 90, 0.35);
 }
 

@@ -84,7 +84,7 @@ export const OrgUnitSchema = z.object({
     rationale: z.string().optional(),
   }).optional(),
   tags: z.array(z.string()),
-  metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+  metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
 });
 
 export const OrgRelationSchema = z.object({
@@ -110,8 +110,8 @@ export const OrganizationDocumentSchema = z.object({
   description: z.string().optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
-  units: z.array(OrgUnitSchema),
-  relations: z.array(OrgRelationSchema),
+  units: z.array(OrgUnitSchema).max(5000),
+  relations: z.array(OrgRelationSchema).max(20000),
   products: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
@@ -119,7 +119,7 @@ export const OrganizationDocumentSchema = z.object({
     backlogId: z.string().optional(),
     productOwnerUnitId: z.string().optional(),
     commonSprint: z.boolean().optional(),
-  })),
+  })).max(5000),
   productAreas: z.array(z.object({
     id: z.string().min(1),
     productId: z.string().min(1),
@@ -128,24 +128,24 @@ export const OrganizationDocumentSchema = z.object({
     areaBacklogId: z.string().optional(),
     areaProductOwnerUnitId: z.string().optional(),
     productBacklogId: z.string().optional(),
-  })),
+  })).max(5000),
   valueStreams: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     stageIds: z.array(z.string()),
     serviceIds: z.array(z.string()).optional(),
-  })),
+  })).max(5000),
   stageDefinitions: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     owningUnitId: z.string().min(1),
     serviceTimeHours: z.number().positive().optional(),
-  })),
+  })).max(5000),
   capabilities: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     category: z.string().optional(),
-  })),
+  })).max(5000),
   scenario: z.object({
     id: z.string().min(1),
     version: z.string().min(1),
@@ -174,8 +174,8 @@ export const OrganizationDocumentSchema = z.object({
     text: z.string().min(1),
     kind: z.enum(['note', 'assumption', 'risk']),
   })),
-  viewStates: z.record(z.object({
-    positions: z.record(z.object({ x: z.number(), y: z.number() })),
+  viewStates: z.record(z.string(), z.object({
+    positions: z.record(z.string(), z.object({ x: z.number(), y: z.number() })),
     zoom: z.number().optional(),
     pan: z.object({ x: z.number(), y: z.number() }).optional(),
   })),
@@ -228,8 +228,30 @@ export function validateDocumentRefs(doc: OrganizationDocument): string[] {
   const productIds = new Set(doc.products.map(product => product.id));
   const areaIds = new Set(doc.productAreas.map(area => area.id));
   const areasById = new Map(doc.productAreas.map(area => [area.id, area]));
+  const stageIds = new Set(doc.stageDefinitions.map(stage => stage.id));
+
+  const duplicateErrors = (label: string, items: Array<{ id: string }>) => {
+    const seen = new Set<string>();
+    for (const item of items) {
+      if (seen.has(item.id)) errors.push(`${label}: duplicate id "${item.id}"`);
+      seen.add(item.id);
+    }
+  };
+  duplicateErrors('Unit', doc.units);
+  duplicateErrors('Relation', doc.relations);
+  duplicateErrors('Product', doc.products);
+  duplicateErrors('Product area', doc.productAreas);
+  duplicateErrors('Value stream', doc.valueStreams);
+  duplicateErrors('Stage definition', doc.stageDefinitions);
+  duplicateErrors('Capability', doc.capabilities);
+  duplicateErrors('Annotation', doc.annotations);
+  duplicateErrors('Snapshot', doc.snapshots);
+  duplicateErrors('Experiment', doc.designIntent.orgTopologies?.experiments ?? []);
 
   for (const rel of doc.relations) {
+    if (rel.sourceId === rel.targetId) {
+      errors.push(`Relation ${rel.id}: sourceId and targetId must differ`);
+    }
     if (!unitIds.has(rel.sourceId)) {
       errors.push(`Relation ${rel.id}: sourceId "${rel.sourceId}" not found`);
     }
@@ -239,6 +261,9 @@ export function validateDocumentRefs(doc: OrganizationDocument): string[] {
   }
 
   for (const unit of doc.units) {
+    if (unit.parentId === unit.id) {
+      errors.push(`Unit ${unit.id}: cannot be its own parent`);
+    }
     if (unit.parentId && !unitIds.has(unit.parentId)) {
       errors.push(`Unit ${unit.id}: parentId "${unit.parentId}" not found`);
     }
@@ -272,10 +297,51 @@ export function validateDocumentRefs(doc: OrganizationDocument): string[] {
     }
   }
 
+  for (const stage of doc.stageDefinitions) {
+    if (!unitIds.has(stage.owningUnitId)) {
+      errors.push(`Stage ${stage.id}: owningUnitId "${stage.owningUnitId}" not found`);
+    }
+  }
+
+  for (const stream of doc.valueStreams) {
+    for (const stageId of stream.stageIds) {
+      if (!stageIds.has(stageId)) errors.push(`Value stream ${stream.id}: stageId "${stageId}" not found`);
+    }
+    for (const serviceId of stream.serviceIds ?? []) {
+      const service = unitsById.get(serviceId);
+      if (!service) errors.push(`Value stream ${stream.id}: serviceId "${serviceId}" not found`);
+      else if (service.kind !== 'service') errors.push(`Value stream ${stream.id}: serviceId "${serviceId}" is not a Service`);
+    }
+  }
+
   for (const experiment of doc.designIntent.orgTopologies?.experiments ?? []) {
     for (const unitId of experiment.unitIds) {
       if (!unitIds.has(unitId)) errors.push(`Experiment ${experiment.id}: unitId "${unitId}" not found`);
     }
+  }
+
+  for (const cycle of detectReportingCycles(doc)) {
+    errors.push(`Reporting cycle: ${cycle.join(' -> ')}`);
+  }
+
+  const checkedParents = new Set<string>();
+  for (const unit of doc.units) {
+    if (checkedParents.has(unit.id)) continue;
+    const path: string[] = [];
+    const inPath = new Set<string>();
+    let current: string | undefined = unit.id;
+    while (current) {
+      if (inPath.has(current)) {
+        const start = path.indexOf(current);
+        errors.push(`Parent cycle: ${[...path.slice(start), current].join(' -> ')}`);
+        break;
+      }
+      if (checkedParents.has(current)) break;
+      inPath.add(current);
+      path.push(current);
+      current = unitsById.get(current)?.parentId ?? undefined;
+    }
+    for (const id of path) checkedParents.add(id);
   }
 
   return errors;

@@ -118,6 +118,8 @@
 .navItem[aria-current="page"] {
   background: var(--primary-soft);
   color: var(--primary-strong);
+  /* Avoid a transient low-contrast blend while a newly loaded route becomes active. */
+  transition: none;
 }
 
 .navItemIcon {
@@ -259,6 +261,10 @@
   }
 
   .mobileOverlay[data-visible="false"] {
+    display: none;
+  }
+
+  .collapseButton {
     display: none;
   }
 

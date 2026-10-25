@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import styles from './Dialog.module.css';
 
@@ -12,6 +12,7 @@ interface DialogProps {
 
 export function Dialog({ open, title, onClose, children, footer }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -22,7 +23,30 @@ export function Dialog({ open, title, onClose, children, footer }: DialogProps) 
 
   useEffect(() => {
     if (!open) return;
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = panelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) {
+        e.preventDefault();
+        panelRef.current?.focus();
+        return;
+      }
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [open, onClose]);
@@ -32,16 +56,13 @@ export function Dialog({ open, title, onClose, children, footer }: DialogProps) 
   return (
     <div
       className={styles.overlay}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="dialog-title"
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div ref={panelRef} className={styles.panel} tabIndex={-1}>
+      <div ref={panelRef} className={styles.panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className={styles.header}>
-          <h2 className={styles.title} id="dialog-title">{title}</h2>
+          <h2 className={styles.title} id={titleId}>{title}</h2>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close dialog">
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div className={styles.body}>{children}</div>

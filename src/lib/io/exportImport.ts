@@ -21,14 +21,31 @@ export interface ImportResult {
 
 const MAX_IMPORT_BYTES = 10 * 1024 * 1024; // 10 MB
 
+function readFileText(file: File): Promise<string> {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read file'));
+    reader.readAsText(file);
+  });
+}
+
 export async function importDocumentFromFile(file: File): Promise<ImportResult> {
   if (file.size > MAX_IMPORT_BYTES) {
     return { errors: [`File too large (${(file.size / 1024 / 1024).toFixed(1)} MB > 10 MB limit)`], warnings: [] };
   }
 
+  const fileName = file.name.toLowerCase();
+  const allowedType = file.type === '' || file.type === 'application/json' || file.type === 'text/json';
+  if (!fileName.endsWith('.json') || !allowedType) {
+    return { errors: ['Only JSON document files are accepted'], warnings: [] };
+  }
+
   let raw: unknown;
   try {
-    const text = await file.text();
+    const text = await readFileText(file);
+    if (text.includes('\0')) return { errors: ['File contains invalid null bytes'], warnings: [] };
     raw = JSON.parse(text);
   } catch {
     return { errors: ['File is not valid JSON'], warnings: [] };

@@ -18,7 +18,7 @@
   /* Text */
   --text: #17202c;
   --text-muted: #4b5867;
-  --text-subtle: #6b7787;
+  --text-subtle: #5f6b79;
   --text-on-primary: #ffffff;
 
   /* Brand */
@@ -30,18 +30,21 @@
   /* Accent */
   --accent: #d9822b;
   --accent-soft: #fbeedd;
+  --accent-text: #8a4a0f;
 
   /* Semantic feedback */
   --error: #c0392b;
   --error-soft: #fbe9e7;
   --warning: #b7791f;
   --warning-soft: #fdf3dc;
+  --warning-text: #744900;
   --recommendation: #2b6cb0;
   --recommendation-soft: #e6f0fa;
   --info: #5a6779;
   --info-soft: #eef1f5;
   --success: #2f855a;
   --success-soft: #e3f4ea;
+  --success-text: #236943;
 
   /* Charts */
   --chart-1: #2a78d6;
@@ -86,17 +89,20 @@
 
   --accent: #f0a457;
   --accent-soft: #3a2a17;
+  --accent-text: #f0a457;
 
   --error: #f2776a;
   --error-soft: #3b1d1a;
   --warning: #e8b45a;
   --warning-soft: #3a2d14;
+  --warning-text: #e8b45a;
   --recommendation: #79b2ec;
   --recommendation-soft: #172a40;
   --info: #a3afbf;
   --info-soft: #1f2833;
   --success: #6fcf97;
   --success-soft: #16301f;
+  --success-text: #6fcf97;
 
   --chart-1: #3987e5;
   --chart-2: #d95926;

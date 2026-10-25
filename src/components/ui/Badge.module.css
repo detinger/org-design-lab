@@ -14,11 +14,11 @@
 /* Semantic variants */
 .default  { background: var(--bg-subtle); color: var(--text-muted); }
 .primary  { background: var(--primary-soft); color: var(--primary-strong); }
-.success  { background: var(--success-soft); color: var(--success); }
-.warning  { background: var(--warning-soft); color: var(--warning); }
+.success  { background: var(--success-soft); color: var(--success-text); }
+.warning  { background: var(--warning-soft); color: var(--warning-text); }
 .error    { background: var(--error-soft); color: var(--error); }
 .info     { background: var(--info-soft); color: var(--info); }
-.accent   { background: var(--accent-soft); color: var(--accent); }
+.accent   { background: var(--accent-soft); color: var(--accent-text); }
 
 /* Chip (filter chip, larger) */
 .chip {

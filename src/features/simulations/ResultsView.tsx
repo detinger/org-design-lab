@@ -133,7 +133,7 @@ export function ResultsView({ report, labels }: Props) {
 
       <section>
         <h3 className={styles.h3}>Utilization by stage</h3>
-        <div className={styles.chart}>
+        <div className={styles.chart} role="img" aria-label="Utilization by stage chart. Exact values are available in the Stage data table below.">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={stageData} barGap={2} barCategoryGap="20%" margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
               <CartesianGrid vertical={false} stroke={t['--chart-grid']} />
@@ -147,7 +147,7 @@ export function ResultsView({ report, labels }: Props) {
           </ResponsiveContainer>
         </div>
         <h3 className={styles.h3}>Average queue by stage (items waiting)</h3>
-        <div className={styles.chart}>
+        <div className={styles.chart} role="img" aria-label="Average queue by stage chart. Exact values are available in the Stage data table below.">
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={stageData} barGap={2} barCategoryGap="20%" margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
               <CartesianGrid vertical={false} stroke={t['--chart-grid']} />

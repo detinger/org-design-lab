@@ -29,7 +29,7 @@ The 46-unit Nimbus case demonstrates all four modern framework lenses on one can
 
 ## Local development
 
-Prerequisite: Node.js 22 (see `.nvmrc`) and npm.
+Prerequisite: Node.js 22.12 or newer (see `.nvmrc`) and npm.
 
 ```bash
 npm install
@@ -50,7 +50,7 @@ npm run build
 npm run test:e2e
 ```
 
-`npm run check` runs type checking, linting, unit tests, and the production build.
+`npm run check` runs the complete static gate: type checking, linting, unit tests, content and scenario validation, direct-dependency license review, visual-provenance review, the production build, and a post-build secret/artifact scan. `npm run test:e2e` is the browser gate.
 
 ## Production build and hosting
 
@@ -59,7 +59,27 @@ npm run build
 npm run preview
 ```
 
-The static output is written to `dist/`. Netlify configuration is provided in `netlify.toml`; the included `Dockerfile` and `Caddyfile` serve the same single-page application in a container. Both hosting targets must redirect unknown routes to `index.html` so deep links work.
+The static output is written to `dist/`. The two hosting targets use that same output and require no runtime variables or secrets.
+
+### Netlify
+
+1. Import the GitHub repository into Netlify.
+2. Keep the repository root as the base directory. `netlify.toml` pins Node 22.12, runs `npm run build`, and publishes `dist`.
+3. Deploy without adding environment variables. In particular, never place a secret in a `VITE_*` variable because Vite intentionally embeds those values in browser code.
+4. Verify `GET /health` returns `ok`, then run `BASE_URL=https://your-site.netlify.app npm run smoke:host`.
+
+The first Netlify rewrite preserves `/health`; the final `200` rewrite sends all other unknown paths to `index.html`, so browser-history routes refresh correctly.
+
+### Railway
+
+1. Create a Railway service from the GitHub repository and let Railway detect the root `Dockerfile`.
+2. Generate a public domain. The image builds with Node 22.12 and serves `dist` with Caddy on Railway's injected `PORT` (falling back to 3000 locally).
+3. In the service settings, set the health-check path to `/health`. No application variables are required.
+4. Run `BASE_URL=https://your-service.up.railway.app npm run smoke:host`.
+
+Railway's legacy `railway.toml`/`railway.json` Config as Code is deprecated for new services, so the portable Dockerfile remains the source-controlled deployment contract while the health path is set in the service or its current Infrastructure as Code configuration.
+
+The smoke script checks health, the home route, the flagship case alias, its Studio deep link, and the flagship challenge alias. Complete the manual browser journey in [`docs/PHASE9_PRODUCTION_READINESS.md`](docs/PHASE9_PRODUCTION_READINESS.md) on both deployed origins before tagging a release.
 
 ## Project map
 

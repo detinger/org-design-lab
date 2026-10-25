@@ -49,7 +49,8 @@ function downloadCaseReport(caseStudy: CaseStudy, mode: CaseMode, initial: Organ
 export default function CasePage() {
   const { caseId } = useParams<{ caseId: string }>();
   const [params, setParams] = useSearchParams();
-  const caseStudy = caseId ? CASE_BY_ID.get(caseId) : undefined;
+  const resolvedCaseId = caseId === 'e-commerce-platform' ? 'ecommerce-platform' : caseId;
+  const caseStudy = resolvedCaseId ? CASE_BY_ID.get(resolvedCaseId) : undefined;
   if (!caseStudy) return <div><Link to="/cases" style={backLink}><ArrowLeft size={14} />Case Studies</Link><h1>Case not found</h1></div>;
 
   const requested = params.get('mode');

@@ -267,6 +267,7 @@ export default function StudioPage() {
 
   return (
     <div className={styles.studio}>
+      <h1 className="sr-only">Org Studio — {doc.name}</h1>
       {/* ── Toolbar ─────────────────────────────────────────── */}
       <div className={styles.toolbar}>
         <div className={styles.toolbarGroup}>

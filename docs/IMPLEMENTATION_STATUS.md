@@ -1,7 +1,7 @@
 # Implementation Status
 
 **Last updated:** 2026-10-25
-**Current phase:** Phase 8 complete; next: Phase 9
+**Current phase:** Phase 9 local production-readiness gates implemented; dual-host deployment pending
 
 ---
 
@@ -227,4 +227,24 @@
 - [ ] Framework selection is a documented teaching heuristic, not evidence that a framework will succeed in a particular organization.
 - [ ] Phase 9 still owns broad accessibility, 390px, large-graph, dependency/license, CI, and dual-host deployment audits.
 
-### Next: Phase 9 — production readiness and dual-host deployment
+---
+
+## Phase 9 — production readiness and dual-host deployment
+
+### Completed locally
+- [x] Hardened shared hosting contracts: Netlify build/SPA/health/headers configuration and Railway-compatible multi-stage Docker/Caddy image with `PORT`, `/health`, SPA fallback, security headers, and container health check.
+- [x] Added GitHub Actions gates for type checking, linting, 167 unit tests, content/scenario validators, license and visual-provenance checks, production build, bundle audit, npm advisory audit, and all targeted Playwright tests.
+- [x] Added axe coverage across nine core routes in both themes, keyboard checks, mobile menu focus/Escape behavior, dialog focus trapping, chart/table alternatives, and 390px layout checks.
+- [x] Corrected light-theme contrast failures and added a semantic Studio heading.
+- [x] Hardened JSON imports with file/type/size/null-byte checks, collection limits, duplicate/self-reference/cycle checks, and expanded cross-reference validation while preserving schema-v1 aliases.
+- [x] Added a 500-node graph regression and retained browser coverage of cancellable Worker runs.
+- [x] Upgraded to Vite 8.3.5, Vitest 5.0.5, Zod 4.6.7, and compatible tooling; live npm audit reports zero vulnerabilities.
+- [x] Added direct-dependency license, original-visual provenance, source-reference, and post-build secret/artifact gates.
+- [x] Added deployment runbooks, a host smoke script, and the detailed checklist in `docs/PHASE9_PRODUCTION_READINESS.md`.
+
+### Exit gate still open
+- [ ] Commit and tag the Phase 9 revision.
+- [ ] Deploy that exact revision to Netlify and Railway.
+- [ ] Record both public URLs, tag/build hash, health/deep-route results, and full flagship journey results.
+
+Phase 10 remains explicitly out of scope.
