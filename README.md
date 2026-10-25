@@ -87,7 +87,7 @@ The smoke script checks health, the home route, the flagship case alias, its Stu
 - `src/data/` — reviewed learning content, challenge definitions, and built-in cases
 - `src/features/` — route-level UI for learning, studio, simulations, challenges, cases, and visualizations
 - `src/lib/persistence/` — IndexedDB documents, snapshots, and challenge attempts
-- `scripts/` — content and scenario integrity validators
+- `scripts/` — content/scenario validators plus license, provenance, bundle, and hosted-smoke audits
 - `e2e/` — Playwright exit-gate journeys
 - `docs/` — architecture decisions, content guidance, provenance, crosswalks, and implementation status
 

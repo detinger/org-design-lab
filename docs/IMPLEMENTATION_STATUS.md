@@ -127,7 +127,7 @@
 - [x] Challenge checks are now stored as immutable `ChallengeAttempt` records in IndexedDB (added in Phase 7); graph working documents still persist independently
 - [ ] Snapshots and before/after compare view (V38) not built — the case page compares two fixed documents
 - [ ] Cognitive-load weights are not persisted per document
-- [ ] Large-graph behaviour (200–500 nodes) untested
+- [x] Large-graph handling now has a 500-node/499-edge validation, projection, and analysis regression (completed in Phase 9)
 
 ---
 
@@ -225,7 +225,7 @@
 ### Open items
 - [ ] Six older Phase 3 entries remain explicitly `draft`; they are additional to the 76 verified entries and are not counted toward the Phase 8 reviewed threshold.
 - [ ] Framework selection is a documented teaching heuristic, not evidence that a framework will succeed in a particular organization.
-- [ ] Phase 9 still owns broad accessibility, 390px, large-graph, dependency/license, CI, and dual-host deployment audits.
+- [x] Phase 9 completed the accessibility, 390px, large-graph, dependency/license, CI, and local dual-host readiness audits.
 
 ---
 
@@ -243,7 +243,8 @@
 - [x] Added deployment runbooks, a host smoke script, and the detailed checklist in `docs/PHASE9_PRODUCTION_READINESS.md`.
 
 ### Exit gate still open
-- [ ] Commit and tag the Phase 9 revision.
+- [x] Commit the Phase 9 revision to `main` (`abefa3c`).
+- [ ] Tag the release revision.
 - [ ] Deploy that exact revision to Netlify and Railway.
 - [ ] Record both public URLs, tag/build hash, health/deep-route results, and full flagship journey results.
 
