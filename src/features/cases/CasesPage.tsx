@@ -3,38 +3,36 @@ import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Callout } from '@/components/ui/Callout';
-
-const CASES_PREVIEW = [
-  { id: 'campus-it', title: 'Campus IT Service Desk', scale: '20–35 staff', status: 'planned' },
-  { id: 'ecommerce-platform', title: 'E-commerce Platform', scale: '80–120 staff', status: 'available' },
-  { id: 'nimbus-frameworks', title: 'Nimbus Multi-Framework SaaS', scale: '46 modeled units', status: 'available' },
-  { id: 'saas-startup-scaling', title: 'SaaS Startup Scaling', scale: '12 → 90 staff', status: 'planned' },
-  { id: 'ai-augmented-division', title: 'AI-Augmented Product Division', scale: '60–100 staff', status: 'planned' },
-  { id: 'platform-team-overload', title: 'Platform Team Overload', scale: '45–100 staff', status: 'planned' },
-];
+import { CASE_LIBRARY } from '@/data/cases';
 
 export default function CasesPage() {
+  const paired = CASE_LIBRARY.filter(caseStudy => caseStudy.targetDocumentId).length;
+  const dualMode = CASE_LIBRARY.filter(caseStudy => caseStudy.modes.length === 2).length;
   return (
     <div>
       <h1 style={{ marginBottom: 8 }}>Case Studies</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch' }}>
-        Fictional IT organizations to diagnose, redesign, and analyse. Each case has a guided and an unguided mode,
-        initial/target organization snapshots, and A/B simulation support.
+      <p style={{ color: 'var(--text-muted)', marginBottom: 20, maxWidth: '70ch' }}>
+        {CASE_LIBRARY.length} fictional IT organizations to diagnose, redesign, and discuss. Each evidence pack states its
+        assumptions; reference designs are defensible alternatives, not universal answers.
       </p>
-
-      <Callout variant="info" title="Case library in progress">
-        The E-commerce redesign and Nimbus multi-framework cases are available. The other cases are planned for Phase 8.
+      <Callout variant="info" title="Complete case library">
+        {dualMode} cases include guided and unguided study modes. {paired} include complete current/reference A/B
+        snapshots that can be inspected in Org Studio.
       </Callout>
-
-      <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
-        {CASES_PREVIEW.map(c => (
-          <Link key={c.id} to={`/cases/${c.id}`} style={{ textDecoration: 'none' }}>
-            <Card style={{ cursor: 'pointer', transition: 'border-color 0.12s, box-shadow 0.12s' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                <span style={{ fontSize: 15, fontWeight: 650, color: 'var(--text)' }}>{c.title}</span>
-                <Badge variant={c.status === 'available' ? 'success' : 'info'}>{c.status}</Badge>
+      <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 12 }}>
+        {CASE_LIBRARY.map(caseStudy => (
+          <Link key={caseStudy.id} to={`/cases/${caseStudy.id}`} style={{ textDecoration: 'none' }}>
+            <Card style={{ cursor: 'pointer', transition: 'border-color 0.12s, box-shadow 0.12s', height: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8, gap: 8 }}>
+                <span style={{ fontSize: 15, fontWeight: 650, color: 'var(--text)' }}>{caseStudy.title}</span>
+                <Badge variant="success">available</Badge>
               </div>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>{c.scale}</p>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>{caseStudy.summary}</p>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <Badge variant="info">{caseStudy.scale}</Badge>
+                {caseStudy.modes.length === 2 && <Badge variant="primary">guided + unguided</Badge>}
+                {caseStudy.targetDocumentId && <Badge variant="accent">A/B snapshots</Badge>}
+              </div>
             </Card>
           </Link>
         ))}

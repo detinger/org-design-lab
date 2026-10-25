@@ -1,4 +1,5 @@
 import type { LearningPath, Lesson } from '@/domain/encyclopedia/schema';
+import { expandedLessons, expandedPaths } from './expanded-paths';
 
 // ─── Foundations learning path ───────────────────────────────────────────────
 
@@ -520,8 +521,8 @@ export const modernToolkitsPath: LearningPath = {
 
 // ─── Combined exports ─────────────────────────────────────────────────────────
 
-export const ALL_LESSONS: Lesson[] = [...foundationsLessons, ...modernToolkitsLessons];
-export const ALL_PATHS: LearningPath[] = [foundationsPath, modernToolkitsPath];
+export const ALL_LESSONS: Lesson[] = [...foundationsLessons, ...modernToolkitsLessons, ...expandedLessons];
+export const ALL_PATHS: LearningPath[] = [foundationsPath, modernToolkitsPath, ...expandedPaths];
 
 export const LESSON_BY_ID = new Map<string, Lesson>(ALL_LESSONS.map(l => [l.id, l]));
 export const PATH_BY_ID  = new Map<string, LearningPath>(ALL_PATHS.map(p => [p.id, p]));

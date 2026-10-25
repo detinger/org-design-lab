@@ -1,7 +1,7 @@
 # Implementation Status
 
 **Last updated:** 2026-10-25
-**Current phase:** Phase 5 and Phase 7 complete; next: Phase 8
+**Current phase:** Phase 8 complete; next: Phase 9
 
 ---
 
@@ -202,4 +202,29 @@
 - [ ] C18 (VSM) awaits the corresponding VSM editor and canonical fields; C14–C17 are complete.
 - [ ] C10, C11, and C19 are deterministic scenario calculations, not yet submissions from the live simulation engine.
 
-### Next: Phase 8 — case library and synthesis
+---
+
+## Phase 8 — Case library, synthesis and complete content
+
+### Completed
+- [x] **13 available fictional cases** with context, strategy, workstreams, constraints, risks, symptoms, diagnostic hints, suggested experiments, discussion prompts, concept links, and inspectable canonical documents.
+- [x] **Five** cases offer both guided and unguided study; **three** have complete current/reference A/B snapshots (Campus IT, E-commerce, and Platform Team Overload).
+- [x] Case pages support Markdown export and print layout; experiment results support JSON export and print layout.
+- [x] **Six learning paths / 30 lessons**, all with checked quiz feedback and encyclopedia links.
+- [x] **82 encyclopedia entries / 76 verified**, exceeding the 75 reviewed-entry gate. Every entry has a primary source, substantial problem/mechanism/application/IT-example sections, strengths, limits, when-not-to-use guidance, and related concepts.
+- [x] Current official versions reviewed for modern governance and delivery material, including ISO/IEC 38500:2024, COBIT 2019, TOGAF 10th Edition, Scrum Guide 2020, Nexus Guide 2021, EBM Guide 2024, ITIL Version 5, NIST SSDF 1.1, and NIST AI RMF 1.0 (revision pending).
+- [x] Explore now includes a full 82-node concept graph with an accessible relationship table, comprehensive comparison dimensions, a deterministic framework selection guide, and a transparent templated change planner.
+- [x] Selection and recommendation rules expose their match reasons, cautions, declared inputs, alternative explanation, measures, and stop conditions; no AI service or hidden model score is used.
+
+### Exit Gate Status
+- [x] Core teaching outcomes are navigable across cases, lessons, articles, graph, comparison, Studio models, challenges, and simulation.
+- [x] Modern frameworks include primary-source references, explicit limitations, linked learning exercises, and working interactive examples through Studio, cases, comparison, or selection tools.
+- [x] Static gates: 160 unit tests, typecheck, lint, production build, content validation, and scenario validation pass.
+- [x] Browser gates: Phase 8 journeys cover case modes/A-B/export, concept graph/compare/guide/planner, six paths, reviewed threshold, and current ITIL material.
+
+### Open items
+- [ ] Six older Phase 3 entries remain explicitly `draft`; they are additional to the 76 verified entries and are not counted toward the Phase 8 reviewed threshold.
+- [ ] Framework selection is a documented teaching heuristic, not evidence that a framework will succeed in a particular organization.
+- [ ] Phase 9 still owns broad accessibility, 390px, large-graph, dependency/license, CI, and dual-host deployment audits.
+
+### Next: Phase 9 — production readiness and dual-host deployment

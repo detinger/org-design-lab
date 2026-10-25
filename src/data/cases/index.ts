@@ -5,9 +5,13 @@ import { functionalItSample } from './functional-it-sample';
 import { c12Reference, c12Starter, c13Reference, c13Starter } from './team-topologies-starters';
 import { c08Reference, c08Starter, c21Reference, c21Starter } from './challenge-starters';
 import { c14Reference, c14Starter, c15Reference, c15Starter, c16Reference, c16Starter, c17Reference, c17Starter } from './phase5-challenges';
+import { CASE_LIBRARY_DOCUMENTS } from './library';
+
+export { CASE_LIBRARY, CASE_BY_ID } from './library';
 
 /** Built-in documents that can be opened in Studio via `/studio?sample=<id>`. */
 export const CASE_DOCUMENTS: Record<string, OrganizationDocument> = {
+  ...CASE_LIBRARY_DOCUMENTS,
   [phase5Saas.id]: phase5Saas,
   'functional-it': functionalItSample,
   'ecommerce-initial': ecommerceInitial,

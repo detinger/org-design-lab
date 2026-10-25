@@ -119,6 +119,16 @@ a:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
+@media print {
+  body { background: #fff; color: #111; font-size: 11pt; }
+  header, nav, aside, .no-print { display: none !important; }
+  main { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .print-report { max-width: none !important; }
+  a { color: #111; text-decoration: none; }
+  article, section, table, .print-report > div { break-inside: avoid; }
+  @page { margin: 16mm; }
+}
+
 /* Skip to content — visually hidden but focusable */
 .skip-link {
   position: fixed;

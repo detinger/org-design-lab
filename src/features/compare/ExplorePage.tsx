@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { TabList } from '@/components/ui/TabList';
 import type { ConceptArticle, ConceptCategory, EvidenceClass } from '@/domain/encyclopedia/schema';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';
+import ConceptGraph from './ConceptGraph';
+import { FrameworkGuide, RecommendationPlanner } from './SelectionGuide';
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -104,18 +106,34 @@ const EVIDENCE_LABEL: Record<EvidenceClass, string> = {
   illustrative: 'Illustrative',
 };
 
+function unitOfAnalysis(article: ConceptArticle): string {
+  if (article.category === 'culture' || article.category === 'human') return 'People, groups, and shared practice';
+  if (article.category === 'systems') return 'Relationships, feedback, and system boundaries';
+  if (article.category === 'governance') return 'Decision rights, accountability, and oversight';
+  if (article.category === 'measurement') return 'Measures, outcomes, and behavior under measurement';
+  if (article.category === 'it-operations') return 'Digital service and delivery system';
+  if (article.category === 'ai') return 'Joint human–AI task and lifecycle risk';
+  if (article.category === 'org-design') return 'Teams, units, roles, and coordination';
+  return 'Work system and organizational context';
+}
+
+const bulletList = (items: string[]) => <ul style={{ margin: 0, paddingLeft: 16 }}>{items.map((item, i) => <li key={i} style={{ fontSize: 12, marginBottom: 3 }}>{item}</li>)}</ul>;
+
 const COMPARE_FIELDS: Array<{ key: string; label: string; render: (a: ConceptArticle) => React.ReactNode }> = [
   { key: 'kind', label: 'Kind', render: a => a.kind },
   { key: 'evidence', label: 'Evidence', render: a => EVIDENCE_LABEL[a.evidenceClass] },
+  { key: 'review', label: 'Review / version', render: a => `${a.reviewStatus} · ${a.versionLabel ?? a.lastReviewed}` },
   { key: 'period', label: 'Period', render: a => a.historicalPeriod ?? '—' },
   { key: 'authors', label: 'Authors', render: a => a.authors.map(x => x.name).join(', ') || '—' },
-  { key: 'problem', label: 'Problem', render: a => <span style={{ fontSize: 12 }}>{a.sections.problem.slice(0, 140)}…</span> },
-  { key: 'strengths', label: 'Strengths', render: a => (
-    <ul style={{ margin: 0, paddingLeft: 16 }}>{a.sections.strengths.slice(0, 2).map((s, i) => <li key={i} style={{ fontSize: 12, marginBottom: 2 }}>{s}</li>)}</ul>
-  )},
-  { key: 'limits', label: 'Limits', render: a => (
-    <ul style={{ margin: 0, paddingLeft: 16 }}>{a.sections.limits.slice(0, 2).map((s, i) => <li key={i} style={{ fontSize: 12, marginBottom: 2 }}>{s}</li>)}</ul>
-  )},
+  { key: 'unit', label: 'Unit of analysis', render: unitOfAnalysis },
+  { key: 'problem', label: 'Problem', render: a => <span style={{ fontSize: 12 }}>{a.sections.problem}</span> },
+  { key: 'mechanism', label: 'Mechanism / assumptions', render: a => <span style={{ fontSize: 12 }}>{a.sections.mechanism}</span> },
+  { key: 'apply', label: 'How to apply', render: a => <span style={{ fontSize: 12 }}>{a.sections.howToApply}</span> },
+  { key: 'strengths', label: 'Strengths', render: a => bulletList(a.sections.strengths) },
+  { key: 'limits', label: 'Limits', render: a => bulletList(a.sections.limits) },
+  { key: 'avoid', label: 'When not to use', render: a => bulletList(a.sections.whenNotToUse) },
+  { key: 'misconceptions', label: 'Common misconceptions', render: a => bulletList(a.sections.misconceptions) },
+  { key: 'sources', label: 'Canonical reading', render: a => bulletList(a.primarySources.map(source => `${source.authorOrOrganization} (${source.year ?? 'n.d.'}), ${source.title}`)) },
 ];
 
 function CompareTab({ initialIds }: { initialIds: string[] }) {
@@ -192,9 +210,9 @@ function CompareTab({ initialIds }: { initialIds: string[] }) {
             <tbody>
               {COMPARE_FIELDS.map(field => (
                 <tr key={field.key}>
-                  <td style={{ padding: '8px 12px', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', verticalAlign: 'top' }}>
+                  <th scope="row" style={{ padding: '8px 12px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', verticalAlign: 'top' }}>
                     {field.label}
-                  </td>
+                  </th>
                   {selectedArticles.map(a => (
                     <td key={a.id} style={{ padding: '8px 12px', color: 'var(--text-muted)', border: '1px solid var(--border)', verticalAlign: 'top', lineHeight: 1.55 }}>
                       {field.render(a)}
@@ -218,12 +236,16 @@ function CompareTab({ initialIds }: { initialIds: string[] }) {
 
 const TABS = [
   { id: 'timeline', label: 'Historical Timeline' },
+  { id: 'graph', label: 'Concept Graph' },
   { id: 'compare',  label: 'Compare Frameworks' },
+  { id: 'guide', label: 'Selection Guide' },
+  { id: 'planner', label: 'Change Planner' },
 ];
 
 export default function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'compare' ? 'compare' : 'timeline';
+  const requestedTab = searchParams.get('tab') ?? 'timeline';
+  const activeTab = TABS.some(tab => tab.id === requestedTab) ? requestedTab : 'timeline';
   const initialIds = (searchParams.get('ids') ?? '').split(',').filter(Boolean);
   const setActiveTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
@@ -231,14 +253,17 @@ export default function ExplorePage() {
     <div>
       <h1 style={{ marginBottom: 8 }}>Explore</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 20, maxWidth: '66ch' }}>
-        Survey the intellectual lineage of organisational design, or compare frameworks side-by-side.
+        Trace intellectual lineage, explore every concept relationship, compare assumptions and limits, or build a transparent change hypothesis.
       </p>
 
       <TabList tabs={TABS} activeTab={activeTab} onTabChange={setActiveTab} aria-label="Explore sections" />
 
       <div style={{ marginTop: 24 }}>
         {activeTab === 'timeline' && <TimelineTab />}
+        {activeTab === 'graph' && <ConceptGraph />}
         {activeTab === 'compare'  && <CompareTab initialIds={initialIds} />}
+        {activeTab === 'guide' && <FrameworkGuide />}
+        {activeTab === 'planner' && <RecommendationPlanner />}
       </div>
     </div>
   );

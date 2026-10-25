@@ -8,6 +8,7 @@ import { ALL_PATHS } from '@/data/learning/paths';
 import { CHALLENGES } from '@/data/challenges';
 
 const FEATURED_IDS = ['team-topologies', 'conways-law', 'cynefin', 'org-topologies', 'dora-metrics', 'schein-culture'];
+const REVIEWED_ARTICLE_COUNT = ALL_ARTICLES.filter(article => article.reviewStatus === 'verified').length;
 
 const KIND_VARIANT: Record<string, 'primary' | 'accent' | 'info' | 'default' | 'success'> = {
   framework: 'primary', principle: 'accent', model: 'info', theory: 'default',
@@ -27,7 +28,7 @@ const SECTIONS = [
     to: '/encyclopedia',
     icon: Library,
     title: 'Encyclopedia',
-    description: `${ALL_ARTICLES.length} reviewed articles — theories, frameworks, thinkers, and models with primary-source references.`,
+    description: `${ALL_ARTICLES.length} articles (${REVIEWED_ARTICLE_COUNT} reviewed) — theories, frameworks, thinkers, and models with primary-source references.`,
     badge: `${ALL_ARTICLES.length} articles`,
     badgeVariant: 'default' as const,
   },
@@ -35,7 +36,7 @@ const SECTIONS = [
     to: '/explore',
     icon: Compass,
     title: 'Explore',
-    description: `Historical timeline (${TIMELINE_EVENTS.length} events from 1911–2020) and side-by-side framework comparisons.`,
+    description: `Historical timeline, full concept graph, framework comparison, selection guide, and transparent change planner.`,
     badge: 'New',
     badgeVariant: 'accent' as const,
   },

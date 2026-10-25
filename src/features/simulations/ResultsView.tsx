@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Minus, Printer } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -74,7 +74,7 @@ export function ResultsView({ report, labels }: Props) {
   const tooltipStyle = { background: t['--chart-surface'], border: `1px solid ${t['--border']}`, borderRadius: 6, fontSize: 12 };
 
   return (
-    <div className={styles.results} aria-live="polite">
+    <div className={`${styles.results} print-report`} aria-live="polite">
       <section>
         <h3 className={styles.h3}>What changed</h3>
         {report.changes.length === 0 ? (
@@ -196,10 +196,11 @@ export function ResultsView({ report, labels }: Props) {
         </p>
       </section>
 
-      <div className={styles.actions}>
+      <div className={`${styles.actions} no-print`}>
         <Button size="sm" variant="ghost" onClick={() => setShowRaw(v => !v)} aria-expanded={showRaw}>
           {showRaw ? 'Hide' : 'Show'} per-seed results
         </Button>
+        <Button size="sm" onClick={() => window.print()}><Printer size={14} aria-hidden="true" /> Print report</Button>
         <Button size="sm" onClick={exportReport}>Export report (JSON)</Button>
       </div>
       {showRaw && (

@@ -50,6 +50,7 @@ const EVIDENCE_VARIANT: Record<string, 'success' | 'info' | 'accent' | 'primary'
 export default function EncyclopediaPage() {
   const [query, setQuery]   = useState('');
   const [category, setCategory] = useState<ConceptCategory | null>(null);
+  const reviewedCount = ALL_ARTICLES.filter(article => article.reviewStatus === 'verified').length;
 
   const availableCategories = useMemo(() => {
     const cats = new Set(ALL_ARTICLES.map(a => a.category));
@@ -66,7 +67,7 @@ export default function EncyclopediaPage() {
     <div>
       <h1 style={{ marginBottom: 8 }}>Encyclopedia</h1>
       <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch' }}>
-        {ALL_ARTICLES.length} reviewed articles — theories, frameworks, thinkers, and models with primary-source
+        {ALL_ARTICLES.length} articles · {reviewedCount} reviewed — theories, frameworks, thinkers, and models with primary-source
         references, critical context, and IT examples.
       </p>
 

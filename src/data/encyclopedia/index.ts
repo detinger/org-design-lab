@@ -8,6 +8,7 @@ import { flowOpsArticles } from './flow-ops';
 import { cultureArticles } from './culture';
 import { strategyArticles } from './strategy';
 import { governanceArticles } from './governance';
+import { expandedArticles } from './expanded';
 
 export const ALL_ARTICLES: ConceptArticle[] = [
   ...classicalArticles,
@@ -17,6 +18,7 @@ export const ALL_ARTICLES: ConceptArticle[] = [
   ...cultureArticles,
   ...strategyArticles,
   ...governanceArticles,
+  ...expandedArticles,
 ];
 
 export const ARTICLE_BY_ID = new Map<string, ConceptArticle>(
