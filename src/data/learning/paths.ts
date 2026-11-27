@@ -18,6 +18,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'text', content: 'Taylor, Fayol, and Weber each proposed different solutions to the coordination problem. Taylor: standardise the task; remove variation from execution. Fayol: clarify authority and structure; each person has one boss and a clear role. Weber: write it down; rules and documented procedures free coordination from personal relationships.' },
       { kind: 'heading', level: 2, text: 'The trade-off' },
       { kind: 'text', content: 'All three solutions work for certain types of work — stable, repetitive, well-understood tasks. They break down when the work itself is uncertain, variable, or requires continuous learning. A software incident response team cannot follow a script written for a different incident. A product team cannot plan requirements that do not yet exist. This is the root of the tension that shapes 120 years of management theory.' },
+      { kind: 'studio-link', label: 'Try it: coordination vs. specialisation', description: 'Challenge C01 puts you in a university helpdesk: decide where specialisation pays off and where it multiplies hand-offs — the coordination problem Taylor, Fayol and Weber were each trying to solve.', to: '/challenges/c01-coordination-specialization' },
       { kind: 'concept-link', conceptId: 'scientific-management', label: 'Scientific Management' },
       { kind: 'concept-link', conceptId: 'bureaucracy-weber', label: "Weber's Bureaucracy" },
     ],
@@ -63,6 +64,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'text', content: 'Max Weber observed that pre-modern organisations ran on personal loyalty or charismatic authority — both fragile and non-scalable. A bureaucracy based on rational-legal authority (rules, documented procedures, merit-based appointment) can function consistently regardless of who occupies a role. This is why ISO 27001 controls, COBIT policies, and change approval boards exist in IT governance.' },
       { kind: 'quote', text: 'The fully developed bureaucratic mechanism compares with other organisations exactly as does the machine with the non-mechanical modes of production.', attribution: 'Max Weber, Economy and Society (1922)' },
       { kind: 'callout', variant: 'warning', title: 'The iron cage', content: 'Weber himself warned that bureaucracy\'s efficiency could become self-perpetuating: procedures become ends in themselves. Goal displacement — where following process replaces achieving the goal — is the pathology of bureaucracy optimised for itself.' },
+      { kind: 'interactive', vizId: 'span-of-control', caption: 'Change the span and the number of layers. Watch how many managers the same number of people needs and how many hops an escalation climbs — Fayol\'s scalar chain becomes arithmetic.' },
       { kind: 'concept-link', conceptId: 'administrative-principles-fayol', label: 'Fayol\'s Principles' },
       { kind: 'concept-link', conceptId: 'bureaucracy-weber', label: "Weber's Bureaucracy" },
     ],
@@ -96,6 +98,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'callout', variant: 'info', title: 'IT implication', content: 'Most large IT departments contain both mechanistic and organic sub-structures: an IT operations centre (stable, rule-based, high accountability) alongside a product engineering lab (variable, experimental, high autonomy). The challenge is designing coordination between them, not forcing one model on both.' },
       { kind: 'heading', level: 2, text: "Mintzberg's configurations" },
       { kind: 'text', content: 'Henry Mintzberg synthesised contingency research into five structural archetypes: Simple Structure (small, entrepreneurial), Machine Bureaucracy (standardised processes, mass production), Professional Bureaucracy (expert autonomy, standardised skills — universities, law firms, hospitals), Divisionalised Form (autonomous divisions), and Adhocracy (innovation, project-based, mutual adjustment). Most IT departments are hybrids — operational IT is Machine Bureaucracy; software engineering is closer to Professional Bureaucracy or Adhocracy.' },
+      { kind: 'interactive', vizId: 'org-structure-gallery', caption: 'Compare the core structural patterns on the same IT department. For each one, ask which coordination problem it solves and which one it creates.' },
       { kind: 'concept-link', conceptId: 'contingency-theory', label: 'Contingency Theory' },
       { kind: 'concept-link', conceptId: 'mintzberg-structures', label: "Mintzberg's Configurations" },
     ],
@@ -136,6 +139,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'callout', variant: 'warning', title: 'Classic system archetype: Shifting the Burden', content: 'A symptom is addressed repeatedly with a quick fix (firefighting, escalation, heroics). Each fix reduces the urgency of addressing the root cause. Over time, the fundamental solution atrophies and the organisation becomes dependent on the quick fix. DevOps\'s "stop the line" principle — pausing deployment when quality degrades — is a counter to this archetype.' },
       { kind: 'heading', level: 2, text: 'Meadows\' leverage points' },
       { kind: 'text', content: 'Meadows ranked twelve places to intervene in a system from least effective (numbers, parameters) to most effective (goals, paradigms). Counterintuitively, the most common interventions — adding resources, changing rules — are the least powerful. Information flows (#6) and system goals (#3) are often more effective and are typically cheaper. The implication: before allocating budget, ask whether the problem is a missing feedback loop or a misaligned incentive, not just a capacity shortfall.' },
+      { kind: 'interactive', vizId: 'bottleneck-explorer', caption: 'Raise Development capacity and watch throughput stay flat; then raise the real constraint. This is the feedback structure behind "we hired and nothing got faster".' },
       { kind: 'concept-link', conceptId: 'senge-learning-organization', label: 'Learning Organization' },
       { kind: 'concept-link', conceptId: 'meadows-leverage', label: 'Leverage Points' },
     ],
@@ -171,6 +175,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'callout', variant: 'recommendation', title: 'Safe-to-fail design', content: 'A safe-to-fail experiment is designed so its failure does not cascade — it is contained, reversible, and observable. It is not the same as "low stakes." Define in advance: what does success look like? What does failure look like? What amplifies a successful probe into broader adoption? What dampens a failing probe before it spreads?' },
       { kind: 'heading', level: 2, text: 'Chaotic: no perceivable order' },
       { kind: 'text', content: 'In Chaotic contexts (crisis, collapse, major incident), cause-effect relationships are absent or irrelevant. The response: act-sense-respond. Establish order, then assess. Example: an active data breach or major infrastructure failure requires action before full diagnosis is possible.' },
+      { kind: 'studio-link', label: 'Try it: classify real IT situations', description: 'Challenge C09 gives you a set of IT decisions to place in Cynefin domains — with explanations for each.', to: '/challenges/c09-cynefin-domain' },
       { kind: 'concept-link', conceptId: 'cynefin', label: 'Cynefin Framework' },
     ],
     quiz: [
@@ -203,8 +208,9 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'text', content: 'If architecture mirrors team structure, then designing the team structure first can produce the desired architecture. This is the Inverse Conway Manoeuvre: decide what architecture you want, then design teams that will naturally produce it through their normal communication patterns. This is the central design principle behind Team Topologies.' },
       { kind: 'callout', variant: 'info', title: 'Empirical support', content: 'MacCormack et al. (2012) studied 4000+ open-source software projects and found statistically significant evidence that modular organisational structure produced modular software architecture. Conway\'s Law is not just an aphorism.' },
       { kind: 'heading', level: 2, text: 'IT implication' },
-      { kind: 'text', content: 'If your IT organisation is divided by technology layer (frontend team, backend team, data team, QA team), your software will have clear layer boundaries and slow feature delivery — features require coordination across all four teams. Reorganising around products or value streams (each team owns frontend + backend + data + quality for one product) will produce a more product-aligned architecture with faster delivery. The architecture follows the team structure.' },
-      { kind: 'studio-link', label: 'Try in Org Studio', description: 'Create two versions of the same IT organisation — one layered by technology, one product-aligned — and compare the dependency graphs.' },
+      { kind: 'text', content: 'If your IT organisation is divided by technology layer (frontend team, backend team, data team, QA team), your software will have clear layer boundaries — and every customer-facing feature needs all of those teams. Reorganising around products or value streams (each team owns frontend, backend, data and quality for one product) produces a more product-aligned architecture. The architecture follows the team structure, and so does the path every change has to take.' },
+      { kind: 'interactive', vizId: 'handoff-path', caption: 'Follow one checkout change through component teams, then switch to a stream-aligned team. Compare the hand-offs and the days spent waiting — the work itself barely changes.' },
+      { kind: 'studio-link', label: 'Try it: a checkout change that crosses seven teams', description: 'Work through the E-commerce case: component teams split every checkout change across frontend, API, database, QA, security and release. Decide where the team boundaries should run, then compare your reasoning with the debrief.', to: '/cases/ecommerce-platform' },
       { kind: 'concept-link', conceptId: 'conways-law', label: "Conway's Law" },
       { kind: 'concept-link', conceptId: 'team-topologies', label: 'Team Topologies' },
     ],
@@ -238,6 +244,7 @@ export const foundationsLessons: Lesson[] = [
       { kind: 'callout', variant: 'warning', title: 'Common misalignment patterns in IT', content: 'Platform team structure (collaborative, shared responsibility) + individual performance rankings (competitive, siloed) = undermined collaboration. Product team structure (end-to-end ownership) + project-based funding (features over outcomes) = continuous scope anxiety. Agile ceremonies + annual waterfall budgeting = planning that never reaches the team.' },
       { kind: 'heading', level: 2, text: 'Applying the Star Model' },
       { kind: 'text', content: 'Before any structural change: audit all five star points for alignment with the intended design. A platform transformation that changes only the structure without updating the reward system, the portfolio planning process, or the hiring criteria for platform team roles is likely to fail not because the structure was wrong but because the supporting systems were not aligned.' },
+      { kind: 'studio-link', label: 'Try it: the flagship case', description: 'The E-commerce checkout case asks you to diagnose the structure and choose a redesign. Use the Star Model as a checklist in the debrief: what besides structure would have to change?', to: '/cases/ecommerce-platform' },
       { kind: 'concept-link', conceptId: 'star-model', label: 'Galbraith Star Model' },
     ],
     quiz: [
@@ -264,6 +271,8 @@ export const foundationsPath: LearningPath = {
   effortHours: 3.5,
   prerequisitePathIds: [],
   lessonIds: foundationsLessons.map(l => l.id),
+  capstoneConceptId: 'star-model',
+  capstoneChallengeId: 'c04-contingency-response',
 };
 
 // ─── Modern toolkits learning path ───────────────────────────────────────────
@@ -283,7 +292,7 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'heading', level: 2, text: 'Team Topologies: designing for fast flow' },
       { kind: 'text', content: 'Skelton and Pais observed that most IT reorganisations create new teams without asking what type of work each team should do, what cognitive load is reasonable, and what kind of relationship two teams should have. Team Topologies provides a vocabulary for these questions: team type (stream-aligned, platform, enabling, complicated-subsystem) and interaction mode (collaboration, x-as-a-service, facilitating).' },
       { kind: 'concept-link', conceptId: 'team-topologies', label: 'Team Topologies' },
-      { kind: 'studio-link', label: 'Try in Org Studio', description: 'Load the functional IT sample and identify which teams map to which Team Topologies types.' },
+      { kind: 'studio-link', label: 'Try it: from technology teams to outcome teams', description: 'The SaaS Startup Scaling case: ninety people organised as Frontend, Backend and Infrastructure, with founders approving everything. Decide which teams should own which customer outcome — and what the founders keep.', to: '/cases/saas-startup-scaling' },
     ],
     quiz: [
       {
@@ -318,7 +327,9 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'text', content: 'Maintains a technically complex subsystem requiring specialist expertise that would be too expensive or risky for stream-aligned teams to own themselves. Examples: a real-time payments engine, a machine learning inference service, a cryptographic key management system. Stream-aligned teams use the subsystem as a service.' },
       { kind: 'heading', level: 2, text: 'Three interaction modes' },
       { kind: 'text', content: 'Collaboration: both teams work jointly on a problem; high bandwidth; appropriate for discovery and initial service design. Should be time-bounded — permanent collaboration is a dependency. X-as-a-Service: one team provides a service with a clear API; the consumer team self-serves; low bandwidth. Facilitating: enabling team helps another team; one-directional capability transfer; ends when the capability is established.' },
+      { kind: 'interactive', vizId: 'tt-interactions', caption: 'Step through the four team types and the three ways two teams can work together. Notice which interactions carry an end date.' },
       { kind: 'callout', variant: 'recommendation', title: 'Design the interaction, not just the org chart', content: 'Two teams that are "related" on an org chart may have any of three interaction modes — or may be inappropriately in permanent collaboration where X-as-a-Service would be healthier. Make the interaction mode an explicit design choice.' },
+      { kind: 'studio-link', label: 'Try it: name the team types', description: 'The Campus IT case has a service desk, an identity team, an endpoint team and a security office. Decide which should be stream-aligned, platform or enabling, and which interaction mode each pair needs.', to: '/cases/campus-it' },
       { kind: 'concept-link', conceptId: 'team-topologies', label: 'Team Topologies' },
     ],
     quiz: [
@@ -360,6 +371,7 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'callout', variant: 'info', title: 'Terminology note', content: 'The current Org Topologies framework uses TASKS/CAPS/PART/WHOLE codes. The course slides may show older codes (Y0, A1, B2, C3) from before 2025. These refer to the same cells with different notation. Verify current terminology at orgtopologies.com.' },
       { kind: 'heading', level: 2, text: 'The MADE process' },
       { kind: 'text', content: 'Map current team positions → Assess fit to your strategy → Design target state → Elevate through specific experiments. MADE is a conversation tool, not a reclassification exercise. Moving from TASKS-1 to PART-3 requires explicit decisions about decision rights, product ownership, skill investment, and management behaviour change — not just a new label.' },
+      { kind: 'studio-link', label: 'Try it: compare three lenses in a memo', description: 'Challenge C24 asks you to analyse one organisation with a classical hierarchy, Team Topologies and Org Topologies, and to say what each lens sees that the others miss — including mandates.', to: '/challenges/c24-compare-frameworks' },
       { kind: 'concept-link', conceptId: 'org-topologies', label: 'Org Topologies' },
     ],
     quiz: [
@@ -382,12 +394,14 @@ export const modernToolkitsLessons: Lesson[] = [
     body: [
       { kind: 'heading', level: 2, text: 'Where does delivery time go?' },
       { kind: 'text', content: 'Value-stream mapping studies in software delivery frequently find that only a small fraction of total lead time is spent doing actual work (practitioner reports vary widely — measure your own). The rest is spent waiting: waiting for review, waiting for approval, waiting in a queue, waiting for the build. This is not individual laziness — it is system design. Batch processing, large hand-offs, and unlimited work-in-progress create queues that dwarf the actual work time.' },
+      { kind: 'interactive', vizId: 'handoff-path', caption: 'A value stream in miniature: each box shows days of work and days of waiting. Most of the lead time is queueing between teams, not work.' },
       { kind: 'heading', level: 2, text: 'Value stream mapping for delivery' },
       { kind: 'text', content: 'Map every step from "idea committed to backlog" to "deployed to production." For each step, record: process time (actual work), wait time (time before work starts), and quality (rework rate). Sum them: if process time = 4 hours and total lead time = 10 days, flow efficiency is 5%. This number is both humbling and actionable.' },
       { kind: 'heading', level: 2, text: 'Little\'s Law and WIP limits' },
       { kind: 'text', content: 'Little\'s Law: Average Cycle Time = Average WIP / Average Throughput. This is a mathematical identity — not a guideline. If you want to reduce cycle time, reduce WIP. A Kanban board with WIP limits enforces this: when a column is full, the team must finish before starting. This is uncomfortable and exactly the point — it forces the question "what is blocking us?" rather than "what can we start next?"' },
       { kind: 'heading', level: 2, text: 'The constraint (TOC)' },
       { kind: 'text', content: 'Theory of Constraints adds precision: among all the steps in your value stream, one is the binding constraint. Every minute lost at the constraint is a minute lost from total throughput. Every minute saved elsewhere is an illusion. Find the step with the longest queue and highest utilisation — that is your constraint. Invest there first, not at the step that is most technically interesting.' },
+      { kind: 'interactive', vizId: 'bottleneck-explorer', caption: 'Find the stage that limits throughput, add capacity there, and compare with adding it anywhere else. Then look at utilisation: the constraint is the only stage running at 100%.' },
       { kind: 'concept-link', conceptId: 'lean-thinking', label: 'Lean Thinking' },
       { kind: 'concept-link', conceptId: 'kanban-method', label: 'Kanban Method' },
       { kind: 'concept-link', conceptId: 'toc-bottleneck', label: 'Theory of Constraints' },
@@ -424,6 +438,7 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'callout', variant: 'warning', title: 'Goodhart\'s Law applies', content: 'When DORA metrics become performance targets, teams game them. Deployment frequency can be inflated by merging empty commits. MTTR can be "improved" by closing incidents before they are resolved. Use DORA metrics as diagnostic instruments, not performance targets tied to compensation.' },
       { kind: 'heading', level: 2, text: 'Platform engineering: scaling DevOps' },
       { kind: 'text', content: 'DevOps practices require tooling investment that each team cannot afford individually. Platform engineering provides a self-service Internal Developer Platform that makes the right thing easy: pre-configured CI/CD, one-click environment provisioning, standardised observability. The platform team is a Team Topologies platform team; the IDP is their product; stream-aligned teams are their customers.' },
+      { kind: 'studio-link', label: 'Try it: a platform that is really a queue', description: 'The Platform Team Overload case: one platform team, forty product teams, tickets everywhere. Diagnose it, then redesign it as a product.', to: '/cases/platform-team-overload' },
       { kind: 'concept-link', conceptId: 'devops', label: 'DevOps' },
       { kind: 'concept-link', conceptId: 'dora-metrics', label: 'DORA Metrics' },
     ],
@@ -457,6 +472,7 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'callout', variant: 'warning', title: 'LeSS requires restructuring', content: 'A common LeSS failure is adopting ceremonies without the structural changes. Teams that run LeSS events but retain component ownership, team-level backlogs, and separate product owners are running a ceremony layer over an unchanged structure. LeSS predicts this will not improve outcomes.' },
       { kind: 'heading', level: 2, text: 'LeSS Huge: requirement areas' },
       { kind: 'text', content: 'For very large products (>8 teams), LeSS Huge introduces Requirement Areas — major areas of the product from a customer perspective. Each area has an Area Product Owner and an Area Backlog within the overall product. This is qualitatively different from LeSS, not just bigger — it requires different coordination mechanisms and deliberate work to keep areas from becoming de facto independent products.' },
+      { kind: 'studio-link', label: 'Try it: why copying a scaling model fails', description: 'Challenge C23 examines an organisation that copied a famous scaling model without its context. Use the LeSS rules above to explain what it copied, what it left out and what that cost.', to: '/challenges/c23-spotify-copy-wrong' },
       { kind: 'concept-link', conceptId: 'less', label: 'LeSS Framework' },
     ],
     quiz: [
@@ -489,6 +505,7 @@ export const modernToolkitsLessons: Lesson[] = [
       { kind: 'heading', level: 2, text: 'Schein: the culture layer that matters' },
       { kind: 'text', content: 'Schein\'s three levels remind us that most culture-change attempts stay at level 1 (artifacts — new posters, new names, new ceremonies). The actual change required is at level 3: basic assumptions about what is valued, what behaviour is rewarded, and what happens when things go wrong. Basic assumptions change through: consistent leadership modelling over time, structural reinforcement (reward systems, promotion criteria), and repeated experience of a different pattern.' },
       { kind: 'callout', variant: 'recommendation', title: 'Psychological safety as a precondition', content: 'If engineers are afraid to report problems, admit uncertainty, or challenge architectural decisions, no structural change will reach its potential. Psychological safety is not a nice-to-have; it is a prerequisite for the learning behaviour that adaptive, product-oriented organisations require.' },
+      { kind: 'interactive', vizId: 'schein-iceberg', caption: 'Open each level of the iceberg. Sort the IT examples into artifacts, espoused values and basic assumptions, and notice why most culture programmes stop at level one.' },
       { kind: 'concept-link', conceptId: 'okr', label: 'OKRs' },
       { kind: 'concept-link', conceptId: 'schein-culture', label: "Schein's Culture Model" },
       { kind: 'concept-link', conceptId: 'psychological-safety', label: 'Psychological Safety' },
@@ -517,11 +534,14 @@ export const modernToolkitsPath: LearningPath = {
   effortHours: 3,
   prerequisitePathIds: ['foundations'],
   lessonIds: modernToolkitsLessons.map(l => l.id),
+  capstoneConceptId: 'team-topologies',
+  capstoneChallengeId: 'c24-compare-frameworks',
 };
 
 // ─── Combined exports ─────────────────────────────────────────────────────────
 
 export const ALL_LESSONS: Lesson[] = [...foundationsLessons, ...modernToolkitsLessons, ...expandedLessons];
+/** Order: foundations → modern toolkits → systems/culture/change → flow/governance/AI. */
 export const ALL_PATHS: LearningPath[] = [foundationsPath, modernToolkitsPath, ...expandedPaths];
 
 export const LESSON_BY_ID = new Map<string, Lesson>(ALL_LESSONS.map(l => [l.id, l]));

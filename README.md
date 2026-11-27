@@ -1,30 +1,22 @@
 # Org Design Lab
 
-Org Design Lab is a local-first learning application for understanding, modelling, and testing IT organisation designs. It combines an evidence-labelled encyclopedia, guided lessons, a multi-view organisation studio, seeded flow simulations, and data-backed challenges.
+Org Design Lab is a local-first learning application about how IT organisations are designed and why they get stuck. It has three parts:
 
-The core application is static and works without an account, backend, API key, or AI service. Organisation documents, snapshots, challenge attempts, and progress are stored in the browser.
+- **Learn** — four learning paths (Foundations, Modern toolkits, Systems/Culture/Change, Flow/Governance/AI), 22 hand-written lessons with checked quizzes and locally saved progress. Nine lessons embed an interactive model inline: span of control, structure gallery, Schein iceberg, Westrum comparison and a deterministic Bottleneck Explorer (Theory of Constraints, including AI bottleneck migration).
+- **Cases** — six fictional IT organisations as read-and-decide studies: a brief with the current organisation as a table, 3–4 decisions where every option gets a verdict (strong / defensible / weak) and reasoned feedback, and a debrief that states what the analysis cannot tell you.
+- **Studio** — model today's organisation and one or more proposals; drag to change reporting lines or record who waits for whom; accountability matrix; live findings; compare view with a change plan. Any case opens in Studio as "today".
+- **Reference** — 82 encyclopedia entries with primary sources, limits and misconceptions; 12 core concepts surfaced first; historical timeline; concept graph; side-by-side comparison.
 
-## Implemented
+Fourteen practice exercises (scenario, matching and reflection) are linked from Learn. The application is static and works without an account, backend, API key or AI service; progress and exercise attempts are stored in the browser.
 
-- 82 encyclopedia articles (76 reviewed) with primary-source references, limitations, related concepts, full concept graph, search, historical timeline, and comprehensive side-by-side comparison.
-- Six learning paths containing 30 lessons and checked quizzes.
-- A canonical organisation editor with Org Chart, Team Topologies, Architecture, Org Topologies, MADE, unFIX, LeSS, and cross-framework comparison views; typed relations; diagnostics; undo/redo; IndexedDB autosave; and JSON/PNG export.
-- A reproducible simulation lab for bottlenecks, AI capacity shifts, organisation redesign, and cognitive-load sensitivity.
-- 24 challenges with deterministic criteria, reflection rubrics, hints, model answers, persistent attempt history, and graph-based reference designs where applicable.
-- Interactive culture and classical-organisation visualizations, including Schein, CVF, Westrum, span of control, and structural patterns.
-- Thirteen fictional teaching cases; five have guided and unguided modes, and three have inspectable current/reference A/B snapshots.
-- A deterministic framework-selection guide and transparent change-recommendation planner with printable and Markdown reports; no AI service required.
-- Responsive light, dark, and system themes.
-
-The 46-unit Nimbus case demonstrates all four modern framework lenses on one canonical document, including explicit partial mappings and insufficient-data states. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the exact phase status and known limitations.
+See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for status and [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md) for why the app is shaped this way.
 
 ## Technology
 
 - React 19, TypeScript, Vite, and React Router
-- Zustand and IndexedDB (`idb`) for local state and persistence
-- Cytoscape and Dagre for organisation/service graphs
-- Recharts for quantitative results
-- Zod for imported-document validation
+- Zustand (persisted progress) and IndexedDB (`idb`) for exercise attempts
+- React Flow for the Studio canvas; elkjs (build time only) for figure layouts; Cytoscape for the Reference concept graph
+- MiniSearch for encyclopedia search
 - Vitest and Playwright for unit and browser coverage
 
 ## Local development
@@ -83,12 +75,12 @@ The smoke script checks health, the home route, the flagship case alias, its Stu
 
 ## Project map
 
-- `src/domain/` — canonical organisation, simulation, and challenge contracts and pure logic
-- `src/data/` — reviewed learning content, challenge definitions, and built-in cases
-- `src/features/` — route-level UI for learning, studio, simulations, challenges, cases, and visualizations
-- `src/lib/persistence/` — IndexedDB documents, snapshots, and challenge attempts
+- `src/domain/` — encyclopedia, case and exercise contracts and graders
+- `src/data/` — lessons, encyclopedia entries, cases and exercises
+- `src/features/` — route-level UI for home, learning, cases, reference (encyclopedia), exercises and visualizations
+- `src/lib/persistence/` — IndexedDB exercise attempts and localStorage learner progress
 - `scripts/` — content/scenario validators plus license, provenance, bundle, and hosted-smoke audits
 - `e2e/` — Playwright exit-gate journeys
 - `docs/` — architecture decisions, content guidance, provenance, crosswalks, and implementation status
 
-Imported organisation files are validated before use. The application does not send user documents or challenge responses to a server.
+The application does not send progress, answers or reflections to a server.

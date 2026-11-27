@@ -1,159 +1,557 @@
 import type { CaseStudy } from '@/domain/cases/schema';
-import type { OrganizationDocument, OrgUnit } from '@/domain/organization/schema';
-import { caseDocument, rel, reportingLines, service, unit } from './builders';
 
-interface CaseSeed {
-  id: string;
-  name: string;
-  context: string;
-  goal: string;
-  constraints: string[];
-  teams: [string, string, string, string];
-  services: [string, string, string, string];
-}
-
-function caseSnapshot(seed: CaseSeed, state: 'initial' | 'target'): OrganizationDocument {
-  const p = seed.id;
-  const initial = state === 'initial';
-  const teamType = initial ? undefined : { type: 'stream-aligned' as const, justification: 'Reference design aligns ownership to a user or product outcome.' };
-  const units: OrgUnit[] = [
-    unit(`${p}-org`, 'organization', seed.name, { headcount: 72 }),
-    unit(`${p}-delivery`, 'department', initial ? 'Technology Delivery' : 'Product & Service Groups', { parentId: `${p}-org`, headcount: 54 }),
-    unit(`${p}-governance`, 'department', 'Risk, Architecture & Enablement', { parentId: `${p}-org`, headcount: 18 }),
-    unit(`${p}-t1`, 'team', seed.teams[0], { parentId: `${p}-delivery`, headcount: 12, teamTopologies: teamType }),
-    unit(`${p}-t2`, 'team', seed.teams[1], { parentId: `${p}-delivery`, headcount: 12, teamTopologies: teamType }),
-    unit(`${p}-t3`, 'team', seed.teams[2], { parentId: `${p}-delivery`, headcount: 10, teamTopologies: initial ? undefined : { type: 'platform', justification: 'Provides a reusable self-service capability.' } }),
-    unit(`${p}-t4`, 'team', seed.teams[3], { parentId: `${p}-governance`, headcount: 8, teamTopologies: initial ? undefined : { type: 'enabling', justification: 'Transfers specialist capability through time-bounded engagements.' } }),
-    service(`${p}-s1`, seed.services[0], 'journey-a'),
-    service(`${p}-s2`, seed.services[1], 'journey-a'),
-    service(`${p}-s3`, seed.services[2], 'shared-platform'),
-    service(`${p}-s4`, seed.services[3], 'controls'),
-  ];
-  const ownership = initial
-    ? [
-        rel('owns', `${p}-t1`, `${p}-s1`), rel('owns', `${p}-t2`, `${p}-s2`),
-        rel('owns', `${p}-t3`, `${p}-s3`), rel('owns', `${p}-t4`, `${p}-s4`),
-      ]
-    : [
-        rel('owns', `${p}-t1`, `${p}-s1`), rel('owns', `${p}-t1`, `${p}-s2`),
-        rel('owns', `${p}-t3`, `${p}-s3`), rel('owns', `${p}-t4`, `${p}-s4`),
-      ];
-  const interactions = initial
-    ? [
-        rel('depends-on', `${p}-t1`, `${p}-t2`, { label: 'specialist hand-off' }),
-        rel('depends-on', `${p}-t2`, `${p}-t3`, { label: 'environment ticket' }),
-        rel('depends-on', `${p}-t1`, `${p}-t4`, { label: 'approval gate' }),
-        rel('depends-on', `${p}-s1`, `${p}-s2`), rel('depends-on', `${p}-s2`, `${p}-s3`),
-      ]
-    : [
-        rel('provides-service', `${p}-t3`, `${p}-t1`, { interactionMode: 'x-as-a-service', context: 'Documented self-service path' }),
-        rel('facilitates', `${p}-t4`, `${p}-t1`, { interactionMode: 'facilitating', context: 'Eight-week control automation engagement', activeUntil: '2027-06-30' }),
-        rel('depends-on', `${p}-s1`, `${p}-s2`), rel('depends-on', `${p}-s2`, `${p}-s3`),
-      ];
-  return caseDocument({
-    id: `${p}-${state}`,
-    name: `${seed.name} — ${initial ? 'current design' : 'reference redesign'}`,
-    description: seed.context,
-    scenario: { id: p, version: '1', context: seed.context },
-    designIntent: {
-      strategicGoal: seed.goal,
-      targetOutcomes: ['Shorter end-to-end feedback loops', 'Explicit service ownership and decision rights'],
-      constraints: seed.constraints,
-      orgTopologies: {
-        madeStage: initial ? 'map' : 'design',
-        experiments: [{
-          id: `${p}-experiment`,
-          title: 'Pilot outcome ownership',
-          hypothesis: 'Giving one team end-to-end ownership and self-service support will reduce avoidable coordination without weakening controls.',
-          unitIds: [`${p}-t1`, `${p}-t3`, `${p}-t4`],
-          measure: 'Lead time, blocked days, change failure rate, and staff-reported cognitive load',
-          safeToTry: 'Run for eight weeks on one journey; retain the current escalation route and publish stop conditions.',
-          status: 'proposed',
-        }],
-      },
-    },
-    units,
-    relations: [...reportingLines(units), ...ownership, ...interactions],
-    valueStreams: [{ id: `${p}-journey`, name: seed.goal, stageIds: [], serviceIds: [`${p}-s1`, `${p}-s2`, `${p}-s3`] }],
-    annotations: [
-      { id: `${p}-assumption`, kind: 'assumption', text: 'Relationship edges represent recurring coordination, not a measured communication log.' },
-      { id: `${p}-risk`, kind: 'risk', targetId: `${p}-t1`, text: 'Moving responsibility without capability or authority would only relabel the bottleneck.' },
-    ],
-  });
-}
-
-const seeds: CaseSeed[] = [
-  { id: 'campus-it', name: 'Campus IT Service Desk', context: 'A university service desk supports students, faculty, and researchers. Seasonal demand, fragmented escalation paths, and separate endpoint and identity queues make apparently simple requests travel through several teams.', goal: 'Resolve common campus technology needs at the first capable team.', constraints: ['Semester-start demand cannot be deferred', 'Identity controls require auditable access decisions'], teams: ['Student & Faculty Support', 'Application Support', 'Campus Platform', 'Security Enablement'], services: ['Support Portal', 'Knowledge & Request API', 'Identity Platform', 'Access Control Service'] },
-  { id: 'university-learning', name: 'University Digital Learning Platform', context: 'A university is consolidating its learning platform while faculties retain authority over teaching practice. Central technology owns the platform, but local support teams and vendors shape the learner experience.', goal: 'Improve the end-to-end digital learning journey without erasing faculty autonomy.', constraints: ['Accessibility compliance is mandatory', 'The academic calendar limits migration windows'], teams: ['Learning Experience', 'Faculty Integrations', 'Learning Platform', 'Accessibility Enablement'], services: ['Learning Portal', 'Course Integration API', 'Teaching Platform', 'Accessibility Controls'] },
-  { id: 'saas-startup-scaling', name: 'SaaS Startup Scaling', context: 'A twelve-person startup grew to ninety people. Specialist functions and approval meetings appeared faster than product boundaries, leaving founders as the default decision escalation point.', goal: 'Scale product decisions without making founders the coordination bottleneck.', constraints: ['Enterprise customers expect predictable support', 'Hiring is frozen for two quarters'], teams: ['Customer Workflow', 'Admin Experience', 'Developer Platform', 'Architecture Enablement'], services: ['Workflow App', 'Administration API', 'Delivery Platform', 'Architecture Guardrails'] },
-  { id: 'bank-modernization', name: 'Bank Technology Modernization', context: 'A retail bank is modernizing a core customer journey across legacy systems, digital channels, and regulated control functions. Project funding and annual gates conflict with incremental delivery.', goal: 'Modernize one regulated customer journey through evidence-based increments.', constraints: ['Regulatory accountability remains explicit', 'The core ledger cannot be replaced during the pilot'], teams: ['Digital Journey', 'Core Integration', 'Banking Platform', 'Risk Enablement'], services: ['Digital Channel', 'Core Adapter', 'Integration Platform', 'Control Evidence Service'] },
-  { id: 'public-digital-services', name: 'Public-Sector Digital Services', context: 'A public agency runs citizen services through policy, operations, technology, and procurement silos. Caseworkers compensate manually when digital workflows do not match legislation.', goal: 'Reduce citizen hand-offs while preserving lawful and transparent decisions.', constraints: ['Decisions must be explainable and appealable', 'Procurement contracts limit near-term vendor changes'], teams: ['Citizen Journey', 'Casework Integration', 'Government Platform', 'Policy Enablement'], services: ['Citizen Portal', 'Casework API', 'Shared Government Platform', 'Decision Record Service'] },
-  { id: 'video-streaming', name: 'Video Streaming Company', context: 'A fast-growing streaming service suffers playback incidents across client, encoding, recommendation, and infrastructure teams. Growth targets reward feature launches while reliability work waits.', goal: 'Improve playback reliability without stopping product discovery.', constraints: ['Live events create immovable peaks', 'Regional rights rules affect content availability'], teams: ['Playback Experience', 'Content Journey', 'Media Platform', 'Reliability Enablement'], services: ['Playback Client', 'Streaming API', 'Media Platform', 'Reliability Controls'] },
-  { id: 'hospital-scheduling', name: 'Hospital Scheduling IT', context: 'Hospital scheduling crosses clinics, central booking, identity, and electronic health record teams. Local workarounds protect patient care but conceal delay and duplicate data entry.', goal: 'Shorten the referral-to-appointment journey while protecting patient safety.', constraints: ['Clinical accountability cannot be delegated to software', 'Patient data access is tightly controlled'], teams: ['Patient Scheduling', 'Clinical Integration', 'Health Platform', 'Safety Enablement'], services: ['Booking Portal', 'Referral API', 'Clinical Platform', 'Safety Evidence Service'] },
-  { id: 'merger-cultures', name: 'M&A: Two IT Cultures', context: 'Two technology organizations have merged. One optimizes through centralized standards; the other through autonomous product teams. A rushed uniform model is increasing attrition and shadow coordination.', goal: 'Integrate critical services while learning which differences should remain.', constraints: ['Customer migrations must continue', 'No involuntary role reductions during the discovery period'], teams: ['Combined Customer Journey', 'Migration Delivery', 'Shared Platform', 'Culture & Capability Enablement'], services: ['Customer Experience', 'Migration API', 'Enterprise Platform', 'Decision Log'] },
-  { id: 'ai-augmented-division', name: 'AI-Augmented Product Division', context: 'A product division is introducing coding, support, and research assistants. Local experiments move quickly, but accountability, data boundaries, evaluation, and newly shifted bottlenecks remain unclear.', goal: 'Use AI to improve outcomes while preserving human accountability and safe escalation.', constraints: ['Sensitive data cannot enter unapproved models', 'Material decisions require named human owners'], teams: ['AI-Augmented Product', 'Customer Operations', 'AI Platform', 'Responsible AI Enablement'], services: ['Product Assistant', 'Support Assistant API', 'AI Platform', 'Model Evidence Service'] },
-  { id: 'platform-team-overload', name: 'Platform Team Overload', context: 'One platform team supports forty product teams through tickets, bespoke pipelines, and urgent production requests. Leaders call it self-service, but most consumers require synchronous help.', goal: 'Turn a ticket queue into a paved-road platform product with explicit boundaries.', constraints: ['Critical production support continues', 'Product teams cannot all migrate at once'], teams: ['Developer Journey', 'Migration Cohort', 'Internal Platform', 'Platform Adoption'], services: ['Developer Portal', 'Golden Path API', 'Internal Platform', 'Adoption Telemetry'] },
-  { id: 'multi-product-enterprise', name: 'Multi-Product Enterprise', context: 'An enterprise funds dozens of products but shares identity, data, integration, and compliance capabilities. Every product claims top priority and shared teams arbitrate demand through escalation.', goal: 'Clarify product and platform boundaries across a shared enterprise portfolio.', constraints: ['Common controls must remain demonstrable', 'Business units retain profit accountability'], teams: ['Customer Product Group', 'Operations Product Group', 'Enterprise Platform', 'Portfolio Enablement'], services: ['Customer Product', 'Operations API', 'Enterprise Platform', 'Portfolio Evidence Service'] },
-];
-
-export const CASE_LIBRARY_DOCUMENTS: Record<string, OrganizationDocument> = Object.fromEntries(
-  seeds.flatMap(seed => {
-    const initial = caseSnapshot(seed, 'initial');
-    const target = ['campus-it', 'platform-team-overload'].includes(seed.id) ? caseSnapshot(seed, 'target') : undefined;
-    return target ? [[initial.id, initial], [target.id, target]] : [[initial.id, initial]];
-  }),
-);
-
-const common = {
-  sourceStatus: 'fictional' as const,
-  workstreams: ['Map demand and recurring hand-offs', 'Clarify ownership and interaction modes', 'Design a reversible structural experiment'],
-};
+const fictional = { sourceStatus: 'fictional' as const };
 
 export const CASE_LIBRARY: CaseStudy[] = [
+  // ── Hero case ───────────────────────────────────────────────────────────────
   {
-    id: 'campus-it', title: 'Campus IT Service Desk', scale: '20–35 staff', summary: 'Diagnose seasonal queues and fragmented escalation across a university service desk.', ...common,
-    context: seeds[0]!.context, strategy: ['First-capable-team resolution', 'Reliable semester starts'], constraints: seeds[0]!.constraints,
-    risks: ['A generalist front door can become another queue', 'Access shortcuts can weaken auditability'], symptoms: ['Password and enrolment issues bounce between three queues', 'Knowledge articles have owners but no review cadence', 'Peak demand creates a six-day backlog'],
-    groundTruthHints: ['Distinguish a platform service from a ticket-taking function.', 'Look for work that can be resolved where it first arrives.'], suggestedExperiments: ['Pilot an identity self-service path for one faculty', 'Give one support pod end-to-end ownership of the top five request types'],
-    discussionQuestions: ['Which demand is genuinely variable?', 'Where must segregation of duties remain?'], conceptIds: ['team-topologies', 'toc-bottleneck', 'it-governance'], modes: ['guided', 'unguided'], initialDocumentId: 'campus-it-initial', targetDocumentId: 'campus-it-target',
+    id: 'ecommerce-platform',
+    title: 'E-commerce Checkout',
+    hook: 'Why does every checkout change take two weeks?',
+    scale: '120 staff · 8 component teams',
+    summary: 'Component teams spread a single checkout change across seven queues. Decide how to restructure for flow without losing payment-security expertise.',
+    level: 'core',
+    ...fictional,
+    context: 'Shoply (fictional) sells home goods online. 120 people work in technology, organised as component teams: Web Frontend, Backend API, Database, QA, UX, Release Management, Operations and Security. A change to the checkout page crosses most of them and waits for a fortnightly release train. Product leadership wants shorter lead time for checkout features with the existing headcount. Card data falls under PCI DSS, so payment-security expertise must remain credible.',
+    strategy: ['Shorter lead time for customer-facing checkout changes', 'Safe card processing with a defensible PCI DSS boundary'],
+    constraints: ['Existing headcount (≈120)', 'Card tokenization stays with payment-security specialists', 'The payment provider still requires release controls in some form'],
+    structure: {
+      note: 'Teams are organised by technology layer. Every team is competent; the delay is in the queues between them.',
+      units: [
+        { name: 'Web Frontend', kind: 'team', mission: 'Build all web pages, including checkout', waitsFor: ['UX Design', 'QA'] },
+        { name: 'Backend API', kind: 'team', mission: 'Build and maintain all backend APIs, including payments', waitsFor: ['QA', 'Security'] },
+        { name: 'Database', kind: 'team', mission: 'Own all schemas and database changes', waitsFor: ['QA'] },
+        { name: 'UX Design', kind: 'team', mission: 'Design all customer-facing flows' },
+        { name: 'QA', kind: 'team', mission: 'Test every release candidate', waitsFor: ['Release Management'] },
+        { name: 'Release Management', kind: 'team', mission: 'Run the fortnightly release train', waitsFor: ['Operations'] },
+        { name: 'Operations', kind: 'team', mission: 'Run production, pipelines and monitoring — by ticket' },
+        { name: 'Security', kind: 'team', mission: 'Security reviews, PCI DSS compliance, owns card tokenization' },
+      ],
+    },
+    symptoms: [
+      'A change to the saved-address step touches Web, API, Database, QA, Security and Release before it ships',
+      'The fortnightly release train batches every team\'s work together',
+      'Web and API hold a permanent joint stand-up because every feature needs both',
+      'Pipelines and monitoring are requested from Operations through tickets',
+    ],
+    decisions: [
+      {
+        id: 'diagnose',
+        title: 'Name the real problem',
+        situation: 'The VP of Engineering says: "Our engineers are too slow. Lead time for a checkout change is eleven working days." You trace one recent change — adding a saved-address option. Actual hands-on work across all teams was about four days. The rest was waiting: for a design slot, for QA, for a security review, for the release train.',
+        question: 'What is the most accurate diagnosis?',
+        options: [
+          { id: 'a', label: 'The organisation is structured by technology layer, so one customer change needs many teams and waits in each of their queues.', verdict: 'strong', feedback: 'Four days of work inside eleven days of lead time means most of the time is queueing between teams. Conway\'s Law predicts it: layer teams produce layer boundaries, and a customer change cuts through all of them.' },
+          { id: 'b', label: 'Engineers lack skills; invest in training so each team works faster.', verdict: 'weak', feedback: 'Training speeds up the four days of work, not the seven days of waiting. Improving a stage that is not the constraint barely moves the total — a classic Theory of Constraints mistake.' },
+          { id: 'c', label: 'The release train is the bottleneck; move to weekly releases and the rest will follow.', verdict: 'defensible', feedback: 'The train is one real queue and shortening it helps. But design, QA and security review are queues too, and a weekly train still batches work from eight teams. It treats one symptom of the structure, not the structure.' },
+          { id: 'd', label: 'There are too many managers; flatten the hierarchy.', verdict: 'weak', feedback: 'The delay is in hand-offs between peer teams, not in the reporting chain. Removing managers changes the org chart but not the path a change takes.' },
+        ],
+        takeaway: 'Measure work time against wait time before redesigning. When most of lead time is waiting, the problem is the path through the organisation, not the speed of the people on it.',
+        conceptIds: ['conways-law', 'toc-bottleneck', 'value-stream-mapping'],
+      },
+      {
+        id: 'structure',
+        title: 'Choose the team boundaries',
+        situation: 'Leadership agrees to restructure around the customer journey. Checkout touches web pages, the checkout API, the payment adapter, order data and card tokenization. Tokenization is in PCI DSS scope and needs specialists. There are six security engineers in the company.',
+        question: 'How should the checkout work be owned?',
+        options: [
+          { id: 'a', label: 'One stream-aligned Checkout & Payments team owns web, API, payment adapter and order data; tokenization stays with a small Payment Security team that offers it as a service.', verdict: 'strong', feedback: 'The stream team can ship most checkout changes alone, while the scarce, regulated capability stays with specialists behind a clear API. That is the complicated-subsystem pattern in Team Topologies: separate it only where the expertise genuinely cannot be spread.' },
+          { id: 'b', label: 'One stream-aligned team owns everything in checkout, including card tokenization.', verdict: 'weak', feedback: 'It removes one hand-off but dilutes six specialists across a feature team and puts PCI scope on everyone who touches checkout. The constraint said payment-security expertise must remain credible; this design makes it vague.' },
+          { id: 'c', label: 'Keep the component teams but add a Checkout Product Owner who coordinates them.', verdict: 'defensible', feedback: 'A coordinator can shorten some waits by prioritising across queues, and it is low-risk to try. But the work still crosses the same eight teams; coordination cost moves to one person rather than disappearing.' },
+          { id: 'd', label: 'Create a cross-functional "tiger team" for checkout for three months, then return people to their teams.', verdict: 'defensible', feedback: 'A temporary team proves the idea quickly. But it signals that the old structure is the default, and knowledge disperses when it ends. Useful as an experiment, weak as a destination.' },
+        ],
+        takeaway: 'Align teams to the flow of change, and carve out a specialist team only where expertise is scarce and regulated — then consume it as a service, not a queue.',
+        conceptIds: ['team-topologies', 'conways-law'],
+      },
+      {
+        id: 'platform',
+        title: 'Decide what happens to Release and Operations',
+        situation: 'With stream teams forming, Release Management (5 people) and Operations (12) still control every deployment. The payment provider requires evidence that every production change was tested and approved. QA (10 people) wonders whether it still has a job.',
+        question: 'What should Release, Operations and QA become?',
+        options: [
+          { id: 'a', label: 'Release and Operations become a Delivery Platform offering a self-service pipeline with automated test and approval evidence; former QA and security reviewers form an enabling team that coaches stream teams for a fixed period.', verdict: 'strong', feedback: 'Controls move into the pipeline, so the evidence exists without a person approving each change (X-as-a-Service). The enabling team transfers testing skill instead of testing everything itself, and has an end date — so it does not become a new queue.' },
+          { id: 'b', label: 'Keep Release Management as an approval gate for compliance; it is safer.', verdict: 'defensible', feedback: 'It protects the control the payment provider cares about, and some regulated organisations do need a human gate for a period. But every stream team now waits on the same five people again; the constraint has just moved.' },
+          { id: 'c', label: 'Dissolve QA and Release; each stream team handles testing and releases however it likes.', verdict: 'weak', feedback: 'It removes queues but also removes the evidence the payment provider requires, and teams lack the testing skill on day one. Autonomy without a paved road and without capability transfer usually lowers quality first.' },
+        ],
+        takeaway: 'Turn gates into platform capabilities with built-in evidence, and turn reviewers into enablers with an end date. The control stays; the queue goes.',
+        conceptIds: ['platform-engineering', 'devops', 'team-topologies'],
+      },
+      {
+        id: 'test',
+        title: 'Test it before reorganising everyone',
+        situation: 'The CTO is persuaded but nervous: reorganising 120 people at once is risky, and the payment provider has not yet accepted automated release controls.',
+        question: 'How should Shoply start?',
+        options: [
+          { id: 'a', label: 'Form one Checkout & Payments team for eight weeks on the self-service pipeline, measure lead time and escaped defects against the other journeys, and agree a stop condition in advance.', verdict: 'strong', feedback: 'A bounded, reversible pilot with a comparison and a pre-agreed stop condition is a safe-to-fail experiment. It tests both the structure and the payment provider\'s acceptance of automated controls before committing the whole organisation.' },
+          { id: 'b', label: 'Announce the new structure company-wide and go live next quarter.', verdict: 'weak', feedback: 'It bets everything on hypotheses nobody has tested: skills in stream teams, the pipeline\'s evidence, the provider\'s acceptance. If one fails, all teams fail together.' },
+          { id: 'c', label: 'Run a six-month design study with every team lead before changing anything.', verdict: 'defensible', feedback: 'Involvement reduces resistance and surfaces risks. But a long study produces opinions, not evidence; a small pilot would answer the key questions faster.' },
+        ],
+        takeaway: 'Treat a redesign as a hypothesis. Pilot one journey, measure benefit and harm, and decide in advance what would make you stop.',
+        conceptIds: ['safe-to-fail-experiments', 'dora-metrics'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'A defensible target forms three stream-aligned teams (Checkout & Payments, Customer Account, Browse & Cart), turns Operations and Release into a Delivery Platform with self-service pipelines and automated release evidence, keeps Payment Security as a specialist team offering tokenization as a service, and re-homes QA and security reviewers as an enabling team with time-boxed engagements.',
+        'The design reduces the number of teams a typical checkout change touches from six or seven to two, and replaces permanent cross-team stand-ups with explicit interfaces. It is one good answer, not the only one: some organisations keep a release gate for a while, or keep a coordinator during transition.',
+      ],
+      limits: [
+        'Whether the stream team has the testing and data skills it now needs',
+        'Whether the payment provider accepts automated release controls',
+        'How long the transition takes, and what it costs in lost productivity',
+      ],
+      prompts: [
+        'Which classical principle (specialisation, unity of command, span of control) did the redesign give up, and what did it get in return?',
+        'What result in the pilot would make you stop?',
+        'Where did the former QA reviewers go, and why does that matter?',
+      ],
+    },
+    conceptIds: ['team-topologies', 'conways-law', 'platform-engineering', 'devops'],
+    lessonIds: ['l-f-06', 'l-m-02', 'l-m-04'],
+  },
+
+  // ── Core cases ──────────────────────────────────────────────────────────────
+  {
+    id: 'campus-it',
+    title: 'Campus IT Service Desk',
+    hook: 'Why does a password reset visit four teams?',
+    scale: '34 staff · 7 teams',
+    summary: 'A tiered service desk with separate identity and endpoint queues. Decide how to resolve common requests at the first capable team without weakening audited access decisions.',
+    level: 'core',
+    ...fictional,
+    context: 'Northfield University (fictional) runs a central IT service desk for 18,000 students and 2,400 staff. Demand spikes every semester start. Requests enter a tier-1 desk, escalate to tier-2 application support or tier-3 engineering, and bounce to separate identity and endpoint queues whenever an account or a device is involved. A password-and-enrolment problem can be touched by four teams before it is resolved.',
+    strategy: ['First-capable-team resolution for the top ten request types', 'Reliable semester starts', 'Auditable identity decisions'],
+    constraints: ['Semester-start demand cannot be deferred', 'Identity controls require auditable access decisions', 'No additional headcount'],
+    structure: {
+      note: 'A classic tiered desk: work moves up through tiers and sideways into specialist queues.',
+      units: [
+        { name: 'Tier 1 Service Desk', kind: 'team', mission: 'Log tickets, answer calls, resolve simple how-to questions', waitsFor: ['Tier 2 Application Support', 'Identity & Access', 'Endpoint Services'] },
+        { name: 'Tier 2 Application Support', kind: 'team', mission: 'Fix LMS, email and course-enrolment problems', waitsFor: ['Tier 3 Engineering', 'Identity & Access'] },
+        { name: 'Tier 3 Engineering', kind: 'team', mission: 'Anything the other tiers cannot fix' },
+        { name: 'Identity & Access', kind: 'team', mission: 'Accounts, passwords, access roles; approves every access change', waitsFor: ['Security Office'] },
+        { name: 'Endpoint Services', kind: 'team', mission: 'Staff laptops, imaging and patching' },
+        { name: 'Security Office', kind: 'team', mission: 'Policy and audit; approves non-standard access' },
+        { name: 'Knowledge Base', kind: 'service', mission: 'Self-help articles — no owning team, no review cadence' },
+      ],
+    },
+    symptoms: [
+      'Password-and-enrolment problems bounce between Tier 1, Tier 2 and Identity & Access',
+      'Identity approves every account change, including standard ones',
+      'Knowledge Base articles have no owner and go out of date',
+      'Semester start creates a six-day backlog at Tier 1',
+    ],
+    decisions: [
+      {
+        id: 'diagnose',
+        title: 'Expertise or permission?',
+        situation: 'A student\'s password reset also needs a course-enrolment fix. It goes Tier 1 → Identity & Access (password) → Tier 2 (enrolment) → Identity & Access again (role change). Tier 1 staff know exactly how to reset a password; they are simply not allowed to.',
+        question: 'What kind of hand-off is Tier 1 → Identity & Access for a standard password reset?',
+        options: [
+          { id: 'a', label: 'A permission hand-off: the knowledge exists at Tier 1, but the right to act does not.', verdict: 'strong', feedback: 'Exactly. Permission hand-offs can often be removed by delegating rights with an audit trail; expertise hand-offs cannot be removed without moving or building the skill. Telling them apart is the core diagnostic move here.' },
+          { id: 'b', label: 'An expertise hand-off: identity is specialist work and must stay with specialists.', verdict: 'weak', feedback: 'True for non-standard access or federated identity design, but not for a routine reset that Tier 1 already understands. Treating every identity task as specialist keeps the queue.' },
+          { id: 'c', label: 'A capacity problem: Identity & Access needs more people at semester start.', verdict: 'defensible', feedback: 'More capacity would shorten the queue at peak, and the demand really is seasonal. But headcount is fixed, and adding people to a queue that need not exist is the expensive fix.' },
+        ],
+        takeaway: 'Ask of every hand-off: is it moving work to someone who knows more, or to someone who is allowed more? The second kind is a design choice, not a law of nature.',
+        conceptIds: ['decision-rights-raci', 'toc-bottleneck'],
+      },
+      {
+        id: 'structure',
+        title: 'Design the front door',
+        situation: 'You want the most common requests resolved where they arrive. The top ten request types (passwords, MFA, enrolment fixes, standard software, device issues) make up about 70% of tickets.',
+        question: 'Which structure best fits?',
+        options: [
+          { id: 'a', label: 'One Student & Staff Support Pod resolves the top ten request types end to end and owns the portal and knowledge base; complex enrolment cases go to a small Teaching Applications team.', verdict: 'strong', feedback: 'A stream-aligned pod around the user journey removes most hops, and giving it the knowledge base fixes the ownership gap. Keeping a small specialist team for the hard 30% preserves depth without forcing it on everyone.' },
+          { id: 'b', label: 'Keep the tiers but write better escalation rules and SLAs between them.', verdict: 'defensible', feedback: 'Clear rules reduce misrouting and are cheap to try. But a request still passes through as many teams as before; the structure, not the rules, produces the hops.' },
+          { id: 'c', label: 'Abolish tiers: everyone handles every request type.', verdict: 'weak', feedback: 'It removes hand-offs but asks 34 people to master everything from password resets to LMS integrations. Deep application knowledge is lost, and complex cases take longer.' },
+        ],
+        takeaway: 'Design the front door around the common requests and give it ownership of the tools it relies on; keep a small specialist path for the rest.',
+        conceptIds: ['team-topologies', 'itil'],
+      },
+      {
+        id: 'governance',
+        title: 'Keep access auditable',
+        situation: 'The Security Office objects: "If the pod can change access, how do we prove every change was authorised?" The auditors visit every year.',
+        question: 'How should identity work and the Security Office change?',
+        options: [
+          { id: 'a', label: 'Identity becomes a platform offering self-service password, MFA and standard role changes with every decision logged; the Security Office sets policy, coaches the pod for a fixed period and audits the logs quarterly.', verdict: 'strong', feedback: 'The control moves from a person approving each change to a rule built into the platform plus an audit sample. The evidence is better than before (every change logged), and the Security Office spends its time on policy rather than on queues.' },
+          { id: 'b', label: 'Keep every access change with Identity & Access; only passwords move to the pod.', verdict: 'defensible', feedback: 'It is a cautious first step that auditors will accept. But enrolment fixes still need a role change, so the commonest compound request still crosses two teams.' },
+          { id: 'c', label: 'Give the pod full admin rights; trust the staff.', verdict: 'weak', feedback: 'It is fast, but nothing records who authorised what, and segregation of duties disappears. The first audit would reverse it.' },
+        ],
+        takeaway: 'Auditable is not the same as manually approved. A logged, rule-based platform decision plus a regular audit sample can be stronger evidence than a queue of approvals.',
+        conceptIds: ['it-governance', 'platform-engineering'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'A defensible target forms a Student & Staff Support Pod with delegated rights for standard identity requests, turns Identity and Endpoint into platforms with audited self-service, keeps a small Teaching Applications team for complex enrolment, and moves the Security Office from approving to policy, coaching and audit.',
+        'The commonest compound request drops from four teams to two or three, and the knowledge base finally has an owner. The best first step is a one-faculty pilot during semester start.',
+      ],
+      limits: [
+        'Whether automated access decisions satisfy the auditors',
+        'Whether one pod can absorb knowledge from three tiers',
+        'Whether semester-start demand fits the new capacity',
+      ],
+      prompts: ['What is the audit evidence for a self-service password reset in your design?', 'Which skill from Tier 2 or Tier 3 would the pod most miss?'],
+    },
+    conceptIds: ['team-topologies', 'toc-bottleneck', 'it-governance', 'decision-rights-raci'],
+    lessonIds: ['l-m-02', 'l-g-01', 'l-c-03'],
   },
   {
-    id: 'university-learning', title: 'University Digital Learning Platform', scale: '60–90 staff', summary: 'Balance platform coherence with faculty autonomy and accessible learning.', ...common,
-    context: seeds[1]!.context, strategy: ['Accessible digital learning', 'Faculty autonomy with shared standards'], constraints: seeds[1]!.constraints,
-    risks: ['Centralization can suppress local teaching needs', 'Vendor constraints may be mistaken for organizational constraints'], symptoms: ['Each faculty builds a separate integration', 'Accessibility reviews happen just before launch', 'Course issues cross vendor and central queues'],
-    groundTruthHints: ['Separate policy authority from service ownership.', 'Treat faculty support as users of the platform.'], suggestedExperiments: ['Co-design one golden integration path with two faculties', 'Move accessibility expertise into an enabling engagement'], discussionQuestions: ['What should remain federated?', 'Who owns the learner journey?'], conceptIds: ['platform-engineering', 'contingency-theory', 'star-model'], modes: ['guided', 'unguided'], initialDocumentId: 'university-learning-initial',
+    id: 'platform-team-overload',
+    title: 'Platform Team Overload',
+    hook: 'Why does "self-service" take eleven days?',
+    scale: '52 staff · 8 teams',
+    summary: 'Nine platform engineers serve seven product teams through tickets. Decide how to turn the queue into a platform product without stopping production support.',
+    level: 'core',
+    ...fictional,
+    context: 'Kestrel Software (fictional) has one Central Platform team of nine engineers supporting seven product teams. Leaders call the platform "self-service", but every new service, pipeline change or production incident becomes a ticket to the same nine people. Product teams wait a median of eleven days for a new environment, and the platform team has not shipped a planned improvement in two quarters.',
+    strategy: ['A paved-road platform used without synchronous help', 'Platform capacity spent on the platform, not tickets', 'Production support continues'],
+    constraints: ['Critical production support must continue', 'Product teams cannot all migrate at once', 'No platform headcount increase this year'],
+    structure: {
+      note: 'Every product team waits on the same nine people.',
+      units: [
+        { name: 'Central Platform', kind: 'team', mission: 'Pipelines, environments, monitoring and all production incidents — by ticket' },
+        { name: 'Billing', kind: 'team', mission: 'Billing API', waitsFor: ['Central Platform'] },
+        { name: 'Search', kind: 'team', mission: 'Search API', waitsFor: ['Central Platform'] },
+        { name: 'Notifications', kind: 'team', mission: 'Notification service', waitsFor: ['Central Platform'] },
+        { name: 'Reporting', kind: 'team', mission: 'Reporting engine', waitsFor: ['Central Platform'] },
+        { name: 'Mobile', kind: 'team', mission: 'Mobile apps; uses a bespoke build pipeline', waitsFor: ['Central Platform'] },
+        { name: 'Onboarding', kind: 'team', mission: 'Customer onboarding flows', waitsFor: ['Central Platform'] },
+        { name: 'Integrations', kind: 'team', mission: 'Third-party integrations', waitsFor: ['Central Platform'] },
+        { name: 'Developer Portal', kind: 'service', mission: 'Planned for a year; nobody owns it' },
+      ],
+    },
+    symptoms: [
+      'Seven product teams depend on one platform team through tickets',
+      'Each team has a bespoke pipeline variant, so every change is a special case',
+      'Two "collaborations" with Billing and Mobile have no end date',
+      'The Developer Portal is planned but unowned',
+    ],
+    decisions: [
+      {
+        id: 'diagnose',
+        title: 'Where is the constraint?',
+        situation: 'The CTO proposes hiring four more product engineers to "ship faster". Product teams already spend much of their time waiting for environments and pipeline changes.',
+        question: 'What will the extra product engineers do to lead time?',
+        options: [
+          { id: 'a', label: 'Very little: the constraint is platform attention, and more product engineers create more tickets for the same nine people.', verdict: 'strong', feedback: 'Theory of Constraints applies to people: adding capacity upstream of the bottleneck only lengthens the queue in front of it. Throughput rises only when the constraint changes.' },
+          { id: 'b', label: 'It will help a little: some work does not need the platform team.', verdict: 'defensible', feedback: 'Partly true — work that never touches environments or pipelines speeds up. But most shipping work does touch them, so the end-to-end effect is small.' },
+          { id: 'c', label: 'It will help a lot: more people means more output.', verdict: 'weak', feedback: 'Output at a non-bottleneck stage is not output of the system. The extra code will sit in the platform queue.' },
+        ],
+        takeaway: 'Before adding capacity, find the constraint. Adding it anywhere else makes the queue longer, not the system faster.',
+        conceptIds: ['toc-bottleneck', 'queueing-variability'],
+      },
+      {
+        id: 'structure',
+        title: 'What should the platform team offer?',
+        situation: 'The nine platform engineers agree something must change, but production incidents still arrive daily and nobody can be hired.',
+        question: 'Which change most directly removes the queue?',
+        options: [
+          { id: 'a', label: 'Define a narrow golden path — templated pipeline, self-service environments, default observability — offered as a service with a written contract, and stop taking tickets for anything the path covers.', verdict: 'strong', feedback: 'A stated offer that teams can use without asking turns the dependency into X-as-a-Service. Narrowness is a feature: a small, reliable path that most teams use beats a broad one that still needs tickets.' },
+          { id: 'b', label: 'Introduce a ticket triage rota and SLAs so requests are handled in order.', verdict: 'defensible', feedback: 'It makes the queue fairer and more predictable, which teams will appreciate. But it is still a queue; the platform team still does every request by hand.' },
+          { id: 'c', label: 'Let every product team build its own pipeline and environments.', verdict: 'weak', feedback: 'It removes the queue by multiplying the work seven times, increases cognitive load on every team and makes incidents harder to support. The bespoke-pipeline problem gets worse.' },
+        ],
+        takeaway: 'A platform is defined by what others can use without asking. Write the offer down, keep it narrow, and stop doing by hand what the offer covers.',
+        conceptIds: ['platform-engineering', 'internal-developer-platform', 'team-topologies'],
+      },
+      {
+        id: 'migration',
+        title: 'Who does the migration?',
+        situation: 'The golden path exists for new services, but all seven teams have bespoke pipelines. Migrating them is real work, and the platform team still runs production support.',
+        question: 'How should migration be organised?',
+        options: [
+          { id: 'a', label: 'Split three engineers into an enabling team that migrates one cohort of two teams at a time for a fixed period, then moves on; time-box the Billing and Mobile collaborations.', verdict: 'strong', feedback: 'Migration capacity is made explicit and protected from incident work, and each engagement ends. Cohorts let the team learn which parts of the path need fixing before migrating everyone.' },
+          { id: 'b', label: 'Ask each product team to migrate itself using the documentation.', verdict: 'defensible', feedback: 'It scales well if the documentation is excellent, and some teams will manage. But teams with the most bespoke setups — Mobile especially — will stall or keep filing tickets.' },
+          { id: 'c', label: 'Migrate all seven teams in one quarter-long big bang.', verdict: 'weak', feedback: 'It concentrates risk, collides with production support, and gives no chance to improve the path between cohorts.' },
+        ],
+        takeaway: 'Declaring a golden path migrates nobody. Give migration its own time-boxed capacity, move in cohorts, and let collaboration end.',
+        conceptIds: ['team-topologies', 'safe-to-fail-experiments'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'A defensible target splits the nine engineers into a six-person Internal Platform team that owns the golden path (including the Developer Portal) and a three-person Platform Adoption enabling team that migrates one cohort at a time. Ticket dependencies become X-as-a-Service with a written contract; only the Billing migration keeps a collaboration, with an end date.',
+        'The constraint is addressed by changing what the platform offers, not by adding people around it. Time-to-first-deploy for a new service is the obvious first measure.',
+      ],
+      limits: [
+        'Whether six people can run on-call and build the golden path at once',
+        'Whether product teams will choose the paved road over asking',
+        'Whether the Mobile team\'s needs fit any shared path',
+      ],
+      prompts: ['Which product team is the best first cohort, and why?', 'What would make you merge the adoption team back into the platform team?'],
+    },
+    conceptIds: ['platform-engineering', 'team-topologies', 'toc-bottleneck', 'internal-developer-platform'],
+    lessonIds: ['l-r-02', 'l-r-01', 'l-m-02'],
   },
   {
-    id: 'ecommerce-platform', title: 'E-commerce Platform', scale: '80–120 staff', summary: 'Redesign component teams around checkout flow while retaining credible payment controls.', ...common,
-    context: 'Shoply sells home goods online. Component teams make every checkout change cross frontend, API, database, QA, security, release, and operations queues.', strategy: ['Short checkout lead time', 'Safe card processing'], constraints: ['Existing headcount', 'PCI DSS scope remains explicit'], risks: ['A stream team can be overloaded', 'Automation can conceal weak control ownership'], symptoms: ['Fortnightly release train', 'Seven teams touch a checkout change', 'Permanent cross-team coordination'], groundTruthHints: ['Trace the saved-address and pay-by-card journeys separately.', 'Keep specialist tokenization ownership explicit.'], suggestedExperiments: ['Create one checkout stream team', 'Offer release controls as a self-service platform capability'], discussionQuestions: ['Which dependencies can become services?', 'What evidence would disprove the redesign?'], conceptIds: ['team-topologies', 'conways-law', 'devops'], modes: ['guided', 'unguided'], initialDocumentId: 'ecommerce-initial', targetDocumentId: 'ecommerce-target', simulationScenarioId: 'ecommerce',
+    id: 'saas-startup-scaling',
+    title: 'SaaS Startup Scaling',
+    hook: 'Why are two founders the busiest queue in a 90-person company?',
+    scale: '90 staff · 2 founders · 5 teams',
+    summary: 'Technology-named teams and founder approval for everything. Decide how to delegate without replacing the founders with bureaucracy.',
+    level: 'core',
+    ...fictional,
+    context: 'Loopwise (fictional) grew from twelve to ninety people in three years selling workflow automation to mid-size companies. Engineering is split into Frontend, Backend and Infrastructure. Both founders still approve pricing changes, roadmap priorities, hires and anything customer-visible. Enterprise customers now expect predictable support, hiring is frozen for two quarters, and the founders are the busiest queue in the company.',
+    strategy: ['Routine product decisions made inside teams', 'A short, explicit list of founder-reserved decisions', 'Direct customer feedback to the people who build'],
+    constraints: ['Enterprise customers expect predictable support', 'Hiring is frozen for two quarters', 'Founders retain veto on pricing and security posture'],
+    structure: {
+      note: 'Teams are named after technologies; decisions converge on two people.',
+      units: [
+        { name: 'Founder / CEO', kind: 'person', mission: 'Approves pricing, roadmap priority, hires and customer commitments' },
+        { name: 'Founder / CTO', kind: 'person', mission: 'Approves architecture, releases and anything touching the engine' },
+        { name: 'Product Managers', kind: 'team', mission: 'Write specs; escalate priority conflicts', waitsFor: ['Founder / CEO'] },
+        { name: 'Frontend', kind: 'team', mission: 'All React code, shares the Admin Console with Backend', waitsFor: ['Backend', 'Infrastructure'] },
+        { name: 'Backend', kind: 'team', mission: 'Engine, APIs, billing integration', waitsFor: ['Founder / CTO', 'Infrastructure'] },
+        { name: 'Infrastructure', kind: 'team', mission: 'Cloud, on-call, release slots' },
+        { name: 'Support', kind: 'team', mission: 'Tickets; escalates engine incidents', waitsFor: ['Backend'] },
+      ],
+    },
+    symptoms: [
+      'Product managers escalate every priority conflict to the CEO',
+      'The CTO reviews every engine design and approves release slots',
+      'Frontend and Backend both claim the Admin Console',
+      'Support escalates engine incidents to Backend, who wait on the CTO',
+    ],
+    decisions: [
+      {
+        id: 'diagnose',
+        title: 'Principles or habits?',
+        situation: 'In a typical week the founders approve: two pricing tweaks for individual customers, the order of five backlog items, three release slots, one engine design, a change to the security policy, and a senior hire.',
+        question: 'Which of these should stay with the founders?',
+        options: [
+          { id: 'a', label: 'The security policy and the senior hire — and the pricing *model*, but not individual plan configuration within it.', verdict: 'strong', feedback: 'These are hard to reverse and shape the whole company. Backlog order, release slots and routine engine designs are reversible and best decided by the people closest to the work. Separating the pricing model from configuration within it is the key distinction.' },
+          { id: 'b', label: 'All of them, until a COO is hired.', verdict: 'weak', feedback: 'Hiring is frozen, and a COO who approves everything just moves the queue to a third person. The problem is the shape of decision rights, not who holds them.' },
+          { id: 'c', label: 'Only the senior hire; everything else should be delegated now.', verdict: 'defensible', feedback: 'It frees the founders quickly. But security posture and pricing model are company-level bets; delegating them without guardrails invites surprise vetoes later, which erodes trust faster than slow approval.' },
+        ],
+        takeaway: 'Reserve the irreversible, company-shaping decisions. Delegate the reversible ones, and write both lists down so nobody is surprised.',
+        conceptIds: ['decision-rights-raci', 'bounded-rationality'],
+      },
+      {
+        id: 'structure',
+        title: 'Teams around outcomes',
+        situation: 'Every customer feature needs Frontend and Backend, so they run a permanent joint stand-up. The Admin Console has two owners and so effectively none.',
+        question: 'How should engineering be organised?',
+        options: [
+          { id: 'a', label: 'Two cross-functional outcome teams — Workflow Experience (web app and engine) and Accounts & Billing (admin and billing) — each with an embedded PM; Infrastructure becomes a self-service platform.', verdict: 'strong', feedback: 'Each service now has one owner, most features stay inside one team, and the PM can decide priority within the team\'s outcome. The platform removes release-slot waiting. This aligns structure with how value flows (Conway, Team Topologies).' },
+          { id: 'b', label: 'Keep Frontend/Backend but add an engineering manager over both to resolve conflicts.', verdict: 'defensible', feedback: 'A shared manager can settle disputes faster than the CTO. But the work still crosses two teams, and the manager becomes a new escalation point — a smaller founder.' },
+          { id: 'c', label: 'Give each of the 38 engineers ownership of whatever features they choose.', verdict: 'weak', feedback: 'Maximum autonomy with no boundaries fragments the product and makes support impossible. Ownership needs a stable unit to attach to.' },
+        ],
+        takeaway: 'Name teams after the outcome they own, not the technology they use. Shared ownership usually means nobody can decide alone.',
+        conceptIds: ['team-topologies', 'conways-law', 'star-model'],
+      },
+      {
+        id: 'governance',
+        title: 'Replace the CTO review',
+        situation: 'The CTO worries: "If I stop reviewing engine designs, quality will drop — I\'m the only one who understands the engine."',
+        question: 'What is the best replacement for the CTO design review?',
+        options: [
+          { id: 'a', label: 'A small Engine Specialists enabling team coaches the outcome teams for a fixed period, with the CTO in it; the founders meet monthly as a decision forum for the reserved list only.', verdict: 'strong', feedback: 'It turns a single expert\'s approval into capability that spreads, with an end date. The forum keeps founder judgement where it matters while making the reserved list visible and bounded.' },
+          { id: 'b', label: 'Keep the review but only for "significant" changes.', verdict: 'defensible', feedback: 'It reduces load and is easy to adopt. But "significant" will be interpreted cautiously, and nothing grows engine knowledge outside one head — the risk the CTO names stays.' },
+          { id: 'c', label: 'Drop the review entirely and rely on code review inside teams.', verdict: 'weak', feedback: 'It removes the queue, but the CTO is right that knowledge is concentrated. Without deliberate transfer, the first serious engine incident will put the review back.' },
+        ],
+        takeaway: 'When one person is both a bottleneck and the only expert, the fix is to spread the expertise deliberately — not just to remove the approval.',
+        conceptIds: ['team-topologies', 'decision-rights-raci', 'sociocracy'],
+      },
+      {
+        id: 'test',
+        title: 'Start small',
+        situation: 'The founders agree in principle, but the board is nervous about enterprise customers during a reorganisation.',
+        question: 'What is the safest first step?',
+        options: [
+          { id: 'a', label: 'Delegate one reversible decision class — plan configuration within the pricing model — to Accounts & Billing for a quarter, and count escalations to the founders.', verdict: 'strong', feedback: 'It tests delegation with a clear boundary, a measure and an easy way back. Success builds trust for the next decision class.' },
+          { id: 'b', label: 'Write a full RACI for every decision in the company first.', verdict: 'defensible', feedback: 'Clarity helps, and a RACI surfaces disagreements. But a complete matrix for 90 people takes months and goes stale; a small live experiment teaches more.' },
+          { id: 'c', label: 'Reorganise all teams at once to get it over with.', verdict: 'weak', feedback: 'It maximises disruption exactly when the board is worried about enterprise support, and gives no evidence about whether delegation works.' },
+        ],
+        takeaway: 'Delegation is learned. Start with one reversible decision class, measure escalations, then widen.',
+        conceptIds: ['safe-to-fail-experiments', 'decision-rights-raci'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'A defensible target keeps the founders as a decision forum with a short reserved list (pricing model, security posture, senior hires, commitments beyond a quarter), forms two outcome teams with embedded PMs and delegated priority decisions, turns Infrastructure into a self-service platform, and replaces the CTO design review with a time-boxed Engine Specialists enabling team.',
+        'The founders\' value is their judgement on a few hard decisions, not their availability for every decision. The redesign protects the first by removing the second.',
+      ],
+      limits: [
+        'Whether the founders will honour the reserved list under pressure',
+        'Whether teams have the judgement to use their new rights',
+        'Whether enterprise customers notice any change in support',
+      ],
+      prompts: ['What is on your reserved list, and what is deliberately not?', 'Which delegated decision would you take back first if it went wrong?'],
+    },
+    conceptIds: ['decision-rights-raci', 'team-topologies', 'star-model', 'bounded-rationality'],
+    lessonIds: ['l-c-03', 'l-f-07', 'l-m-02'],
   },
   {
-    id: 'saas-startup-scaling', title: 'SaaS Startup Scaling', scale: '12 → 90 staff', summary: 'Remove founder bottlenecks without replacing them with premature bureaucracy.', ...common,
-    context: seeds[2]!.context, strategy: ['Fast enterprise learning', 'Distributed product decisions'], constraints: seeds[2]!.constraints,
-    risks: ['Autonomy without product boundaries fragments the service', 'New management layers may add latency'], symptoms: ['Founders approve routine changes', 'Teams are named after technologies', 'Roadmaps compete for the same specialists'], groundTruthHints: ['Map decisions, not only reporting lines.', 'Preserve direct customer feedback.'], suggestedExperiments: ['Delegate one reversible pricing decision', 'Form one long-lived customer workflow team'], discussionQuestions: ['Which founder decisions are principles versus habits?', 'What is the smallest viable platform?'], conceptIds: ['decision-rights-raci', 'team-topologies', 'star-model'], modes: ['guided', 'unguided'], initialDocumentId: 'saas-startup-scaling-initial',
+    id: 'ai-augmented-division',
+    title: 'AI-Augmented Product Division',
+    hook: 'Code output doubled. Why didn\'t lead time improve?',
+    scale: '64 staff · 7 teams · 2 assistants',
+    summary: 'Assistants moved the bottleneck from writing to reviewing, and nobody owns them. Decide how to design accountable human–AI work with evidence instead of manual gates.',
+    level: 'core',
+    ...fictional,
+    context: 'The Claims Digital division of Meridian Insurance (fictional) introduced a coding assistant for engineers and a support assistant for claims handlers. Pull requests doubled in six months. The Architecture Review Board still reviews every change by hand, and the Risk team manually checks each assistant prompt change. Lead time did not improve: the bottleneck moved from writing code to reviewing it. No team owns either assistant, and sensitive claims data cannot leave approved models.',
+    strategy: ['An accountable owning team for each assistant', 'Review capacity that matches the new code throughput', 'Automated evidence for prompt and model changes'],
+    constraints: ['Sensitive claims data cannot enter unapproved models', 'Material claims decisions require a named human owner', 'The regulator can ask for the evidence behind any automated recommendation'],
+    structure: {
+      note: 'The assistants were adopted team by team; governance stayed as it was.',
+      units: [
+        { name: 'Claims Journey A (motor)', kind: 'team', mission: 'Motor claims journey; owns the Claims API', waitsFor: ['Architecture Review Board', 'Claims Journey B (property)'] },
+        { name: 'Claims Journey B (property)', kind: 'team', mission: 'Property claims journey', waitsFor: ['Architecture Review Board'] },
+        { name: 'Delivery Platform', kind: 'team', mission: 'Pipeline' },
+        { name: 'Data Science', kind: 'team', mission: 'Built the support assistant as a project; no run responsibility', waitsFor: ['Risk & Compliance'] },
+        { name: 'Architecture Review Board', kind: 'group', mission: 'Four people; reviews every pull request touching claims logic or a model' },
+        { name: 'Risk & Compliance', kind: 'group', mission: 'Manually checks each prompt or model change; owns the data gateway' },
+        { name: 'Claims Handler Tooling', kind: 'team', mission: 'Owns the handler app; receives assistant complaints', waitsFor: ['Data Science'] },
+        { name: 'Support Assistant', kind: 'ai', mission: 'Recommends next actions on open claims — no owning team' },
+        { name: 'Coding Assistant', kind: 'ai', mission: 'Generates and reviews code for engineers — no owning team' },
+      ],
+    },
+    symptoms: [
+      'Pull requests doubled; the four-person Architecture Review Board reviews every one',
+      'Every prompt change waits for a manual Risk check',
+      'Neither assistant has an owning team',
+      'Handler complaints go Tooling → Data Science → Risk before anything changes',
+    ],
+    decisions: [
+      {
+        id: 'diagnose',
+        title: 'Where did the bottleneck go?',
+        situation: 'Leadership expected the coding assistant to halve lead time. Engineers write code faster; pull requests doubled; lead time is unchanged. The Architecture Review Board now has a three-week backlog.',
+        question: 'What happened?',
+        options: [
+          { id: 'a', label: 'Speeding up coding moved the constraint downstream to review, which still has the same four people.', verdict: 'strong', feedback: 'Improving a non-bottleneck stage raises the load on the next constraint. Lead time is set by the slowest stage, which is now human review.' },
+          { id: 'b', label: 'The assistant produces low-quality code, so review takes longer.', verdict: 'defensible', feedback: 'Possibly part of it, and worth measuring. But even at the same quality per PR, doubling the number of PRs into a fixed review capacity would produce the queue.' },
+          { id: 'c', label: 'Engineers are not using the assistant properly; train them.', verdict: 'weak', feedback: 'Engineers are clearly using it — output doubled. More training would push even more work into the review queue.' },
+        ],
+        takeaway: 'Automation at one stage moves the constraint. Look downstream before celebrating, and before buying more automation.',
+        conceptIds: ['toc-bottleneck', 'human-ai-teaming'],
+      },
+      {
+        id: 'ownership',
+        title: 'Who owns the assistants?',
+        situation: 'The support assistant suggests a wrong next action on a claim. The handler follows it. The customer complains. Data Science says they only built it; Handler Tooling says they only use it.',
+        question: 'How should accountability be designed?',
+        options: [
+          { id: 'a', label: 'An Assistant Products team owns the support assistant as a product (behaviour, escalation rules, feedback) with a named accountable lead; the handler stays the decision owner for each claim; a platform team owns the coding assistant and the data gateway.', verdict: 'strong', feedback: 'Every assistant has an owner who can change it and answers for it, while human accountability for each material decision stays with the handler — which the constraints require. Ownership is a product role, not a project credit.' },
+          { id: 'b', label: 'Data Science owns both assistants because they built them.', verdict: 'defensible', feedback: 'It fills the gap fast and Data Science knows the models. But a project team without run responsibility and without contact with handlers tends to optimise the model, not the claims outcome.' },
+          { id: 'c', label: 'The assistant is a tool; each handler is responsible for how they use it, so no owning team is needed.', verdict: 'weak', feedback: 'Handlers stay responsible for their decisions, but someone must be responsible for the tool\'s behaviour, data and fixes. Without an owner, nobody can improve it — and the regulator will ask.' },
+        ],
+        takeaway: 'An AI assistant is a product. It needs an owning team for its behaviour, separate from the human who stays accountable for each decision it informs.',
+        conceptIds: ['human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems'],
+      },
+      {
+        id: 'governance',
+        title: 'Replace the manual gates',
+        situation: 'Risk & Compliance insists every prompt change is checked, because sensitive data must not leave approved models and the regulator can ask for evidence. Their manual check takes a week.',
+        question: 'What should replace the manual Risk check and the ARB?',
+        options: [
+          { id: 'a', label: 'Encode the data rules in the gateway (a platform control), run an evaluation suite on every prompt change, embed former ARB reviewers in the claims teams, and keep Risk for policy, regulator liaison and sampling audits.', verdict: 'strong', feedback: 'The hard constraint (data boundaries) is enforced automatically on every change, the evidence is produced every time, and human review moves to where the work is. Risk shifts from a gate to a second line of defence — closer to NIST AI RMF\'s govern/measure split.' },
+          { id: 'b', label: 'Add two more people to the ARB and Risk to clear the backlog.', verdict: 'defensible', feedback: 'It helps now and keeps a familiar control. But throughput will keep rising with better assistants, and the gate will need to grow with it; the design does not scale.' },
+          { id: 'c', label: 'Remove both reviews; the assistants are good enough.', verdict: 'weak', feedback: 'It ignores the data constraint and the regulator\'s right to evidence. The first data leak would bring back stricter gates than before.' },
+        ],
+        takeaway: 'Turn manual gates into platform controls plus evidence plus sampling audits. Keep humans on the judgements machines cannot make, not on checking every change.',
+        conceptIds: ['ai-governance-nist', 'it-governance', 'devsecops'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'A defensible target creates an Assistant Products team that owns the support assistant, an AI & Delivery Platform team that owns the data gateway, evaluation service and coding assistant, embeds two former reviewers in each claims team, and turns the Risk reviewers into an AI Evaluation Enablement team with quarterly audits.',
+        'The division gains throughput only by changing review, not by adding more automation upstream, and gains accountability by treating each assistant as a product with an owner.',
+      ],
+      limits: [
+        'Whether in-team review keeps quality as high as the ARB did',
+        'Whether the evaluation suite catches what the manual check caught',
+        'Whether the regulator accepts sampled evidence',
+      ],
+      prompts: ['Who is the named human accountable for each assistant in your design?', 'Which human decision did you keep manual, and why?'],
+    },
+    conceptIds: ['human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems', 'toc-bottleneck'],
+    lessonIds: ['l-g-03', 'l-r-01'],
   },
-  ...seeds.slice(3).map((seed): CaseStudy => ({
-    id: seed.id,
-    title: seed.name,
-    scale: seed.id === 'bank-modernization' ? '500+ staff' : seed.id === 'public-digital-services' ? '150–300 staff' : '45–120 staff',
-    summary: seed.goal,
-    ...common,
-    context: seed.context,
-    strategy: [seed.goal, 'Preserve learning and operational safety'],
-    constraints: seed.constraints,
-    risks: ['A new label without changed authority will preserve the old system', 'Local optimization may shift the bottleneck elsewhere'],
-    symptoms: ['Recurring work crosses several ownership boundaries', 'Shared specialists prioritize through escalation', 'Outcome measures lag behind activity measures'],
-    groundTruthHints: ['Trace one user journey before changing the chart.', 'Make assumptions and decision rights visible.'],
-    suggestedExperiments: ['Pilot one outcome-aligned team for eight weeks', 'Replace one approval with an automated or evidence-on-demand control'],
-    discussionQuestions: ['What must remain independent?', 'Which measure would reveal harm early?'],
-    conceptIds: seed.id === 'ai-augmented-division' ? ['sociotechnical-systems', 'cynefin', 'it-governance'] : ['team-topologies', 'star-model', 'meadows-leverage'],
-    modes: seed.id === 'platform-team-overload' ? ['guided', 'unguided'] : ['unguided'],
-    initialDocumentId: `${seed.id}-initial`,
-    targetDocumentId: seed.id === 'platform-team-overload' ? `${seed.id}-target` : undefined,
-  })),
+
+  // ── Advanced ────────────────────────────────────────────────────────────────
   {
-    id: 'nimbus-frameworks', title: 'Nimbus Multi-Framework SaaS', scale: '46 modeled units', summary: 'Inspect one organization through Team Topologies, Org Topologies, unFIX, and LeSS without claiming that the lenses are equivalent.', ...common,
-    context: 'Nimbus is a fictional multi-product SaaS organization modeled deeply enough to compare four structural frameworks on the same canonical document.', strategy: ['Compare frameworks on identical evidence', 'Keep unmappable concepts explicit'], constraints: ['No framework label may rewrite unrelated data', 'Unknown evidence remains unknown'], risks: ['False equivalence between frameworks', 'Diagram complexity can obscure the question'], symptoms: ['Different lenses use overlapping words', 'Teams have current and target mandates', 'Product and base boundaries coexist'], groundTruthHints: ['Ask what question each lens is designed to answer.'], suggestedExperiments: ['Compare the same units in all four views'], discussionQuestions: ['Which mappings are partial?', 'What evidence is missing?'], conceptIds: ['team-topologies', 'org-topologies', 'unfix', 'less'], modes: ['unguided'], initialDocumentId: 'phase5-nimbus',
+    id: 'nimbus-frameworks',
+    title: 'Nimbus Multi-Framework SaaS',
+    hook: 'Which lens answers which question?',
+    scale: '46 units · 16 crews · 4 frameworks',
+    summary: 'One organisation, four structural frameworks. Decide which framework actually helps with each decision, and where none does.',
+    level: 'advanced',
+    ...fictional,
+    context: 'Nimbus (fictional) is a multi-product SaaS company with sixteen crews across three business areas. The leadership team has read about Team Topologies, Org Topologies, unFIX and LeSS, and wants to "pick one". Different people use the same words — team, crew, feature team, platform — for different things, and every proposal is argued in a different framework\'s vocabulary.',
+    strategy: ['Use frameworks as questions, not as answers', 'Keep evidence explicit when a framework does not apply'],
+    constraints: ['No reorganisation this year — only targeted changes', 'Each decision must name the evidence it rests on'],
+    structure: {
+      note: 'A simplified view of the sixteen crews.',
+      units: [
+        { name: 'Customer Experience (base)', kind: 'group', mission: 'Six crews building the customer-facing product' },
+        { name: 'Cloud Product (base)', kind: 'group', mission: 'One product with a single backlog worked on by five crews' },
+        { name: 'Shared Platform (base)', kind: 'group', mission: 'Three platform crews and a governance crew' },
+        { name: 'Activation Crew', kind: 'team', mission: 'Onboarding and first-use flows; works task by task from a central backlog' },
+        { name: 'Access Crew', kind: 'team', mission: 'Identity and permissions; acts as a governance crew for its base' },
+        { name: 'Customer Journey Forum', kind: 'group', mission: 'Cross-crew forum for the end-to-end customer journey' },
+      ],
+    },
+    symptoms: [
+      'Debates stall because each side uses a different framework\'s vocabulary',
+      'Some crews are called "stream-aligned" but only take tasks from a central backlog',
+      'The Cloud Product has five crews on one backlog but nobody has asked whether they are feature or component teams',
+    ],
+    decisions: [
+      {
+        id: 'mandate',
+        title: 'Is this crew really stream-aligned?',
+        situation: 'The Activation Crew is labelled "stream-aligned" on the org chart. In practice it receives prioritised tasks from a central product backlog and cannot change the onboarding flow without approval.',
+        question: 'Which lens best exposes the gap between label and reality?',
+        options: [
+          { id: 'a', label: 'Org Topologies: map the crew\'s actual skills and work mandate; a task-level mandate shows it is not yet owning a customer outcome.', verdict: 'strong', feedback: 'Org Topologies is built to separate what a unit is called from the scope of problem it is allowed to solve. Mapping current versus target mandate makes the gap explicit and gives a direction to grow.' },
+          { id: 'b', label: 'Team Topologies: it already says the crew is stream-aligned.', verdict: 'weak', feedback: 'The label is exactly what is in question. Team Topologies describes team purpose and interaction well, but a type assigned on a chart does not prove the mandate exists.' },
+          { id: 'c', label: 'unFIX: check which base it belongs to.', verdict: 'defensible', feedback: 'Base membership tells you about its context and governance, which is useful. It says little about whether the crew owns an outcome.' },
+        ],
+        takeaway: 'Use Org Topologies when the question is "how much of the problem may this unit actually solve?" — and compare current with target, not label with label.',
+        conceptIds: ['org-topologies', 'team-topologies'],
+      },
+      {
+        id: 'product',
+        title: 'Five crews, one backlog',
+        situation: 'Five crews work on the Cloud Product from one backlog. Each crew owns one technical component; most backlog items need three of them.',
+        question: 'Which lens gives the most specific guidance?',
+        options: [
+          { id: 'a', label: 'LeSS: one product, one backlog, one Product Owner — and it argues strongly for feature teams over component teams.', verdict: 'strong', feedback: 'This is LeSS\'s home ground: several teams on a single product. Its guidance (feature teams, one backlog, a common sprint) speaks directly to the component-team problem.' },
+          { id: 'b', label: 'Team Topologies: make them stream-aligned and add a platform team.', verdict: 'defensible', feedback: 'Also sensible, and compatible with LeSS. But it says less about how five teams share one product backlog and one product decision-maker.' },
+          { id: 'c', label: 'Org Topologies: map each crew on the 4×4 grid.', verdict: 'defensible', feedback: 'It would show the crews have narrow mandates — useful evidence. It does not by itself say how the five should work together on one product.' },
+          { id: 'd', label: 'unFIX: create a forum for the five crews.', verdict: 'weak', feedback: 'A forum can help people talk, but the problem is that work is split by component. A meeting does not change who can deliver a backlog item alone.' },
+        ],
+        takeaway: 'Pick the framework whose unit of analysis matches the problem: LeSS for many teams on one product, Team Topologies for team purpose and interaction.',
+        conceptIds: ['less', 'team-topologies'],
+      },
+      {
+        id: 'governance',
+        title: 'Where should governance sit?',
+        situation: 'The Access Crew handles identity for all bases and also approves permission changes for its own base. Leadership asks whether governance should be a separate unit.',
+        question: 'Which lens helps you reason about this?',
+        options: [
+          { id: 'a', label: 'unFIX: it models governance explicitly (a governance crew per base, forums across crews), so you can ask whether governance and delivery are mixed in one unit.', verdict: 'strong', feedback: 'unFIX is one of the few structural frameworks that treats governance as a first-class part of the design. It gives vocabulary for separating who builds from who governs within a base.' },
+          { id: 'b', label: 'None of them — governance is outside org design.', verdict: 'defensible', feedback: 'IT governance frameworks (ISO 38500, COBIT) do address decision rights more fully, and are worth using. But unFIX does give a structural answer for this specific question.' },
+          { id: 'c', label: 'Team Topologies: make Access a platform team.', verdict: 'weak', feedback: 'That may well be right for the identity service. It does not answer who should govern the base, which is the actual question.' },
+        ],
+        takeaway: 'No framework covers everything. Name the question first, then check which framework was designed to answer it — and which are silent.',
+        conceptIds: ['unfix', 'it-governance'],
+      },
+    ],
+    debrief: {
+      paragraphs: [
+        'The four frameworks are four questions, not four answers. Team Topologies asks about team purpose and how teams interact. Org Topologies asks how much of a problem a unit is allowed to solve, now and next. LeSS asks how many teams share one product. unFIX asks how bases, crews, forums and governance fit together.',
+        '"Pick one framework" is the wrong decision. Better: for each design question, use the lens built for it, and treat a lens that is silent as information rather than a gap to fill.',
+      ],
+      limits: [
+        'None of the four frameworks measures culture, incentives or funding directly',
+        'Mapping a unit in a framework is a judgement, and different people will map differently',
+      ],
+      prompts: ['Which decision at Nimbus does none of the four lenses help with?', 'Where do two lenses give contradictory advice, and how would you resolve it?'],
+    },
+    conceptIds: ['team-topologies', 'org-topologies', 'unfix', 'less'],
+    lessonIds: ['l-m-02', 'l-m-03', 'l-m-06'],
   },
 ];
 

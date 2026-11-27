@@ -7,27 +7,6 @@ const TT_SOURCE = {
   sourceType: 'official' as const,
 };
 
-const OT_SOURCE = {
-  title: 'Org Topologies glossary and 4×4 map',
-  authorOrOrganization: 'Org Topologies',
-  url: 'https://www.orgtopologies.com/glossary',
-  sourceType: 'official' as const,
-};
-
-const UNFIX_SOURCE = {
-  title: 'unFIX Crew Types, Base Types, and Forum Types',
-  authorOrOrganization: 'unFIX',
-  url: 'https://unfix.com/crew-types',
-  sourceType: 'official' as const,
-};
-
-const LESS_SOURCE = {
-  title: 'The LeSS Rules',
-  authorOrOrganization: 'The LeSS Company',
-  url: 'https://less.works/less/rules',
-  sourceType: 'official' as const,
-};
-
 const FAYOL_SOURCE = {
   title: 'Administration industrielle et générale',
   authorOrOrganization: 'Fayol, H.',
@@ -83,7 +62,6 @@ const DORA_SOURCE = {
 };
 
 export const CHALLENGES: ChallengeDefinition[] = [
-  // ── C01 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c01-coordination-specialization',
     code: 'C01',
@@ -162,8 +140,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'Specialisation introduces dispatcher classification as new coordination overhead (Q1). Cross-domain tickets must hand off between specialist teams, adding queuing delays not present with generalists (Q2). Contingency theory says stable, predictable environments suit specialist (mechanistic) structures because the coordination cost is predictable and the expertise benefit is real — generalism is preferred when work is novel and highly variable (Q3).',
     timeTargetMinutes: 10,
   },
-
-  // ── C02 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c02-fayol-hierarchy',
     code: 'C02',
@@ -210,8 +186,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'Conflicting orders from two superiors = Unity of command. Mismatched authority and financial risk = Authority and responsibility. Skipping the IT Director = Scalar chain. Local metric optimisation at system cost = Subordination of individual to general interest.',
     timeTargetMinutes: 10,
   },
-
-  // ── C03 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c03-weber-bureaucracy',
     code: 'C03',
@@ -257,8 +231,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'Weber saw formal bureaucracy as the most rational form of organisation for environments requiring accountability and consistent application of rules. The insurance department\'s 42 procedures reflect rational-legal authority appropriate to regulated financial services. The fintech\'s informality is appropriate to its small scale and risk profile, but would not satisfy regulatory requirements at larger scale. Neither model is universally superior — the context determines fitness.',
     timeTargetMinutes: 8,
   },
-
-  // ── C04 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c04-contingency-response',
     code: 'C04',
@@ -303,8 +275,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'Contingency theory holds that there is no universally best structure. The critical first question is whether the environmental conditions — stability, uncertainty, competitive pressure, regulatory constraints — are similar enough to justify the comparison. A stable, regulated public-sector IT department faces fundamentally different conditions than a fast-growing consumer tech startup. Copying the startup model without this analysis risks introducing agility overhead where predictability and accountability are the primary requirements.',
     timeTargetMinutes: 8,
   },
-
-  // ── C05 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c05-culture-indicators',
     code: 'C05',
@@ -350,8 +320,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: "The post-mortem template is a Level 1 artifact. Changing it is necessary but insufficient if the Level 3 basic assumption — that outages reflect individual engineer competence — remains intact. Engineers will comply with the new format while still experiencing and expressing blame in body language, tone, and informal conversations. Culture change requires identifying and shifting the underlying assumption through consistent leadership modelling, reward systems aligned to learning behaviours, and patient reinforcement over time.",
     timeTargetMinutes: 10,
   },
-
-  // ── C06 ─ Intro ──────────────────────────────────────────────────────────────
   {
     id: 'c06-cvf-matching',
     code: 'C06',
@@ -398,85 +366,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'Individual sales competition = Market (external + stable). Hackathon experimentation = Adhocracy (external + flexible). Three-layer approval = Hierarchy (internal + stable). Friday morale standups = Clan (internal + flexible).',
     timeTargetMinutes: 10,
   },
-
-  // ── C07 — already defined, kept as-is ───────────────────────────────────────
-  {
-    id: 'c07-conway-mismatch',
-    code: 'C07',
-    title: 'Detect a Conway mismatch',
-    version: 1,
-    type: 'model-diagnosis',
-    difficulty: 'intermediate',
-    tags: ['Conway', 'architecture', 'Team Topologies'],
-    summary: 'Compare the service graph with the team graph and find the dependencies that no team interaction supports.',
-    instructions: [
-      'Open the e-commerce model in Studio and look at the Architecture view: services are grouped inside the team that owns them.',
-      'Switch to the Team Topologies view to see which teams have a defined interaction.',
-      'Back here, select every cross-team service dependency whose owning teams have no interaction at all.',
-    ],
-    initialDocumentId: 'ecommerce-initial',
-    rubric: [
-      { id: 'all', description: 'All unsupported dependencies found', weight: 70, grading: 'deterministic', evaluator: 'diagnosisFindsAllUnsupported', rationale: 'A dependency without a team interaction means coordination is left to chance.' },
-      { id: 'precise', description: 'No supported dependency flagged', weight: 30, grading: 'deterministic', evaluator: 'diagnosisNoFalsePositives', rationale: 'Cross-team dependencies are not a problem in themselves when teams have an agreed way to work together.' },
-      { id: 'consequence', description: 'Explain the likely consequence for a checkout change', weight: 0, grading: 'self-reflection', rationale: 'The diagnosis matters only if you can say what it will cost in practice.' },
-    ],
-    hints: [
-      { level: 1, text: 'A cross-team dependency is only a mismatch if the two owning teams have no collaboration, X-as-a-Service or facilitating relation.' },
-      { level: 2, text: 'A team → team "depends-on" (e.g. waiting for a security review) is a hand-off, not an agreed interaction mode.' },
-    ],
-    expectedConceptIds: ['conways-law', 'team-topologies', 'sociotechnical-systems'],
-    sources: [{ title: 'How do committees invent?', authorOrOrganization: 'Conway, M. E.', year: 1968, sourceType: 'paper' }],
-    modelAnswer: 'Payment Adapter → Card Tokenization is the only unsupported dependency: Backend API and Security have a blocking review hand-off but no defined interaction. Expect payment changes to stall in an unplanned security queue and integration problems to be found late. The Web → API and API → Database dependencies are supported, but by permanent collaborations — a different smell, addressed in C13.',
-    timeTargetMinutes: 10,
-  },
-
-  // ── C08 ─ Intermediate ────────────────────────────────────────────────────────
-  {
-    id: 'c08-unowned-journey',
-    code: 'C08',
-    title: 'Resolve an unowned end-to-end customer journey',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'intermediate',
-    tags: ['service ownership', 'Conway', 'Team Topologies'],
-    summary: 'Three services on the "Book appointment" path have no owner. Assign ownership so every service has an accountable team.',
-    instructions: [
-      'Open the model in Studio (Architecture view). The Appointment Service, Notification Service, and Billing Service are highlighted as unowned.',
-      'Decide which existing team(s) should own each service. Edit each team to add "owns" relations to the appropriate services.',
-      'Add team interaction modes so the patient portal\'s ownership is clear and coordination is explicit.',
-      'Check your design — the evaluator reads ownership relations from your model.',
-    ],
-    initialDocumentId: 'c08-starter',
-    referenceDocumentId: 'c08-reference',
-    rubric: [
-      {
-        id: 'all-owned', description: 'Every service has at least one owning team',
-        weight: 60, grading: 'deterministic', evaluator: 'allServicesOwned',
-        rationale: 'Without ownership, there is no clear accountability for incidents, changes, or quality.',
-      },
-      {
-        id: 'congruence', description: 'Cross-team service dependencies are backed by team interactions',
-        weight: 40, grading: 'deterministic', evaluator: 'congruenceAtLeast',
-        params: { min: 0.8 },
-        rationale: 'Assigning ownership without defining how owning teams coordinate leaves the Conway mismatch unresolved.',
-      },
-      {
-        id: 'rationale', description: 'Note the trade-off: one team owns all three vs splitting across teams',
-        weight: 0, grading: 'self-reflection',
-        rationale: 'Both approaches are defensible; the key is to articulate what you gave up.',
-      },
-    ],
-    hints: [
-      { level: 1, text: 'In Studio: click a team, then "Edit". In the relations section, add an "owns" relation pointing to the service.' },
-      { level: 2, text: 'Consider whether the Backend Team (which already builds APIs) is a natural owner for all three backend services, or whether splitting them across teams creates useful specialisation.' },
-    ],
-    expectedConceptIds: ['conways-law', 'team-topologies', 'sociotechnical-systems'],
-    sources: [{ title: 'How do committees invent?', authorOrOrganization: 'Conway, M. E.', year: 1968, sourceType: 'paper' }],
-    modelAnswer: 'The simplest valid design assigns all three backend services (Appointment, Notification, Billing) to the Backend Team, making them a stream-aligned team for patient-journey services. The Web Team keeps the Patient Portal. A provides-service relation from Platform to all teams handles the pipeline. If you want to split ownership (e.g. Billing to a Finance-aligned team), you need to add an explicit team interaction to handle the Appointment → Billing dependency.',
-    timeTargetMinutes: 20,
-  },
-
-  // ── C09 ─ Intermediate ────────────────────────────────────────────────────────
   {
     id: 'c09-cynefin-domain',
     code: 'C09',
@@ -538,8 +427,6 @@ export const CHALLENGES: ChallengeDefinition[] = [
     modelAnswer: 'The intermittent, non-linear performance problem (Q1) is Complex: three interventions produced contradictory results, and the system\'s behaviour depends on uncontrollable variables. The appropriate response is to run small reversible experiments and let patterns emerge. The A/B testing scenario (Q2) is also Complex: the team correctly uses safe-to-fail probes (A/B tests) to learn emergent user behaviour rather than applying a pre-defined best practice.',
     timeTargetMinutes: 12,
   },
-
-  // ── C10 ─ Intermediate ────────────────────────────────────────────────────────
   {
     id: 'c10-system-bottleneck',
     code: 'C10',
@@ -624,8 +511,6 @@ Release        | 2      | 2 h               | 19%`,
     modelAnswer: 'Testing (94% util) is the bottleneck (Q1). Adding developers to Development only increases the rate at which work arrives at the Testing constraint — no throughput gain (Q2). Adding a tester to Testing relieves the constraint; throughput increases until Testing is no longer binding (Q3). This is the "exploit then elevate" sequence from TOC: first maximise the constraint\'s output, then increase its capacity.',
     timeTargetMinutes: 15,
   },
-
-  // ── C11 ─ Intermediate ────────────────────────────────────────────────────────
   {
     id: 'c11-wip-little-law',
     code: 'C11',
@@ -699,209 +584,6 @@ Little's Law: L = λ × W  →  W = L ÷ λ`,
     modelAnswer: "W = L ÷ λ = 5 ÷ 0.6 ≈ 8.3 days — an approximately 6× reduction from the 48-day pre-WIP-limit baseline (Q1). The most plausible reason for the slight throughput increase is reduced context switching: with fewer active items, developers focus on completing work rather than juggling many partially-done tasks (Q2). Note: Little's Law assumes steady state; the real team should track whether these numbers are stable over months, not just a single measurement.",
     timeTargetMinutes: 12,
   },
-
-  // ── C12 — unchanged ───────────────────────────────────────────────────────────
-  {
-    id: 'c12-classify-team-types',
-    code: 'C12',
-    title: 'Classify and connect four Team Topologies team types',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'intermediate',
-    tags: ['Team Topologies'],
-    summary: 'Read four team missions, assign team types, and connect the teams with interaction modes that fit.',
-    instructions: [
-      'Select each team in Studio, choose Edit, and set its Team Topologies type with a one-sentence justification.',
-      'Add interactions: how should the stream-aligned team consume the platform, the enabling team and the specialist team?',
-      'Use "Check design" — feedback is computed from your model.',
-    ],
-    initialDocumentId: 'c12-starter',
-    referenceDocumentId: 'c12-reference',
-    rubric: [
-      { id: 'types', description: 'Team types match the missions', weight: 40, grading: 'deterministic', evaluator: 'teamTypesMatch', params: { expected: { 'c12-mobile': 'stream-aligned', 'c12-devplat': 'platform', 'c12-a11y': 'enabling', 'c12-ranking': 'complicated-subsystem' } }, rationale: 'Type follows purpose and engagement pattern, not the technology a team uses.' },
-      { id: 'platform', description: 'Platform offers X-as-a-Service to a stream-aligned team', weight: 20, grading: 'deterministic', evaluator: 'interactionBetweenTypes', params: { mode: 'x-as-a-service', fromType: 'platform', toType: 'stream-aligned' }, rationale: 'A platform reduces load by being consumable without hand-offs.' },
-      { id: 'enabling', description: 'Enabling team facilitates a stream-aligned team', weight: 20, grading: 'deterministic', evaluator: 'interactionBetweenTypes', params: { mode: 'facilitating', fromType: 'enabling', toType: 'stream-aligned' }, rationale: 'Enabling teams build capability in other teams rather than doing the work for them.' },
-      { id: 'subsystem', description: 'Specialist team serves the stream team X-as-a-Service', weight: 10, grading: 'deterministic', evaluator: 'interactionBetweenTypes', params: { mode: 'x-as-a-service', fromType: 'complicated-subsystem', toType: 'stream-aligned' }, rationale: 'A complicated-subsystem team typically exposes its capability through a clear interface.' },
-      { id: 'justified', description: 'Each classification is justified in writing', weight: 10, grading: 'deterministic', evaluator: 'teamsJustified', params: { teamIds: ['c12-mobile', 'c12-devplat', 'c12-a11y', 'c12-ranking'] }, rationale: 'Only presence is checked; the reasoning itself is for you or your teacher to assess.' },
-    ],
-    hints: [
-      { level: 1, text: "Ask: who are the team's users — external customers, or other teams? Is the engagement permanent or time-boxed?" },
-      { level: 2, text: 'A team that moves on after a few weeks is not a platform, even if it provides expertise.' },
-    ],
-    expectedConceptIds: ['team-topologies', 'platform-engineering'],
-    sources: [TT_SOURCE],
-    modelAnswer: 'Mobile Ordering is stream-aligned (customer journey, end to end). Developer Platform is a platform team consumed X-as-a-Service. The accessibility team is enabling: it facilitates, time-boxed. Search Ranking is a complicated-subsystem team exposing a ranking API.',
-    timeTargetMinutes: 15,
-  },
-
-  // ── C13 — unchanged ───────────────────────────────────────────────────────────
-  {
-    id: 'c13-collaboration-to-xaas',
-    code: 'C13',
-    title: 'Replace permanent collaboration with an X-as-a-Service contract',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'intermediate',
-    tags: ['Team Topologies', 'platform'],
-    summary: 'A platform team is stuck in daily collaboration with every product team. Redesign the interactions.',
-    instructions: [
-      'Open the model in Studio and inspect the Team Topologies view and the Diagnostics tab.',
-      "Change the permanent collaborations into X-as-a-Service relations with a described contract (use the relation's context field).",
-      'If some joint discovery work is still needed, keep a collaboration — but give it an end date.',
-    ],
-    initialDocumentId: 'c13-starter',
-    referenceDocumentId: 'c13-reference',
-    rubric: [
-      { id: 'bounded', description: 'No open-ended collaboration remains', weight: 30, grading: 'deterministic', evaluator: 'collaborationsTimeBounded', rationale: 'Collaboration is expensive and intended to be temporary.' },
-      { id: 'serves', description: 'Platform serves every dependent team X-as-a-Service', weight: 30, grading: 'deterministic', evaluator: 'providerServesDependents', params: { providerId: 'c13-platform' }, rationale: 'Every team depending on platform services needs a defined way to consume them.' },
-      { id: 'contract', description: 'Each X-as-a-Service relation describes its contract', weight: 20, grading: 'deterministic', evaluator: 'xaasHasContract', rationale: 'X-as-a-Service only works with a clear interface, documentation and expectations.' },
-      { id: 'congruence', description: 'All cross-team dependencies remain supported', weight: 20, grading: 'deterministic', evaluator: 'congruenceAtLeast', params: { min: 1 }, rationale: 'Removing collaboration must not leave dependencies without any interaction.' },
-      { id: 'readiness', description: 'Note what the platform must provide before collaboration can end', weight: 0, grading: 'self-reflection', rationale: 'Self-service needs documentation, golden paths and support; switching the label alone changes nothing.' },
-    ],
-    hints: [
-      { level: 1, text: 'Edit a relation and change its type from "Collaborates with" to "Provides service" (provider → consumer).' },
-      { level: 2, text: 'The contract can be short: what is offered, how to use it, and what level of service to expect.' },
-    ],
-    expectedConceptIds: ['team-topologies', 'platform-engineering'],
-    sources: [TT_SOURCE],
-    modelAnswer: 'Replace both collaborations with Cloud Platform → Claims and Cloud Platform → Policy Admin X-as-a-Service relations describing a self-service deployment path and its service level. A collaboration may remain where something new is being discovered (e.g. migration tooling with Claims), bounded by a date. Before switching, the platform needs documentation, a golden path and a support channel.',
-    timeTargetMinutes: 15,
-  },
-
-  // ── C14 ─ Intermediate ────────────────────────────────────────────────────────
-  {
-    id: 'c14-unfix-composition',
-    code: 'C14',
-    title: 'Compose an unFIX Base with Crews and a Forum',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'intermediate',
-    tags: ['unFIX', 'Base', 'Crew', 'Forum'],
-    summary: 'Turn an unlabeled structural shell into a coherent unFIX Base with explicit Crew types, governance, and Forum participation.',
-    instructions: [
-      'Open the unFIX view. Edit the Base, three Crews, Forum, and Chief to set their unFIX properties.',
-      'Every Crew and Forum belongs to the Digital Base. Use exactly one Governance Crew.',
-      'Add at least one member-of relation into the Technology Forum so participation is explicit.',
-    ],
-    initialDocumentId: 'c14-starter',
-    referenceDocumentId: 'c14-reference',
-    studioView: 'unfix',
-    rubric: [
-      { id: 'assigned', description: 'Every Crew has a Base and Crew type', weight: 35, grading: 'deterministic', evaluator: 'unfixCrewsAssigned', rationale: 'An untyped or unassigned Crew cannot be interpreted in the compound organization.' },
-      { id: 'governance', description: 'The Base has exactly one Governance Crew', weight: 35, grading: 'deterministic', evaluator: 'unfixExactlyOneGovernance', rationale: 'unFIX places the management team in one Governance Crew per Base.' },
-      { id: 'forum', description: 'The Forum has an explicit participant', weight: 30, grading: 'deterministic', evaluator: 'unfixForumsParticipated', rationale: 'A Forum is a cross-Crew discussion and decision space, so participation must be modeled.' },
-      { id: 'roles', description: 'Explain why Chief, Captain, and Chair are roles rather than synonyms', weight: 0, grading: 'self-reflection', rationale: 'The Chief manages the Base, a Captain leads a Crew mission, and a Chair convenes a Forum.' },
-    ],
-    hints: [
-      { level: 1, text: 'The Direction Crew is the management team, so it is the Governance Crew. The Platform and Customer Value Crews have different Crew types.' },
-      { level: 2, text: 'A Forum is not another line-management team. Add a member-of relation from a Crew or role to the Forum.' },
-    ],
-    expectedConceptIds: ['unfix'],
-    sources: [UNFIX_SOURCE],
-    modelAnswer: 'Use one Fully Integrated Digital Base containing a Governance Crew, Value Stream Crew, Platform Crew, and Technological Forum. Put the Chief in the Governance Crew and add relevant Crew participants to the Forum. The Forum coordinates a concern without becoming a second reporting structure.',
-    timeTargetMinutes: 20,
-  },
-
-  // ── C15 ─ Intermediate ────────────────────────────────────────────────────────
-  {
-    id: 'c15-org-topologies-map',
-    code: 'C15',
-    title: 'Map four mandates on the Org Topologies 4×4',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'intermediate',
-    tags: ['Org Topologies', 'mandates', '4×4'],
-    summary: 'Use work evidence—not team names—to place four different mandates in the current 4×4 map.',
-    instructions: [
-      'Open the Org Topologies view and read each unit mission.',
-      'Edit each unit: set its current skills and work mandates, add a rationale, and record at least one evidence statement.',
-      'Keep current codes separate from target aspirations; this challenge maps the current state only.',
-    ],
-    initialDocumentId: 'c15-starter',
-    referenceDocumentId: 'c15-reference',
-    studioView: 'org-topologies',
-    rubric: [
-      { id: 'cells', description: 'All four units are placed in cells consistent with their missions', weight: 65, grading: 'deterministic', evaluator: 'orgTopologiesCodesMatch', params: { expected: { 'c15-helpdesk': 'TASKS-1', 'c15-api': 'CAPS-2', 'c15-checkout': 'PART-3', 'c15-market': 'WHOLE-4' } }, rationale: 'The two axes describe observed skills and work mandates; the current row-name codes avoid legacy terminology.' },
-      { id: 'evidence', description: 'Every placement has a rationale and evidence', weight: 35, grading: 'deterministic', evaluator: 'orgTopologiesEvidencePresent', params: { unitIds: ['c15-helpdesk', 'c15-api', 'c15-checkout', 'c15-market'] }, rationale: 'A placement without evidence should remain unknown rather than become false precision.' },
-    ],
-    hints: [
-      { level: 1, text: 'The four missions form a deliberate diagonal: functional tasks, multi-skilled capability, end-to-end partial solution, expanding whole solution.' },
-      { level: 2, text: 'Current codes are TASKS/CAPS/PART/WHOLE plus skills level 1–4. Older letter-number codes are legacy.' },
-    ],
-    expectedConceptIds: ['org-topologies'],
-    sources: [OT_SOURCE],
-    modelAnswer: 'Helpdesk = TASKS-1; API Capability = CAPS-2; Checkout Slice = PART-3; New Market = WHOLE-4. Each is supported by a mission/work observation. These are current-state claims, not a maturity ranking or a demand that every unit move to the top-right.',
-    timeTargetMinutes: 20,
-  },
-
-  // ── C16 ─ Advanced ────────────────────────────────────────────────────────────
-  {
-    id: 'c16-made-experiments',
-    code: 'C16',
-    title: 'Turn target mandates into MADE experiments',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'advanced',
-    tags: ['Org Topologies', 'MADE', 'experiments'],
-    summary: 'Separate current and target mappings, then connect the proposed movement to a measurable, safe-to-try change experiment.',
-    instructions: [
-      'Open MADE. Set target placements for Helpdesk (CAPS-2), API Capability (PART-3), and Checkout Slice (WHOLE-3).',
-      'Add one or more change experiments covering all three units. Each needs a hypothesis, measure, and safe-to-try boundary.',
-      'Move the MADE stage to Elevate when the experiment is ready to run.',
-    ],
-    initialDocumentId: 'c16-starter',
-    referenceDocumentId: 'c16-reference',
-    studioView: 'made',
-    rubric: [
-      { id: 'targets', description: 'Target mandates encode the intended direction without overwriting current state', weight: 55, grading: 'deterministic', evaluator: 'madeTargetsMatch', params: { expected: { 'c15-helpdesk': 'CAPS-2', 'c15-api': 'PART-3', 'c15-checkout': 'WHOLE-3' } }, rationale: 'Current observations and target hypotheses must remain separately inspectable.' },
-      { id: 'experiments', description: 'Safe-to-try change experiments cover all target units', weight: 45, grading: 'deterministic', evaluator: 'madeExperimentsCoverUnits', params: { unitIds: ['c15-helpdesk', 'c15-api', 'c15-checkout'] }, rationale: 'A design becomes testable when it names a hypothesis, measure, scope, and rollback boundary.' },
-      { id: 'causality', description: 'Explain what evidence would falsify the target hypothesis', weight: 0, grading: 'self-reflection', rationale: 'A MADE experiment should permit learning, including evidence that the target is wrong.' },
-    ],
-    hints: [
-      { level: 1, text: 'Double-click a row or use Edit Unit to set target skills/work separately from the current mapping.' },
-      { level: 2, text: 'A safe experiment bounds time and scope, identifies a measure, and says when to stop or roll back.' },
-    ],
-    expectedConceptIds: ['org-topologies'],
-    sources: [OT_SOURCE, { title: 'The MADE Approach', authorOrOrganization: 'Org Topologies', url: 'https://www.orgtopologies.com/made', sourceType: 'official' }],
-    modelAnswer: 'Keep current cells intact and record targets of CAPS-2, PART-3, and WHOLE-3. A six-week pilot on one journey could test whether broader authority reduces blocked days and lead time while escaped defects stay within a threshold. A rollback condition prevents the target from becoming an irreversible reorganization.',
-    timeTargetMinutes: 25,
-  },
-
-  // ── C17 ─ Advanced ────────────────────────────────────────────────────────────
-  {
-    id: 'c17-less-feature-teams',
-    code: 'C17',
-    title: 'Replace component teams with a LeSS product design',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'advanced',
-    tags: ['LeSS', 'feature teams', 'Product Backlog'],
-    summary: 'Redesign four component teams around one shared product without creating separate team backlogs.',
-    instructions: [
-      'Open the LeSS view and edit the Claims Product: record one Product Backlog, one Product Owner, and a common Sprint.',
-      'Edit all four teams into feature teams mapped to that same product.',
-      'Rename or rewrite team missions so they no longer promise ownership of only one technical component.',
-    ],
-    initialDocumentId: 'c17-starter',
-    referenceDocumentId: 'c17-reference',
-    studioView: 'less',
-    rubric: [
-      { id: 'product', description: 'One Product Backlog, Product Owner, and common Sprint are recorded', weight: 45, grading: 'deterministic', evaluator: 'lessProductConfigured', params: { productId: 'c17-product' }, rationale: 'LeSS organizes around one product rather than a federation of team backlogs.' },
-      { id: 'teams', description: 'At least four feature teams share the product and no component team remains', weight: 40, grading: 'deterministic', evaluator: 'lessFeatureTeams', params: { productId: 'c17-product', minimum: 4 }, rationale: 'Feature teams reduce component hand-offs by delivering customer-centric work across components.' },
-      { id: 'consistent', description: 'LeSS consistency checks pass', weight: 15, grading: 'deterministic', evaluator: 'lessConsistent', rationale: 'The product-level facts and team mappings must agree.' },
-      { id: 'transition', description: 'Identify one skill-development risk in the component-to-feature-team transition', weight: 0, grading: 'self-reflection', rationale: 'Relabeling teams does not instantly create cross-component skills.' },
-    ],
-    hints: [
-      { level: 1, text: 'Use Edit product in the LeSS view for product-level facts, then Edit Unit for each team.' },
-      { level: 2, text: 'A feature team is long-lived and cross-functional enough to deliver end-customer features—not a temporary project group or a renamed component team.' },
-    ],
-    expectedConceptIds: ['less'],
-    sources: [LESS_SOURCE],
-    modelAnswer: 'Configure Claims as one product with one Product Backlog, one Product Owner, and a shared Sprint. Convert Web, API, Data, and QA component teams into cross-functional feature teams drawing work from the same backlog. The difficult transition is skill broadening and shared code ownership, so use mentoring and gradual work selection rather than changing names alone.',
-    timeTargetMinutes: 25,
-  },
-
-  // ── C19 ─ Advanced ────────────────────────────────────────────────────────────
   {
     id: 'c19-ai-bottleneck-migration',
     code: 'C19',
@@ -997,8 +679,6 @@ Now consider the effect on downstream stages: all stages after Development now r
     modelAnswer: 'Before AI: Development (85%) is the bottleneck (Q1). After AI doubles development output, Testing (50% → ~100%) becomes the new constraint (Q2). After Testing is addressed, Code Review (40% → ~80%) is next (Q3). Management conclusion: AI coding assistants shift bottlenecks downstream — organisations that invest only in AI tooling without expanding review, testing, and integration capacity will see throughput capped by the new constraint. This is a predictable consequence of TOC. The model assumes: AI-generated code requires the same review and testing effort as human-written code; no change in rework rates; linear throughput scaling. These assumptions should be tested before making staffing decisions.',
     timeTargetMinutes: 20,
   },
-
-  // ── C20 ─ Advanced ────────────────────────────────────────────────────────────
   {
     id: 'c20-metric-gaming',
     code: 'C20',
@@ -1061,58 +741,6 @@ Scenario C — Incident response: A support team is measured on "time to ticket 
     modelAnswer: "Pattern: Goodhart's Law — all three teams optimised the measurable proxy rather than the underlying outcome (Q1). Scenario A: velocity is gamed by inflating estimates; better measure = number of user stories that pass acceptance criteria AND are used by customers within 30 days. Scenario B: deployment frequency is gamed by trivial deploys; better measure = deployment frequency of changes to user-facing functionality + change failure rate together (DORA four key metrics). Scenario C: closure time is gamed by premature closure; better measure = time to resolution confirmed by customer (first-contact resolution rate + customer satisfaction). The principle: use paired measures — the proxy metric + a harder-to-game outcome indicator. Multiple independent measures are harder to game simultaneously without genuinely improving the underlying performance.",
     timeTargetMinutes: 25,
   },
-
-  // ── C21 ─ Advanced ────────────────────────────────────────────────────────────
-  {
-    id: 'c21-platform-autonomy',
-    code: 'C21',
-    title: 'Balance platform autonomy, security control, and product-team flow',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'advanced',
-    tags: ['platform engineering', 'Team Topologies', 'security', 'X-as-a-Service'],
-    summary: 'A platform team manually gates every deploy, blocking product teams. Redesign to enable self-service while keeping PCI controls in place.',
-    instructions: [
-      'Open the model in Studio — Team Topologies view. The Platform team currently has open-ended collaborations with all three product teams for every deployment.',
-      'Replace collaborations with X-as-a-Service relations for non-PCI deploys. The Payments team may keep one collaboration for the PCI security scan — but bound it by date.',
-      'Use the Diagnostics tab to verify congruence and check for open collaborations.',
-    ],
-    initialDocumentId: 'c21-starter',
-    referenceDocumentId: 'c21-reference',
-    rubric: [
-      {
-        id: 'bounded', description: 'No open-ended collaborations remain',
-        weight: 30, grading: 'deterministic', evaluator: 'collaborationsTimeBounded',
-        rationale: 'Manual deploy gates expressed as open-ended collaborations are the root problem. If a collaboration must remain (PCI), it needs a defined end date.',
-      },
-      {
-        id: 'xaas-contracts', description: 'X-as-a-Service relations have described contracts',
-        weight: 30, grading: 'deterministic', evaluator: 'xaasHasContract',
-        rationale: 'Product teams can only self-serve if the platform documents what it offers and how.',
-      },
-      {
-        id: 'congruence', description: 'All cross-team service dependencies remain supported',
-        weight: 40, grading: 'deterministic', evaluator: 'congruenceAtLeast',
-        params: { min: 0.9 },
-        rationale: 'Removing collaborations must not leave service dependencies without coordination.',
-      },
-      {
-        id: 'security-reasoning', description: 'Explain why the PCI security scan must remain a gate, and what the platform team must build before removing manual approval for non-PCI deploys',
-        weight: 15, grading: 'self-reflection',
-        rationale: 'A label change without real self-service capability (documentation, golden paths, automated checks) only shifts the bottleneck.',
-      },
-    ],
-    hints: [
-      { level: 1, text: 'The Payments team\'s deploy touches PCI-scoped card-handling code and must pass the Security Scan Gate — this is a real compliance requirement, not a process inefficiency. The other two teams\' deploys do not touch PCI scope.' },
-      { level: 2, text: 'X-as-a-Service needs: (1) a documented interface (what the platform provides), (2) a golden path (the standard way to use it), and (3) an agreed SLO. None of these exist yet — note that your model change signals intent, not completion.' },
-    ],
-    expectedConceptIds: ['platform-engineering', 'team-topologies', 'devops'],
-    sources: [TT_SOURCE, DORA_SOURCE],
-    modelAnswer: 'Replace the three open-ended collaborations with X-as-a-Service relations for Search and Accounts (non-PCI). For Payments, replace the general collaboration with an X-as-a-Service relation for non-PCI deploys and keep one time-bounded collaboration for defining automated security-scan acceptance criteria. Each X-as-a-Service relation needs a documented contract. Main risks: the platform has to build a golden path and documentation before the product teams can actually self-serve; switching the diagram label without this just moves the bottleneck from a formal gate to ad-hoc requests for help.',
-    timeTargetMinutes: 30,
-  },
-
-  // ── C22 ─ Advanced ────────────────────────────────────────────────────────────
   {
     id: 'c22-university-it-case',
     code: 'C22',
@@ -1177,8 +805,6 @@ Current structure: 7 teams organised by technology — Networks, Servers, Applic
     modelAnswer: 'The root problem is technology-silo ownership (Q1). A Team Topologies design might create three stream-aligned teams (Student Digital, Staff IT, Research & Teaching Technology) that each own the end-to-end experience for their user group; a Platform team for shared infrastructure, authentication, and observability; and a Cyber Security enabling team that builds security capability across stream teams without permanently gating every change. Org Topologies can map the current mandate profile (most teams are probably in TASKS-1 or TASKS-2 — functional specialisation with low work mandate) and design a transition path toward higher work mandate. Main risk: the stream teams lack deep network/server expertise initially — monitor via skills matrix and provide an enabling team or structured mentoring for the transition period.',
     timeTargetMinutes: 35,
   },
-
-  // ── C23 ─ Advanced ────────────────────────────────────────────────────────────
   {
     id: 'c23-spotify-copy-wrong',
     code: 'C23',
@@ -1237,8 +863,6 @@ Context about the company: it processes regulated financial transactions; its te
     modelAnswer: "The Spotify model provenance: two internal blog posts from 2012-2013, explicitly described as aspirational; Spotify changed its organisation substantially after publication (Q1). Contextual mismatch factors: (1) Spotify was a product company with high ambiguity and competitive market; this company is a regulated cost-centre with stable, predictable work; (2) Spotify's regulated context (music licensing) differs fundamentally from financial services compliance that governs team structures and change controls; (3) Spotify's squad model assumes teams can own end-to-end delivery — specialised financial models (risk, pricing) may require complicated-subsystem patterns, not autonomous squads; (4) Spotify's tribe/squad structure had reported coordination problems at scale — these were not resolved by the model. Evidence-based alternative: (1) diagnose the actual problems (lead time, quality, coordination overhead); (2) use Team Topologies as a more formally articulated framework to map current team types; (3) use Org Topologies to assess skills and work mandates and design targeted experiments toward higher-value team mandates where the regulatory environment permits; (4) start with one value-stream improvement rather than a company-wide reorganisation.",
     timeTargetMinutes: 30,
   },
-
-  // ── C24 ─ Advanced ────────────────────────────────────────────────────────────
   {
     id: 'c24-compare-frameworks',
     code: 'C24',
@@ -1299,44 +923,6 @@ You have been asked to recommend a structural change.`,
     expectedConceptIds: ['team-topologies', 'administrative-principles-fayol', 'contingency-theory'],
     sources: [TT_SOURCE, { title: '10X ORG', authorOrOrganization: 'Krivitsky, A., Larman, C. & Flemm, R.', year: 2026, sourceType: 'book' }],
     modelAnswer: "Unit of analysis differences (Q1): Classical hierarchy = reporting lines and formal authority. Team Topologies = team purpose/type and interaction mode. Org Topologies = skills mandate × work mandate on a 4×4 grid. Three-framework current-state analysis: Classical hierarchy — three-VP sign-off creates a 3-month approval bottleneck; teams lack decision authority (Fayol: authority and responsibility mismatch). Team Topologies — teams are component teams (Frontend/Backend/QA), not stream-aligned; component teams share ownership of every feature, creating Conway mismatches and high hand-off counts. Org Topologies — most teams are likely TASKS-1 (functional skills, task-level work mandate); the company needs to move toward CAPS-3 or PART-3 for product teams. Recommendation: (1) form 2-3 cross-functional, stream-aligned product teams with delegated authority to ship (resolves VP bottleneck and Conway mismatch); (2) keep a Platform team for DevOps; (3) use Org Topologies MADE to design the mandate transition and track it. Trade-offs: stream teams initially lack depth in all specialisms (risk: quality regression in early months); VP authority reduction may create political resistance. Monitoring: track mean lead time per value stream; monitor escaped defects; quarterly MADE reassessment.",
-    timeTargetMinutes: 40,
-  },
-
-  // ── C-TT — flagship case ──────────────────────────────────────────────────────
-  {
-    id: 'tt-checkout-redesign',
-    code: 'C-TT',
-    title: 'Redesign checkout for flow without losing security specialism',
-    version: 1,
-    type: 'graph-edit',
-    difficulty: 'advanced',
-    tags: ['Team Topologies', 'Conway', 'flagship case'],
-    summary: 'Component teams spread a checkout change across many hand-offs. Restructure ownership and interactions for faster flow while keeping payment security credible.',
-    instructions: [
-      "Read the case brief (document description) and inspect the 'Saved checkout address' and 'Pay by card' flows in the Analysis tab.",
-      'Create or rename teams, move service ownership (`owns` relations), remove blocking hand-offs and define interactions.',
-      'Keep card tokenization with a team focused on payment security.',
-      'Record your key assumptions as notes, then use "Check design". Several different designs can score fully.',
-    ],
-    initialDocumentId: 'ecommerce-initial',
-    referenceDocumentId: 'ecommerce-target',
-    rubric: [
-      { id: 'saved-address', description: '"Saved checkout address" needs at most 2 hand-offs', weight: 25, grading: 'deterministic', evaluator: 'valueStreamHandoffsAtMost', params: { valueStreamId: 'vs-saved-address', max: 2 }, rationale: 'Fewer teams on the path means fewer queues for a typical change.' },
-      { id: 'pay-by-card', description: '"Pay by card" needs at most 3 hand-offs', weight: 15, grading: 'deterministic', evaluator: 'valueStreamHandoffsAtMost', params: { valueStreamId: 'vs-pay-by-card', max: 3 }, rationale: 'Payments legitimately involve a specialist, so the target is looser.' },
-      { id: 'owned', description: 'Every service has an owner', weight: 15, grading: 'deterministic', evaluator: 'allServicesOwned', rationale: 'Redesigns often orphan services that nobody chose to own.' },
-      { id: 'specialist', description: 'Card tokenization stays with a payment-security-focused team', weight: 20, grading: 'deterministic', evaluator: 'specialistOwnsOnlyDomain', params: { serviceId: 's-tokenization', domain: 'payment-security' }, rationale: 'PCI DSS scope and scarce expertise justify a specialist boundary.' },
-      { id: 'congruence', description: 'At least 90% of cross-team dependencies are backed by an interaction', weight: 15, grading: 'deterministic', evaluator: 'congruenceAtLeast', params: { min: 0.9 }, rationale: 'Where teams must coordinate, the organisation should say how.' },
-      { id: 'collab', description: 'Collaborations are time-bounded', weight: 10, grading: 'deterministic', evaluator: 'collaborationsTimeBounded', rationale: 'Permanent collaboration usually signals a boundary in the wrong place.' },
-      { id: 'assumptions', description: 'State your assumptions and the main risk of the transition', weight: 0, grading: 'self-reflection', rationale: 'The model counts hand-offs; it cannot tell whether people have the skills, or whether the release controls still satisfy the payment provider.' },
-    ],
-    hints: [
-      { level: 1, text: 'Hand-offs come from two sources: services on the path owned by different teams, and team → team "depends-on" relations (testing, releases, reviews).' },
-      { level: 2, text: 'A platform team offering self-service X-as-a-Service is not counted as a hand-off; a release team that must approve each release is.' },
-      { level: 3, text: 'Try a stream-aligned team that owns checkout web, checkout API, payment adapter and order data, consuming tokenization as a service.' },
-    ],
-    expectedConceptIds: ['team-topologies', 'conways-law', 'platform-engineering', 'sociotechnical-systems'],
-    sources: [TT_SOURCE],
-    modelAnswer: 'The reference redesign forms Checkout & Payments, Customer Account and Browse & Cart stream-aligned teams; Operations and Release become a Delivery Platform offering self-service pipelines with automated release controls; Payment Security remains a complicated-subsystem team offering tokenization X-as-a-Service plus a time-bound collaboration for a migration; former QA and security reviewers form an enabling team. Main risks: stream teams lack testing and database skills at first, and the payment provider must accept automated release controls.',
     timeTargetMinutes: 40,
   },
 ];

@@ -31,11 +31,14 @@ test('learner journey: home → articles → compare → diagram → quiz', asyn
   await expect(page).toHaveURL(/tab=compare&ids=team-topologies/);
   await expect(page.getByRole('table')).toContainText('Team Topologies');
 
-  // Working diagram: org chart opens in Studio with the sample organization
-  await page.goto('/encyclopedia/bureaucracy-weber');
-  await page.getByRole('link', { name: /Org chart of a functional IT department/ }).click();
-  await expect(page).toHaveURL(/\/studio\/sample-functional-it-v1/);
-  await expect(page.locator('canvas').first()).toBeVisible();
+  // Working interactive, embedded inline in a Foundations lesson (no separate page)
+  await page.goto('/learn/foundations');
+  await page.getByRole('main').getByRole('link', { name: /Classical Structures: Hierarchy and Bureaucracy/ }).click();
+  const tryIt = page.locator('figure[data-figure="span-of-control"]');
+  await expect(tryIt).toBeVisible();
+  await expect(tryIt.getByRole('heading', { level: 1 })).toHaveCount(0);
+  await tryIt.getByLabel(/Span of control/).fill('8');
+  await expect(tryIt.getByText('64', { exact: true })).toBeVisible();
 
   // Quiz with accurate feedback (Conway / Team Topologies lesson)
   await page.goto('/encyclopedia/conways-law');

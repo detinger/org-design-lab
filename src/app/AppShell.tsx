@@ -1,56 +1,138 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  BookOpen, Compass, FlaskConical, Home, LayoutTemplate,
-  Library, Menu, Moon, Briefcase, Settings, Sun, Trophy, X, ChevronLeft, ChevronRight, Network
+  BookOpen, ChevronsLeft, ChevronsRight, House, LayoutTemplate, Library, Menu, Monitor, Moon, Network, Settings, Sun, X,
 } from 'lucide-react';
-import { useTheme } from './theme';
-import styles from './AppShell.module.css';
+import { useTheme, type ThemePreference } from './theme';
+import { ALL_PATHS } from '@/data/learning/paths';
+import { CASE_LIBRARY } from '@/data/cases';
 
-interface NavItemDef {
-  label: string;
-  to: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
+/**
+ * App shell in the ModSimCompass design language: a sidebar of sections, each with its pages always in view on a
+ * desktop, a three-way theme switch at the bottom, and a drawer on narrow screens.
+ */
+
+/** The app's mark: a ring with a small organisation tree, the top node in the accent colour. */
+export function BrandMark({ size = 30 }: { size?: number }) {
+  return (
+    <svg className="brand-compass" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <circle className="bc-disc" cx="16" cy="16" r="14" strokeWidth="2.6" />
+      <path d="M16 12.5v4M16 16.5h-6v4M16 16.5h6v4" fill="none" stroke="var(--text-subtle)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="bc-north" cx="16" cy="10" r="3.2" />
+      <circle className="bc-star" cx="10" cy="22" r="2.8" />
+      <circle className="bc-star" cx="22" cy="22" r="2.8" />
+    </svg>
+  );
 }
 
-const NAV_GROUPS: Array<{ group?: string; items: NavItemDef[] }> = [
+interface SubLink { to: string; label: string; num?: number }
+interface Section { to: string; label: string; icon: typeof House; links: SubLink[]; also?: string[] }
+
+const SECTIONS: Section[] = [
+  { to: '/', label: 'Home', icon: House, links: [] },
   {
-    items: [
-      { label: 'Home', to: '/', icon: Home },
-    ],
+    to: '/learn', label: 'Learn', icon: BookOpen, also: ['/challenges', '/viz'],
+    links: [...ALL_PATHS.map((p, i) => ({ to: `/learn/${p.id}`, label: p.title, num: i + 1 })), { to: '/challenges', label: 'Practice' }],
   },
   {
-    group: 'Learn',
-    items: [
-      { label: 'Learn', to: '/learn', icon: BookOpen },
-      { label: 'Encyclopedia', to: '/encyclopedia', icon: Library },
-      { label: 'Explore', to: '/explore', icon: Compass },
-    ],
+    to: '/cases', label: 'Cases', icon: Network,
+    links: CASE_LIBRARY.map(c => ({ to: `/cases/${c.id}`, label: c.title })),
   },
+  { to: '/studio', label: 'Studio', icon: LayoutTemplate, links: [] },
   {
-    group: 'Design',
-    items: [
-      { label: 'Org Studio', to: '/studio', icon: LayoutTemplate },
-      { label: 'Simulation Lab', to: '/simulation', icon: FlaskConical },
-      { label: 'Challenges', to: '/challenges', icon: Trophy },
-      { label: 'Case Studies', to: '/cases', icon: Network },
-    ],
-  },
-  {
-    group: 'Personal',
-    items: [
-      { label: 'My Work', to: '/work', icon: Briefcase },
+    to: '/encyclopedia', label: 'Reference', icon: Library,
+    links: [
+      { to: '/encyclopedia', label: 'Articles' },
+      { to: '/encyclopedia?tab=timeline', label: 'Timeline' },
+      { to: '/encyclopedia?tab=graph', label: 'Concept graph' },
+      { to: '/encyclopedia?tab=compare', label: 'Compare' },
     ],
   },
 ];
 
+const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: 'light', label: 'Light', icon: Sun }, { value: 'dark', label: 'Dark', icon: Moon }, { value: 'system', label: 'System', icon: Monitor },
+];
+
+const under = (p: string, to: string) => (to === '/' ? p === '/' : p === to || p.startsWith(`${to}/`));
+
+/** Whether a sub-link is the current page. Reference tabs are told apart by their `?tab=`. */
+function isCurrent(pathname: string, search: string, l: SubLink): boolean {
+  const [path, query] = l.to.split('?');
+  if (path === '/encyclopedia') {
+    if (pathname !== '/encyclopedia') return false;
+    const want = query ? new URLSearchParams(query).get('tab') : null;
+    return (want ?? 'articles') === (new URLSearchParams(search).get('tab') ?? 'articles');
+  }
+  return under(pathname, path!);
+}
+
+function ThemeSwitch() {
+  const { preference, setPreference } = useTheme();
+  const i = Math.max(0, THEMES.findIndex(t => t.value === preference));
+  const cur = THEMES[i]!, next = THEMES[(i + 1) % THEMES.length]!, CurIcon = cur.icon;
+  return (
+    <>
+      <div className="theme-switch" role="group" aria-label="Theme">
+        {THEMES.map(t => (
+          <button key={t.value} type="button" aria-pressed={preference === t.value} aria-label={`${t.label} theme`} title={t.label} onClick={() => setPreference(t.value)}>
+            <t.icon size={15} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <button type="button" className="nav-item theme-cycle" data-label={`Theme: ${cur.label}`} aria-label={`Theme: ${cur.label}. Switch to ${next.label}`} onClick={() => setPreference(next.value)}>
+        <CurIcon size={18} aria-hidden="true" />
+      </button>
+    </>
+  );
+}
+
+function NavSection({ section, onNav }: { section: Section; onNav: () => void }) {
+  const { pathname, search } = useLocation();
+  const Icon = section.icon;
+  const inside = under(pathname, section.to) || (section.also ?? []).some(a => under(pathname, a));
+  const onPage = section.links.some(l => isCurrent(pathname, search, l));
+  return (
+    <li className="nav-section">
+      <Link
+        to={section.to}
+        className={`nav-item${inside ? ' within' : ''}`}
+        aria-current={inside && !onPage && pathname === section.to ? 'page' : undefined}
+        data-label={section.label}
+        onClick={onNav}
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span className="nav-text">{section.label}</span>
+      </Link>
+      {section.links.length > 0 && (
+        <ul className="nav-sub" aria-label={`${section.label} pages`}>
+          {section.links.map(l => (
+            <li key={l.to}>
+              <Link to={l.to} className="nav-sub-item" aria-current={isCurrent(pathname, search, l) ? 'page' : undefined} onClick={onNav}>
+                {l.num !== undefined && <span className="nav-sub-num" aria-hidden="true">{l.num}</span>}
+                <span>{l.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+const TITLES: Array<[string, string]> = [
+  ['/learn', 'Learn'], ['/challenges', 'Practice'], ['/viz', 'Learn'], ['/cases', 'Cases'],
+  ['/studio', 'Studio'], ['/encyclopedia', 'Reference'], ['/settings', 'Settings'],
+];
+
 export function AppShell() {
-  const { resolved, setPreference } = useTheme();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false);
-  const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('org-design-lab:sidebar') === 'collapsed'; } catch { return false; }
+  });
+  const [drawer, setDrawer] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 820px)');
@@ -60,198 +142,68 @@ export function AppShell() {
     return () => media.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setDrawer(false); }, [location.pathname, location.search]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMobileOpen(false);
-      mobileButtonRef.current?.focus();
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [mobileOpen]);
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrawer(false); menuBtn.current?.focus(); } };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawer]);
 
-  function toggleTheme() {
-    setPreference(resolved === 'light' ? 'dark' : 'light');
-  }
-
-  function closeMobile() {
-    setMobileOpen(false);
-  }
-
-  const pageTitle = getPageTitle(location.pathname);
+  const toggleCollapsed = () => setCollapsed(c => {
+    try { localStorage.setItem('org-design-lab:sidebar', c ? 'open' : 'collapsed'); } catch { /* storage unavailable */ }
+    return !c;
+  });
+  const closeDrawer = () => { if (drawer) { setDrawer(false); menuBtn.current?.focus(); } };
+  const title = location.pathname === '/' ? 'Home' : TITLES.find(([p]) => under(location.pathname, p))?.[1] ?? 'Org Design Lab';
 
   return (
-    <div className={styles.shell}>
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-
-      {/* Mobile overlay */}
-      <div
-        className={styles.mobileOverlay}
-        data-visible={mobileOpen}
-        onClick={closeMobile}
-        aria-hidden="true"
-      />
-
-      {/* Sidebar */}
-      <nav
-        id="main-navigation"
-        className={styles.sidebar}
-        data-collapsed={collapsed}
-        data-mobile-open={mobileOpen}
-        aria-label="Main navigation"
-        inert={isNarrow && !mobileOpen ? true : undefined}
-      >
-        {/* Brand */}
-        <div className={styles.brand}>
-          <div className={styles.brandMark} aria-hidden="true">
-            <svg className={styles.brandMarkSvg} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="4" r="2" />
-              <circle cx="4" cy="14" r="2" />
-              <circle cx="14" cy="14" r="2" />
-              <line x1="9" y1="6" x2="4" y2="12" />
-              <line x1="9" y1="6" x2="14" y2="12" />
-            </svg>
-          </div>
-          {!collapsed && (
-            <div className={styles.brandText}>
-              <div className={styles.brandName}>Org Design Lab</div>
-              <div className={styles.brandSub}>IT Management</div>
-            </div>
-          )}
+    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <div className="drawer-backdrop" onClick={closeDrawer} aria-hidden="true" />
+      <nav id="main-navigation" className="sidebar" aria-label="Main navigation" inert={isNarrow && !drawer ? true : undefined}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link to="/" className="brand" onClick={closeDrawer}>
+            <span className="brand-mark" aria-hidden="true"><BrandMark /></span>
+            <span className="brand-text"><span className="brand-name">Org Design Lab</span><br /><span className="brand-sub">IT organisation design</span></span>
+            <span className="sr-only">, Home</span>
+          </Link>
+          <button type="button" className="btn ghost small mobile-only" onClick={closeDrawer} aria-label="Close navigation menu"><X size={16} aria-hidden="true" /></button>
         </div>
-
-        {/* Navigation */}
-        <div className={styles.nav}>
-          {NAV_GROUPS.map((group, gi) => (
-            <div key={gi}>
-              {group.group && !collapsed && (
-                <div className={styles.navGroupLabel} aria-hidden="true">{group.group}</div>
-              )}
-              {group.items.map(item => {
-                const Icon = item.icon;
-                const isHome = item.to === '/';
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={isHome}
-                    className={styles.navItem}
-                    onClick={closeMobile}
-                    title={collapsed ? item.label : undefined}
-                    aria-label={collapsed ? item.label : undefined}
-                  >
-                    <Icon className={styles.navItemIcon} size={18} aria-hidden="true" />
-                    {!collapsed && <span className={styles.navItemLabel}>{item.label}</span>}
-                  </NavLink>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom utilities */}
-        <div className={styles.navBottom}>
-          <NavLink
-            to="/settings"
-            className={styles.navItem}
-            onClick={closeMobile}
-            title={collapsed ? 'Settings' : undefined}
-          >
-            <Settings className={styles.navItemIcon} size={18} aria-hidden="true" />
-            {!collapsed && <span className={styles.navItemLabel}>Settings</span>}
-          </NavLink>
+        <ul className="nav-sections">{SECTIONS.map(sec => <NavSection key={sec.to} section={sec} onNav={closeDrawer} />)}</ul>
+        <div className="nav-group sidebar-bottom">
+          <Link to="/settings" className="nav-item" data-label="Settings" aria-label={collapsed ? 'Settings' : undefined} onClick={closeDrawer}>
+            <Settings size={18} aria-hidden="true" /><span className="nav-text">Settings</span>
+          </Link>
+          <ThemeSwitch />
           <button
-            className={styles.collapseButton}
-            onClick={() => setCollapsed(c => !c)}
+            type="button" className="nav-item nav-collapse desktop-only"
+            data-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={toggleCollapsed}
           >
-            {collapsed
-              ? <ChevronRight size={14} aria-hidden="true" />
-              : <ChevronLeft size={14} aria-hidden="true" />
-            }
+            {collapsed ? <ChevronsRight size={18} aria-hidden="true" /> : <ChevronsLeft size={18} aria-hidden="true" />}
           </button>
         </div>
       </nav>
-
-      {/* Main region */}
-      <div className={styles.main}>
-        {/* Topbar */}
-        <header className={styles.topbar}>
-          <div className={styles.topbarLeft}>
-            <MobileMenuButton
-              buttonRef={mobileButtonRef}
-              onClick={() => {
-                setCollapsed(false);
-                setMobileOpen(open => !open);
-              }}
-              isOpen={mobileOpen}
-            />
-            <span style={{ fontSize: 14, fontWeight: 550, color: 'var(--text)' }}>{pageTitle}</span>
-          </div>
-          <div className={styles.topbarRight}>
-            <button
-              className={styles.themeToggle}
-              onClick={toggleTheme}
-              aria-label={`Switch to ${resolved === 'light' ? 'dark' : 'light'} theme`}
-              title={`Switch to ${resolved === 'light' ? 'dark' : 'light'} theme`}
-            >
-              {resolved === 'light'
-                ? <Moon size={16} aria-hidden="true" />
-                : <Sun size={16} aria-hidden="true" />
-              }
-            </button>
-          </div>
+      <div className="main-col">
+        <header className="toolbar">
+          <button
+            ref={menuBtn} type="button" className="btn small mobile-only"
+            onClick={() => setDrawer(d => !d)}
+            aria-expanded={drawer} aria-controls="main-navigation"
+            aria-label={drawer ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            <Menu size={16} aria-hidden="true" /> Menu
+          </button>
+          <span className="toolbar-title">{title}</span>
+          <span className="spacer" />
         </header>
-
-        {/* Page content */}
-        <main id="main-content" className={styles.pageContent} tabIndex={-1}>
+        <main id="main-content" className="content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>
     </div>
   );
-}
-
-function MobileMenuButton({ buttonRef, onClick, isOpen }: { buttonRef: React.RefObject<HTMLButtonElement | null>; onClick: () => void; isOpen: boolean }) {
-  return (
-    <div className={styles.mobileBtnWrap}>
-      <button
-        ref={buttonRef}
-        className={styles.themeToggle}
-        onClick={onClick}
-        aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={isOpen}
-        aria-controls="main-navigation"
-      >
-        {isOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
-      </button>
-    </div>
-  );
-}
-
-function getPageTitle(pathname: string): string {
-  const map: Record<string, string> = {
-    '/': 'Home',
-    '/learn': 'Learn',
-    '/encyclopedia': 'Encyclopedia',
-    '/explore': 'Explore Frameworks',
-    '/studio': 'Org Studio',
-    '/simulation': 'Simulation Lab',
-    '/challenges': 'Challenges',
-    '/cases': 'Case Studies',
-    '/work': 'My Work',
-    '/settings': 'Settings',
-  };
-  for (const [prefix, title] of Object.entries(map)) {
-    if (pathname === prefix || (prefix !== '/' && pathname.startsWith(prefix + '/'))) {
-      return title;
-    }
-  }
-  return 'Org Design Lab';
 }

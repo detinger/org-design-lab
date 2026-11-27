@@ -1,9 +1,7 @@
 import type { SourceReference } from '@/domain/encyclopedia/schema';
-import type { OrganizationDocument } from '@/domain/organization/schema';
 
 export type ChallengeType =
-  | 'single-select' | 'multi-select' | 'matching' | 'graph-edit'
-  | 'model-diagnosis' | 'simulation' | 'scenario' | 'essay';
+  | 'single-select' | 'multi-select' | 'matching' | 'scenario' | 'essay';
 
 export interface RubricCriterion {
   id: string;
@@ -51,12 +49,6 @@ export interface ChallengeDefinition {
   tags: string[];
   summary: string;
   instructions: string[];
-  /** Case document the attempt starts from; omit for non-graph challenges */
-  initialDocumentId?: string;
-  /** A valid redesign shown on request; other designs can also score fully */
-  referenceDocumentId?: string;
-  /** Preferred Studio projection for graph-edit challenges. */
-  studioView?: 'org-chart' | 'team-topologies' | 'architecture' | 'org-topologies' | 'made' | 'unfix' | 'less' | 'compare';
   /** Inline quiz or matching data for non-graph challenges */
   exerciseData?: ExerciseScenario;
   rubric: RubricCriterion[];
@@ -88,7 +80,6 @@ export interface ChallengeAttempt {
   challengeVersion: number;
   submittedAt: string;
   answers?: unknown;
-  appliedDocumentSnapshot?: OrganizationDocument;
   criterionResults: CriterionResult[];
   score: number;
   reflection?: string;

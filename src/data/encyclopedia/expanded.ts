@@ -20,23 +20,16 @@ interface Entry {
   version?: string;
 }
 
+// Lesson ids from src/data/learning/expanded-paths.ts (eight consolidated lessons).
 const lessonConceptGroups: Array<[string, string[]]> = [
-  ['l-c-01', ['maslow-needs', 'herzberg-two-factor', 'job-characteristics-model', 'mcgregor-theory-x-y']],
-  ['l-c-02', ['schein-culture', 'westrum-culture', 'psychological-safety', 'mental-models']],
-  ['l-c-03', ['follett-power-with', 'sociocracy', 'decision-rights-raci']],
-  ['l-c-04', ['communities-of-practice', 'functional-structure', 'team-topologies']],
-  ['l-s-01', ['feedback-loops', 'system-archetypes', 'meadows-leverage']],
-  ['l-s-02', ['complex-adaptive-systems', 'cynefin', 'safe-to-fail-experiments']],
-  ['l-s-03', ['general-systems-theory', 'ashby-requisite-variety', 'vsm-beer']],
-  ['l-s-04', ['bounded-rationality', 'mental-models', 'decision-rights-raci']],
+  ['l-c-01', ['maslow-needs', 'herzberg-two-factor', 'job-characteristics-model', 'mcgregor-theory-x-y', 'schein-culture', 'westrum-culture', 'psychological-safety']],
+  ['l-c-03', ['follett-power-with', 'sociocracy', 'decision-rights-raci', 'communities-of-practice', 'functional-structure', 'team-topologies']],
+  ['l-s-01', ['feedback-loops', 'system-archetypes', 'meadows-leverage', 'complex-adaptive-systems', 'cynefin', 'safe-to-fail-experiments']],
+  ['l-s-03', ['general-systems-theory', 'ashby-requisite-variety', 'vsm-beer', 'bounded-rationality', 'mental-models']],
   ['l-r-01', ['value-stream-mapping', 'wip-limits', 'queueing-variability', 'toc-bottleneck']],
-  ['l-r-02', ['service-level-objectives', 'error-budgets', 'site-reliability-engineering']],
-  ['l-r-03', ['internal-developer-platform', 'platform-engineering', 'team-topologies', 'developer-experience']],
-  ['l-r-04', ['devsecops', 'itil', 'devops']],
-  ['l-g-01', ['iso-38500', 'cobit', 'it-governance']],
-  ['l-g-02', ['togaf', 'wardley-mapping', 'federated-it']],
-  ['l-g-03', ['space-framework', 'developer-experience', 'evidence-based-management', 'goodharts-law']],
-  ['l-g-04', ['human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems']],
+  ['l-r-02', ['service-level-objectives', 'error-budgets', 'site-reliability-engineering', 'internal-developer-platform', 'platform-engineering', 'developer-experience']],
+  ['l-g-01', ['iso-38500', 'cobit', 'it-governance', 'itil', 'devsecops', 'devops', 'togaf', 'wardley-mapping', 'federated-it']],
+  ['l-g-03', ['space-framework', 'evidence-based-management', 'goodharts-law', 'human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems']],
 ];
 const exerciseByConcept = new Map(lessonConceptGroups.flatMap(([lessonId, ids]) => ids.map(id => [id, lessonId] as const)));
 

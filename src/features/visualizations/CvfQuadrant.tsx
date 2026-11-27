@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
 interface Quadrant {
@@ -22,7 +20,7 @@ const QUADRANTS: Quadrant[] = [
     name: 'Clan',
     subtitle: 'Internal · Flexible',
     position: { col: 1, row: 1 },
-    color: '#10b981',
+    color: 'var(--success)',
     focus: 'Collaboration, participation, loyalty, human development',
     values: ['Teamwork and cohesion', 'Employee development', 'Mentoring and morale', 'Consensus-based decisions'],
     itScenario: 'A new team being onboarded uses daily stand-ups that start with personal check-ins; engineers help each other; mistakes are shared openly within the team; the team lead acts as a coach rather than a controller.',
@@ -34,7 +32,7 @@ const QUADRANTS: Quadrant[] = [
     name: 'Adhocracy',
     subtitle: 'External · Flexible',
     position: { col: 2, row: 1 },
-    color: '#f59e0b',
+    color: 'var(--accent)',
     focus: 'Innovation, agility, experimentation, growth through product leadership',
     values: ['New ideas and prototyping', 'Tolerance for ambiguity', 'Entrepreneurial risk-taking', 'Speed over process'],
     itScenario: 'A product company runs two-day hackathons for feature ideas; teams can deploy new experiments daily; failed experiments are celebrated as learning; engineers are encouraged to explore new technologies.',
@@ -46,7 +44,7 @@ const QUADRANTS: Quadrant[] = [
     name: 'Hierarchy',
     subtitle: 'Internal · Stable',
     position: { col: 1, row: 2 },
-    color: '#6366f1',
+    color: 'var(--primary)',
     focus: 'Control, consistency, efficiency, formal procedures, accountability',
     values: ['Formal rules and policies', 'Stability and predictability', 'Efficiency and repeatability', 'Clear accountability chains'],
     itScenario: 'An IT operations team follows ITIL change management: every change has a written impact assessment, a rollback plan, and approval from a change advisory board. Processes are documented, auditable, and reproducible.',
@@ -58,7 +56,7 @@ const QUADRANTS: Quadrant[] = [
     name: 'Market',
     subtitle: 'External · Stable',
     position: { col: 2, row: 2 },
-    color: '#ef4444',
+    color: 'var(--error)',
     focus: 'Results, competition, achievement, goal orientation, external customer focus',
     values: ['Competitive advantage', 'Hitting measurable targets', 'Customer results orientation', 'Speed to market'],
     itScenario: 'An engineering team competes on individual velocity metrics; quarterly bonuses are tied to features shipped; the team prioritises delivery speed; engineers are recognised for output, not collaboration.',
@@ -82,15 +80,7 @@ export function CvfQuadrant() {
   };
 
   return (
-    <div style={{ maxWidth: 820 }}>
-      <Link to="/encyclopedia/cvf-culture" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> Competing Values Framework
-      </Link>
-
-      <h1 style={{ marginBottom: 6 }}>CVF Quadrant Explorer</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch', fontSize: 14 }}>
-        The Competing Values Framework maps culture along two axes. Click a quadrant to see its IT scenario, strengths, and risks.
-      </p>
+    <div>
 
       {/* Axis labels */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0, position: 'relative' }}>
@@ -111,7 +101,7 @@ export function CvfQuadrant() {
               onClick={() => setActive(a => a === q.id ? null : q.id)}
               style={{
                 ...cell,
-                background: `${q.color}22`,
+                background: `color-mix(in srgb, ${q.color} 13%, transparent)`,
                 borderColor: active === q.id ? q.color : active === null ? 'transparent' : 'transparent',
                 opacity: active !== null && active !== q.id ? 0.4 : 1,
                 textAlign: 'left',
@@ -140,7 +130,7 @@ export function CvfQuadrant() {
               onClick={() => setActive(a => a === q.id ? null : q.id)}
               style={{
                 ...cell,
-                background: `${q.color}22`,
+                background: `color-mix(in srgb, ${q.color} 13%, transparent)`,
                 borderColor: active === q.id ? q.color : 'transparent',
                 opacity: active !== null && active !== q.id ? 0.4 : 1,
                 textAlign: 'left',
@@ -159,7 +149,7 @@ export function CvfQuadrant() {
 
       {/* Detail panel */}
       {chosen && (
-        <div style={{ marginTop: 20, padding: '14px 16px', borderRadius: 'var(--radius-sm)', border: `1px solid ${chosen.color}60`, background: 'var(--bg-surface)' }}>
+        <div style={{ marginTop: 20, padding: '14px 16px', borderRadius: 'var(--radius-sm)', border: `1px solid color-mix(in srgb, ${chosen.color} 38%, transparent)`, background: 'var(--bg-subtle)' }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
             <div style={{ width: 14, height: 14, borderRadius: '50%', background: chosen.color }} />
             <strong style={{ fontSize: 16 }}>{chosen.name}</strong>
@@ -180,11 +170,11 @@ export function CvfQuadrant() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-            <div style={{ padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: '#10b98112', border: '1px solid #10b98130' }}>
+            <div style={{ padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: 'color-mix(in srgb, var(--success) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--success) 19%, transparent)' }}>
               <p style={{ margin: '0 0 4px', fontSize: 12, fontWeight: 600 }}>Strengths</p>
               <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>{chosen.strength}</p>
             </div>
-            <div style={{ padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: '#ef444412', border: '1px solid #ef444430' }}>
+            <div style={{ padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: 'color-mix(in srgb, var(--error) 7%, transparent)', border: '1px solid color-mix(in srgb, var(--error) 19%, transparent)' }}>
               <p style={{ margin: '0 0 4px', fontSize: 12, fontWeight: 600 }}>Risks</p>
               <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>{chosen.risk}</p>
             </div>

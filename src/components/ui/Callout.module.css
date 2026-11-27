@@ -1,51 +1,17 @@
-.callout {
-  display: flex;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  width: 18px;
-  height: 18px;
-}
-
+/* ModSimCompass .callout (app.css): token fill and border, body text in --text, icon in the variant colour. */
+.callout { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--info-soft); color: var(--text); font-size: 14px; line-height: 1.5; }
+.callout > svg { flex: none; margin-top: 1px; color: var(--info); }
 .body { flex: 1; min-width: 0; }
 .title { font-weight: 650; margin-bottom: 2px; }
 .content { color: inherit; }
-
-/* Semantic variants */
-.recommendation {
-  background: var(--recommendation-soft);
-  color: var(--recommendation);
-  border-color: rgba(43, 108, 176, 0.3);
-}
-
-.warning {
-  background: var(--warning-soft);
-  color: var(--warning-text);
-  border-color: rgba(183, 121, 31, 0.35);
-}
-
-.error {
-  background: var(--error-soft);
-  color: var(--error);
-  border-color: rgba(192, 57, 43, 0.35);
-}
-
-.success {
-  background: var(--success-soft);
-  color: var(--success-text);
-  border-color: rgba(47, 133, 90, 0.35);
-}
-
-.info {
-  background: var(--info-soft);
-  color: var(--info);
-  border-color: rgba(90, 103, 121, 0.3);
-}
+.content p:last-child { margin-bottom: 0; }
+.recommendation { background: var(--recommendation-soft); border-color: var(--recommendation); }
+.recommendation > svg { color: var(--recommendation); }
+.warning { background: var(--warning-soft); border-color: var(--warning); }
+.warning > svg { color: var(--warning); }
+.error { background: var(--error-soft); border-color: var(--error); }
+.error > svg { color: var(--error); }
+.success { background: var(--success-soft); border-color: var(--success); }
+.success > svg { color: var(--success); }
+.info { background: var(--info-soft); border-color: var(--border); }
+.info > svg { color: var(--info); }

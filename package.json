@@ -23,19 +23,18 @@
     "audit:bundle": "node scripts/audit-build.mjs",
     "smoke:host": "node scripts/smoke-host.mjs",
     "check:static": "npm run typecheck && npm run lint && npm run test && npm run validate:content && npm run validate:scenarios && npm run audit:licenses && npm run audit:provenance && npm run build && npm run audit:bundle",
-    "check": "npm run check:static"
+    "check": "npm run check:static",
+    "gen:layouts": "tsx scripts/gen-layouts.ts"
   },
   "dependencies": {
+    "@xyflow/react": "^13.0.3",
     "cytoscape": "^3.30.2",
-    "cytoscape-dagre": "^2.5.0",
     "idb": "^8.0.0",
     "lucide-react": "^0.446.0",
     "minisearch": "^7.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",
-    "recharts": "^2.13.0",
-    "zod": "^4.6.7",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
@@ -47,6 +46,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "elkjs": "^0.9.3",
     "eslint": "^9.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^25.0.0",

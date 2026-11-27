@@ -1,42 +1,64 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Callout } from '@/components/ui/Callout';
-import { CASE_LIBRARY } from '@/data/cases';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { CASE_LIBRARY, caseStepIds } from '@/data/cases';
+import type { CaseStudy } from '@/domain/cases/schema';
+import { caseCompletion, useProgress } from '@/lib/persistence/progress';
+import { CaseArt, CaseIcon, caseTone } from './tones';
+import '@/styles/pages.css';
+
+function CaseDoor({ c, n, completion }: { c: CaseStudy; n: number; completion: number }) {
+  const pct = Math.round(completion * 100);
+  return (
+    <li>
+      <Link to={`/cases/${c.id}`} className={`lrn-door ${caseTone(c.id)}`}>
+        <span className="lrn-door-art"><CaseArt c={c} /></span>
+        <span className="lrn-door-body">
+          <span className="lrn-door-top">
+            <span className="lrn-door-icon"><CaseIcon id={c.id} /></span>
+            <span className="lrn-door-num" aria-hidden="true">{n}</span>
+          </span>
+          <span className="lrn-door-title cs-door-title">{c.hook}</span>
+          <span className="lrn-door-text">{c.title} · {c.scale}</span>
+          <span className="lrn-door-inside">
+            <span>{c.decisions.length} decisions</span>
+            <span>{c.structure.units.length} units</span>
+            <span>debrief</span>
+          </span>
+          <span className="lrn-door-foot cs-door-foot">
+            <span className="progress cs-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title} progress`}>
+              <span style={{ width: `${pct}%` }} />
+            </span>
+            <span className="lrn-door-go">
+              {completion === 1 ? <><CheckCircle2 size={14} aria-label="completed" /> Done</> : completion > 0 ? `${pct}%` : <ArrowRight size={16} aria-label="Open" />}
+            </span>
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 export default function CasesPage() {
-  const paired = CASE_LIBRARY.filter(caseStudy => caseStudy.targetDocumentId).length;
-  const dualMode = CASE_LIBRARY.filter(caseStudy => caseStudy.modes.length === 2).length;
+  const caseSteps = useProgress(s => s.caseSteps);
+  const core = CASE_LIBRARY.filter(c => c.level === 'core');
+  const advanced = CASE_LIBRARY.filter(c => c.level === 'advanced');
+  const door = (c: CaseStudy) => <CaseDoor key={c.id} c={c} n={CASE_LIBRARY.indexOf(c) + 1} completion={caseCompletion(caseSteps, c.id, caseStepIds(c))} />;
+
   return (
-    <div>
-      <h1 style={{ marginBottom: 8 }}>Case Studies</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 20, maxWidth: '70ch' }}>
-        {CASE_LIBRARY.length} fictional IT organizations to diagnose, redesign, and discuss. Each evidence pack states its
-        assumptions; reference designs are defensible alternatives, not universal answers.
-      </p>
-      <Callout variant="info" title="Complete case library">
-        {dualMode} cases include guided and unguided study modes. {paired} include complete current/reference A/B
-        snapshots that can be inspected in Org Studio.
-      </Callout>
-      <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 12 }}>
-        {CASE_LIBRARY.map(caseStudy => (
-          <Link key={caseStudy.id} to={`/cases/${caseStudy.id}`} style={{ textDecoration: 'none' }}>
-            <Card style={{ cursor: 'pointer', transition: 'border-color 0.12s, box-shadow 0.12s', height: '100%' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8, gap: 8 }}>
-                <span style={{ fontSize: 15, fontWeight: 650, color: 'var(--text)' }}>{caseStudy.title}</span>
-                <Badge variant="success">available</Badge>
-              </div>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>{caseStudy.summary}</p>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <Badge variant="info">{caseStudy.scale}</Badge>
-                {caseStudy.modes.length === 2 && <Badge variant="primary">guided + unguided</Badge>}
-                {caseStudy.targetDocumentId && <Badge variant="accent">A/B snapshots</Badge>}
-              </div>
-            </Card>
-          </Link>
-        ))}
-      </div>
+    <div className="page lrn-page tone-orange">
+      <header className="lrn-hero">
+        <h1>Cases</h1>
+        <p>Six fictional IT organisations. Read the situation, make the calls, and see the reasoning behind each option.</p>
+      </header>
+      <ul className="lrn-doors cs-doors">{core.map(door)}</ul>
+      {advanced.length > 0 && (
+        <>
+          <div className="section-title"><h2>Advanced</h2></div>
+          <p className="muted" style={{ marginTop: -6 }}>For after the core cases: comparing structural frameworks on one organisation.</p>
+          <ul className="lrn-doors cs-doors">{advanced.map(door)}</ul>
+        </>
+      )}
     </div>
   );
 }

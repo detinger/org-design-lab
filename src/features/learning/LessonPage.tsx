@@ -1,66 +1,74 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Clock } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleHelp, Info, Lightbulb, Play } from 'lucide-react';
 import { Callout } from '@/components/ui/Callout';
 import type { LessonBlock, QuizQuestion } from '@/domain/encyclopedia/schema';
 import { getLesson, getPath, getLessonsForPath } from '@/data/learning/paths';
 import { getArticle } from '@/data/encyclopedia/index';
+import { useProgress } from '@/lib/persistence/progress';
+import { FigureCard } from '@/ui/figure/FigureCard';
+import { pathLook } from './tones';
+import '@/styles/learn-pages.css';
+
+const CALLOUT: Record<'info' | 'warning' | 'recommendation', { cls: string; icon: typeof Info }> = {
+  info: { cls: 'callout info', icon: Info },
+  warning: { cls: 'callout warning', icon: AlertTriangle },
+  recommendation: { cls: 'callout recommendation', icon: Lightbulb },
+};
 
 // ─── Block renderers ──────────────────────────────────────────────────────────
 
-function renderBlock(block: LessonBlock, i: number) {
+function renderBlock(block: LessonBlock, i: number, tone: string) {
   switch (block.kind) {
     case 'text':
-      return <p key={i} style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--text-muted)', marginBottom: 18 }}>{block.content}</p>;
+      return <p key={i}>{block.content}</p>;
 
     case 'heading':
-      if (block.level === 2) {
-        return <h2 key={i} style={{ fontSize: 19, fontWeight: 650, marginTop: 32, marginBottom: 10 }}>{block.text}</h2>;
-      }
-      return <h3 key={i} style={{ fontSize: 16, fontWeight: 650, marginTop: 24, marginBottom: 8 }}>{block.text}</h3>;
+      return block.level === 2 ? <h2 key={i}>{block.text}</h2> : <h3 key={i}>{block.text}</h3>;
 
-    case 'callout':
+    case 'callout': {
+      const c = CALLOUT[block.variant];
       return (
-        <div key={i} style={{ marginBottom: 18 }}>
-          <Callout variant={block.variant} title={block.title}>{block.content}</Callout>
-        </div>
-      );
-
-    case 'list':
-      return block.ordered
-        ? <ol key={i} style={{ paddingLeft: 24, lineHeight: 1.8, marginBottom: 18 }}>{block.items.map((item, j) => <li key={j} style={{ fontSize: 14, color: 'var(--text-muted)' }}>{item}</li>)}</ol>
-        : <ul key={i} style={{ paddingLeft: 24, lineHeight: 1.8, marginBottom: 18 }}>{block.items.map((item, j) => <li key={j} style={{ fontSize: 14, color: 'var(--text-muted)' }}>{item}</li>)}</ul>;
-
-    case 'quote':
-      return (
-        <blockquote key={i} style={{ margin: '20px 0', padding: '14px 20px', borderLeft: '3px solid var(--primary)', background: 'var(--primary-soft)', borderRadius: '0 var(--radius-sm) var(--radius-sm) 0' }}>
-          <p style={{ fontSize: 15, fontStyle: 'italic', color: 'var(--text)', margin: '0 0 8px', lineHeight: 1.7 }}>"{block.text}"</p>
-          <cite style={{ fontSize: 13, color: 'var(--text-subtle)', fontStyle: 'normal' }}>— {block.attribution}</cite>
-        </blockquote>
-      );
-
-    case 'concept-link': {
-      const article = getArticle(block.conceptId);
-      return (
-        <div key={i} style={{ marginBottom: 12 }}>
-          <Link
-            to={`/encyclopedia/${block.conceptId}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--primary)', color: 'var(--primary)', fontSize: 13, fontWeight: 550, textDecoration: 'none' }}
-          >
-            <BookOpen size={13} aria-hidden="true" />
-            {block.label ?? article?.title ?? block.conceptId}
-          </Link>
+        <div key={i} className={c.cls} role="note">
+          {block.title && <strong><c.icon size={15} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }} />{block.title}</strong>}
+          <span>{block.content}</span>
         </div>
       );
     }
 
+    case 'list':
+      return block.ordered
+        ? <ol key={i}>{block.items.map((item, j) => <li key={j}>{item}</li>)}</ol>
+        : <ul key={i}>{block.items.map((item, j) => <li key={j}>{item}</li>)}</ul>;
+
+    case 'quote':
+      return (
+        <blockquote key={i} className="lesson-quote">
+          <p>“{block.text}”</p>
+          <cite>— {block.attribution}</cite>
+        </blockquote>
+      );
+
+    case 'concept-link':
+      // Concept links are gathered into one row of chips at the end of the lesson.
+      return null;
+
     case 'studio-link':
       return (
-        <div key={i} style={{ marginBottom: 18, padding: '12px 16px', background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>{block.description}</div>
-          <Link to="/work" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-elevated)', color: 'var(--text)', fontSize: 13, fontWeight: 550, textDecoration: 'none' }}>
-            {block.label}
+        <div key={i} className={`lesson-try ${tone}`}>
+          <p>{block.description}</p>
+          <Link to={block.to} className={`lrn-tool ${tone}`}>
+            <span className="lrn-tool-icon" aria-hidden="true"><Play size={15} /></span>
+            <span><small>Try it</small><strong>{block.label.replace(/^Try it:\s*/i, '')}</strong></span>
+            <ArrowRight size={16} aria-hidden="true" className="lrn-tool-go" />
           </Link>
+        </div>
+      );
+
+    case 'interactive':
+      return (
+        <div key={i} className="lesson-figure">
+          <FigureCard id={block.vizId} eyebrow="Try it" caption={block.caption} />
         </div>
       );
   }
@@ -68,7 +76,7 @@ function renderBlock(block: LessonBlock, i: number) {
 
 // ─── Quiz component ───────────────────────────────────────────────────────────
 
-function QuizSection({ questions }: { questions: QuizQuestion[] }) {
+function QuizSection({ questions, tone, onAllRevealed }: { questions: QuizQuestion[]; tone: string; onAllRevealed: (score: number) => void }) {
   const [answers, setAnswers] = useState<Record<string, number | null>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
@@ -78,87 +86,54 @@ function QuizSection({ questions }: { questions: QuizQuestion[] }) {
   }
 
   function reveal(qid: string) {
-    setRevealed(prev => ({ ...prev, [qid]: true }));
+    const nextRevealed = { ...revealed, [qid]: true };
+    setRevealed(nextRevealed);
+    if (questions.every(q => nextRevealed[q.id])) {
+      onAllRevealed(questions.filter(q => answers[q.id] === q.correctIndex).length);
+    }
   }
 
   return (
-    <div style={{ marginTop: 40 }}>
-      <h2 style={{ fontSize: 19, fontWeight: 650, marginBottom: 20 }}>Quiz</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {questions.map((q) => {
-          const selected = answers[q.id] ?? null;
-          const isRevealed = revealed[q.id] ?? false;
-          const isCorrect = selected === q.correctIndex;
-
-          return (
-            <div key={q.id} style={{ padding: '16px 18px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
-              <p style={{ fontSize: 15, fontWeight: 550, marginBottom: 14, color: 'var(--text)' }}>{q.text}</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-                {q.options.map((opt, idx) => {
-                  let bg = 'var(--bg-elevated)';
-                  let borderColor = 'var(--border)';
-                  let color = 'var(--text-muted)';
-
-                  if (selected === idx && !isRevealed) {
-                    bg = 'var(--primary-soft)';
-                    borderColor = 'var(--primary)';
-                    color = 'var(--text)';
-                  } else if (isRevealed && idx === q.correctIndex) {
-                    bg = 'var(--success-soft, #e3f4ea)';
-                    borderColor = 'var(--success, #2f855a)';
-                    color = 'var(--text)';
-                  } else if (isRevealed && selected === idx && idx !== q.correctIndex) {
-                    bg = 'var(--error-soft, #fbe9e7)';
-                    borderColor = 'var(--error, #c0392b)';
-                    color = 'var(--text)';
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => select(q.id, idx)}
-                      disabled={isRevealed}
-                      style={{
-                        textAlign: 'left',
-                        padding: '8px 12px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: `1px solid ${borderColor}`,
-                        background: bg,
-                        color,
-                        fontSize: 14,
-                        cursor: isRevealed ? 'default' : 'pointer',
-                        fontFamily: 'var(--font-sans)',
-                        transition: 'background 0.1s, border-color 0.1s',
-                      }}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selected !== null && !isRevealed && (
-                <button
-                  onClick={() => reveal(q.id)}
-                  style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--primary)', background: 'var(--primary)', color: 'var(--text-on-primary)', fontSize: 13, fontWeight: 550, cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
-                >
-                  Check answer
-                </button>
-              )}
-
-              {isRevealed && (
-                <div style={{ marginTop: 8, padding: '10px 14px', background: isCorrect ? 'var(--success-soft, #e3f4ea)' : 'var(--error-soft, #fbe9e7)', borderRadius: 'var(--radius-sm)', fontSize: 13, color: 'var(--text-muted)' }}>
-                  <strong style={{ color: isCorrect ? 'var(--success, #2f855a)' : 'var(--error, #c0392b)' }}>
-                    {isCorrect ? 'Correct' : 'Incorrect'}
-                  </strong>{' '}
-                  — {q.explanation}
-                </div>
-              )}
-            </div>
-          );
-        })}
+    <section className={`quiz ${tone}`} aria-labelledby="quiz-h">
+      <div className="quiz-head">
+        <span className="tile-icon" aria-hidden="true"><CircleHelp size={20} /></span>
+        <div>
+          <p>Check yourself · {questions.length} question{questions.length === 1 ? '' : 's'}</p>
+          <h2 id="quiz-h">Quiz</h2>
+        </div>
       </div>
-    </div>
+      {questions.map(q => {
+        const selected = answers[q.id] ?? null;
+        const isRevealed = revealed[q.id] ?? false;
+        const isCorrect = selected === q.correctIndex;
+        return (
+          <div key={q.id} className="quiz-q">
+            <p>{q.text}</p>
+            <div className="quiz-options">
+              {q.options.map((opt, idx) => {
+                const state = isRevealed
+                  ? idx === q.correctIndex ? ' is-right' : selected === idx ? ' is-wrong' : ''
+                  : selected === idx ? ' is-chosen' : '';
+                return (
+                  <button key={idx} type="button" className={`quiz-option${state}`} onClick={() => select(q.id, idx)} disabled={isRevealed} aria-pressed={selected === idx}>
+                    <span className="dot" aria-hidden="true" />
+                    <span>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {selected !== null && !isRevealed && (
+              <button type="button" className="btn primary small" onClick={() => reveal(q.id)}>Check answer</button>
+            )}
+            {isRevealed && (
+              <div className={`quiz-feedback ${isCorrect ? 'is-right' : 'is-wrong'}`} role="status">
+                <strong>{isCorrect ? 'Correct' : 'Incorrect'}</strong> — {q.explanation}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -168,18 +143,25 @@ export default function LessonPage() {
   const { pathId, lessonId } = useParams<{ pathId: string; lessonId: string }>();
   const lesson = lessonId ? getLesson(lessonId) : undefined;
   const path   = pathId   ? getPath(pathId)    : undefined;
+  const { tone, icon: Icon } = pathLook(pathId);
 
   const siblings     = pathId ? getLessonsForPath(pathId) : [];
   const currentIndex = siblings.findIndex(l => l.id === lessonId);
   const prevLesson   = currentIndex > 0 ? siblings[currentIndex - 1] : null;
   const nextLesson   = currentIndex >= 0 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
 
+  const progress = useProgress(s => (lessonId ? s.lessons[lessonId] : undefined));
+  const completeLesson = useProgress(s => s.completeLesson);
+
+  useEffect(() => {
+    if (!lesson || !pathId) return;
+    useProgress.getState().touch({ kind: 'lesson', title: lesson.title, to: `/learn/${pathId}/${lesson.id}` });
+  }, [lesson, pathId]);
+
   if (!lesson) {
     return (
-      <div style={{ maxWidth: 820 }}>
-        <Link to={pathId ? `/learn/${pathId}` : '/learn'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-          <ArrowLeft size={14} aria-hidden="true" /> {path?.title ?? 'Learning paths'}
-        </Link>
+      <div className="page lrn-page">
+        <Link to={pathId ? `/learn/${pathId}` : '/learn'} className="lrn-back"><ArrowLeft size={14} aria-hidden="true" /> {path?.title ?? 'Learn'}</Link>
         <Callout variant="warning" title="Lesson not found">
           No lesson found for <code>{lessonId}</code>.
         </Callout>
@@ -187,60 +169,88 @@ export default function LessonPage() {
     );
   }
 
+  const quizTotal = lesson.quiz?.length ?? 0;
+  const conceptLinks = lesson.body.filter((b): b is Extract<LessonBlock, { kind: 'concept-link' }> => b.kind === 'concept-link');
+
   return (
-    <div style={{ maxWidth: 760 }}>
-      {/* Breadcrumb */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20, fontSize: 13, color: 'var(--text-subtle)' }}>
-        <Link to="/learn" style={{ color: 'var(--text-subtle)', textDecoration: 'none' }}>Learn</Link>
-        <span>/</span>
-        {path && <Link to={`/learn/${pathId}`} style={{ color: 'var(--text-subtle)', textDecoration: 'none' }}>{path.title}</Link>}
-        {path && <span>/</span>}
-        <span style={{ color: 'var(--text-muted)' }}>{lesson.title}</span>
-      </div>
+    <div className={`page lrn-page lesson-page ${tone}`}>
+      <header className={`lrn-head ${tone}`}>
+        <Link to={pathId ? `/learn/${pathId}` : '/learn'} className="lrn-back"><ArrowLeft size={14} aria-hidden="true" /> {path?.title ?? 'Learn'}</Link>
+        <div className="lrn-head-main">
+          <span className="lrn-head-icon" aria-hidden="true"><Icon size={28} /></span>
+          <div className="lrn-head-text">
+            <p className="lrn-eyebrow">
+              {currentIndex >= 0 ? `Lesson ${currentIndex + 1} of ${siblings.length} · ` : ''}{lesson.durationMinutes} min
+            </p>
+            <h1>{lesson.title}</h1>
+            <p>{lesson.summary}</p>
+          </div>
+          {progress && (
+            <div className="lrn-head-aside">
+              <span className="badge success"><CheckCircle2 size={13} aria-hidden="true" /> Completed{progress.quizTotal ? ` · quiz ${progress.quizScore}/${progress.quizTotal}` : ''}</span>
+            </div>
+          )}
+        </div>
+      </header>
 
-      {/* Header */}
-      <h1 style={{ marginBottom: 6 }}>{lesson.title}</h1>
-      <p style={{ color: 'var(--text-muted)', fontSize: 15, marginBottom: 10 }}>{lesson.summary}</p>
-      <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'var(--text-subtle)', marginBottom: 32 }}>
-        <span><Clock size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} aria-hidden="true" />{lesson.durationMinutes} min</span>
-        {currentIndex >= 0 && (
-          <span>Lesson {currentIndex + 1} of {siblings.length}</span>
-        )}
-      </div>
+      <article className="lesson-article">
+        {lesson.body.map((block, i) => renderBlock(block, i, tone))}
+      </article>
 
-      {/* Body */}
-      <div>
-        {lesson.body.map((block, i) => renderBlock(block, i))}
-      </div>
-
-      {/* Quiz */}
       {lesson.quiz && lesson.quiz.length > 0 && (
-        <QuizSection questions={lesson.quiz} />
+        <QuizSection questions={lesson.quiz} tone={tone} onAllRevealed={score => completeLesson(lesson.id, { score, total: quizTotal })} />
       )}
 
-      {/* Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 40, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
-        {prevLesson
-          ? (
-            <Link to={`/learn/${pathId}/${prevLesson.id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', fontSize: 13, textDecoration: 'none' }}>
-              <ArrowLeft size={14} aria-hidden="true" /> {prevLesson.title}
-            </Link>
-          )
-          : <span />
-        }
-        {nextLesson
-          ? (
-            <Link to={`/learn/${pathId}/${nextLesson.id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', border: '1px solid var(--primary)', borderRadius: 'var(--radius-sm)', background: 'var(--primary)', color: 'var(--text-on-primary)', fontSize: 13, fontWeight: 550, textDecoration: 'none' }}>
-              {nextLesson.title} <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          )
-          : (
-            <Link to={pathId ? `/learn/${pathId}` : '/learn'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', fontSize: 13, textDecoration: 'none' }}>
-              Back to path <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          )
-        }
+      {conceptLinks.length > 0 && (
+        <section className="lesson-concepts" aria-labelledby="concepts-h">
+          <h2 id="concepts-h">Concepts in this lesson</h2>
+          <div className="lrn-jump">
+            {conceptLinks.map((b, i) => (
+              <Link key={`${b.conceptId}-${i}`} to={`/encyclopedia/${b.conceptId}`} className={`lrn-chip ${tone}`}>
+                <BookOpen size={13} aria-hidden="true" /> {b.label ?? getArticle(b.conceptId)?.title ?? b.conceptId}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="lesson-complete">
+        <button
+          type="button"
+          className={`btn${progress ? ' is-complete' : ' primary'}`}
+          onClick={() => completeLesson(lesson.id)}
+          disabled={!!progress}
+        >
+          <CheckCircle2 size={16} aria-hidden="true" /> {progress ? 'Lesson complete' : 'Mark lesson complete'}
+        </button>
       </div>
+
+      <nav className="lrn-pager" aria-label="Lessons in this path">
+        {prevLesson ? (
+          <Link to={`/learn/${pathId}/${prevLesson.id}`} className={`lrn-pager-link is-prev ${tone}`}>
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span><small>Previous</small>{prevLesson.title}</span>
+          </Link>
+        ) : (
+          <Link to={pathId ? `/learn/${pathId}` : '/learn'} className="lrn-pager-link is-prev">
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span><small>Back to</small>{path?.title ?? 'Learn'}</span>
+          </Link>
+        )}
+        {nextLesson ? (
+          <Link to={`/learn/${pathId}/${nextLesson.id}`} className={`lrn-pager-link is-next ${tone}`}>
+            <span><small>Next</small>{nextLesson.title}</span>
+            <span className="lrn-pager-icon" aria-hidden="true"><Icon size={20} /></span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link to={pathId ? `/learn/${pathId}` : '/learn'} className={`lrn-pager-link is-next ${tone}`}>
+            <span><small>Path finished?</small>Back to {path?.title ?? 'Learn'}</span>
+            <span className="lrn-pager-icon" aria-hidden="true"><Icon size={20} /></span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }

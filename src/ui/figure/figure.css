@@ -1,0 +1,133 @@
+/* Figure system (ported from ModSimCompass). Colours come from tokens only; one colour, one meaning:
+     team types = the --org-* tokens · baseline / alternative = --chart-1 / --chart-2 · current step = accent ·
+     a problem (queue, wait, gap) = warning · a fix = success.
+   No text is smaller than 12px, and diagrams are laid out at 1:1 for the card width, never scaled. */
+
+.figure-card {
+  --dgm-ink: var(--text);
+  --dgm-quiet: var(--text-muted);
+  --dgm-line: var(--text-subtle);
+  --dgm-surface: var(--bg-elevated);
+  --dgm-outline: var(--border-strong);
+  --dgm-current: var(--accent);
+  --dgm-current-soft: var(--accent-soft);
+  --dgm-problem: var(--warning);
+  --dgm-problem-soft: var(--warning-soft);
+  --dgm-fix: var(--success);
+  --dgm-fix-soft: var(--success-soft);
+  --dgm-baseline: var(--chart-1);
+  --dgm-alternative: var(--chart-2);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--dgm-surface);
+  color: var(--dgm-ink);
+  overflow: hidden;
+}
+.figure-card.is-try { border-color: var(--primary); }
+.figure-card > figcaption.dgm-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 14px 16px 6px; font-size: 14px; }
+.dgm-eyebrow { flex-basis: 100%; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--primary-strong); }
+.dgm-heading strong { font-size: 16px; font-weight: 650; }
+.dgm-heading > span:not(.dgm-eyebrow) { color: var(--dgm-quiet); line-height: 1.5; }
+.dgm-stage { padding: 8px 16px 14px; min-width: 0; }
+.dgm-as-text { border-top: 1px solid var(--border); padding: 8px 16px 10px; font-size: 14px; }
+.dgm-as-text summary { cursor: pointer; width: fit-content; font-size: 13px; font-weight: 600; color: var(--dgm-quiet); }
+.dgm-as-text ul { margin: 8px 0 2px; padding-left: 18px; line-height: 1.55; }
+.dgm-loading { border-radius: var(--radius-sm); background: var(--bg-subtle); }
+.dgm-hint { color: var(--dgm-quiet); font-size: 13px; }
+.dgm-scroll { overflow-x: auto; }
+
+/* Build-up: parts not yet reached by the walkthrough stay faintly visible, so the card is never blank. */
+.figure-card .is-off { opacity: 0.13; }
+.figure-card .dgm-node.is-off { transform: scale(0.94); }
+
+/* ── Walkthrough controls ───────────────────────────── */
+.dgm-walk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.dgm-walk-btns { display: flex; gap: 6px; }
+.dgm-walk-btns button { gap: 4px; }
+.dgm-walk-caption { flex: 1 1 250px; display: flex; align-items: center; gap: 8px; min-height: 42px; margin: 0; font-size: 14px; line-height: 1.4; }
+.dgm-walk-count { flex: none; padding: 1px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-strong); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dgm-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--dgm-quiet); }
+.dgm-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.dgm-sw { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 4px; border: 2px solid; }
+
+/* Mode switch above a diagram (e.g. "Component teams / Stream-aligned") */
+.dgm-view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.dgm-view-toggle { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border); }
+.dgm-view-toggle button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.dgm-view-toggle button:hover { color: var(--text); }
+.dgm-view-toggle button[aria-pressed="true"] { background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow-sm); }
+.dgm-stat { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--dgm-quiet); }
+.dgm-stat b { font-size: 20px; font-weight: 700; color: var(--dgm-ink); font-variant-numeric: tabular-nums; }
+
+/* ── Graphs laid out by elkjs ───────────────────────── */
+.dgm-graph { position: relative; margin: 0 auto; }
+.dgm-edges { position: absolute; inset: 0; overflow: visible; }
+.dgm-edge { color: var(--dgm-line); transition: opacity 0.4s ease, color 0.2s; }
+.dgm-edge-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: stroke-width 0.2s; }
+.dgm-edge-head { fill: currentColor; }
+.dgm-edge.is-problem { color: var(--dgm-problem); }
+.dgm-edge.is-problem .dgm-edge-line { stroke-dasharray: 6 5; stroke-width: 2.5; }
+.dgm-edge.is-fix { color: var(--dgm-fix); }
+.dgm-edge.is-quiet { color: var(--border-strong); }
+.dgm-edge-label { position: absolute; transform: translate(-50%, -50%); padding: 4px 8px; border-radius: 999px; background: var(--dgm-surface); color: var(--dgm-quiet); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; transition: opacity 0.4s ease; }
+.dgm-edge-label.is-problem { color: var(--warning-text, var(--dgm-ink)); border: 1px solid var(--dgm-problem); }
+.dgm-node { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 2px solid var(--dgm-outline); border-radius: 12px; background: var(--dgm-surface); color: var(--dgm-ink); font-size: 13px; line-height: 1.25; transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.25s, border-color 0.25s; }
+.dgm-node strong { font-size: 14px; font-weight: 650; }
+.dgm-node-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dgm-node-text > span { font-size: 12px; color: var(--dgm-quiet); }
+.dgm-node.is-new { box-shadow: 0 0 0 4px var(--dgm-current-soft); border-color: var(--dgm-current); }
+.dgm-node.is-problem { border-color: var(--dgm-problem); background: color-mix(in srgb, var(--dgm-problem-soft) 70%, var(--dgm-surface)); }
+.dgm-backdrop { position: absolute; }
+.dgm-group { position: absolute; inset: 0; border: 2px dashed var(--border-strong); border-radius: 16px; background: color-mix(in srgb, var(--bg-subtle) 70%, transparent); }
+.dgm-group-label { position: absolute; left: 12px; top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--dgm-quiet); }
+
+/* Team Topologies interaction modes: colour of the providing team type plus a dash pattern each. */
+.dgm-edge.tt-x-as-a-service { color: var(--org-platform); }
+.dgm-edge.tt-facilitating { color: var(--org-enabling); }
+.dgm-edge.tt-facilitating .dgm-edge-line { stroke-dasharray: 2 6; }
+.dgm-edge.tt-collaboration { color: var(--org-complicated-subsystem); }
+.dgm-edge.tt-collaboration .dgm-edge-line { stroke-dasharray: 10 6; }
+
+/* Team types: one shape and one colour each, so type is never conveyed by colour alone. */
+.dgm-t-stream { border-color: var(--org-stream-aligned); background: var(--org-stream-aligned-soft); }
+.dgm-t-platform { border-color: var(--org-platform); background: var(--org-platform-soft); border-radius: 4px; }
+.dgm-t-enabling { border-color: var(--org-enabling); background: var(--org-enabling-soft); border-style: dashed; }
+.dgm-t-subsystem { border-color: var(--org-complicated-subsystem); background: var(--org-complicated-subsystem-soft); border-radius: 22px; }
+.dgm-t-component { border-color: var(--border-strong); background: var(--bg-subtle); }
+.dgm-t-system { border-radius: 4px; border-style: solid; border-color: var(--text-subtle); background: var(--bg); }
+
+.dgm-token { fill: var(--dgm-line); opacity: 0; }
+.dgm-token.is-problem { fill: var(--dgm-problem); }
+.dgm-token.is-fix { fill: var(--dgm-fix); }
+
+/* ── Charts ─────────────────────────────────────────── */
+.chart { margin: 0; min-width: 0; }
+.chart-head h3 { font-size: 14px; margin: 0 0 4px; }
+.chart-q { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-table summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 8px; }
+.chart-table-wrap { overflow-x: auto; margin-top: 6px; }
+.chart-data { width: 100%; border-collapse: collapse; font-size: 13px; }
+.chart-data caption { text-align: left; color: var(--text-muted); padding: 4px 0; }
+.chart-data th, .chart-data td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.chart-data .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Motion: only when the reader has not asked for less ── */
+@keyframes dgm-travel { 0% { offset-distance: 0%; opacity: 0; } 14% { opacity: 1; } 86% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes dgm-march { to { stroke-dashoffset: -22; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: path('M0,0 L1,1')) {
+    .dgm-token { offset-rotate: 0deg; animation: dgm-travel 900ms ease-in-out both; }
+    .dgm-token.is-loop { animation: dgm-travel 1400ms linear infinite both; }
+  }
+  .dgm-edge.is-problem:not(.is-off) .dgm-edge-line { animation: dgm-march 1.2s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure-card *, .figure-card *::before, .figure-card *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  .figure-card .is-off { opacity: 1; transform: none; }
+  .dgm-walk-btns, .dgm-view-bar button { display: none; }
+}

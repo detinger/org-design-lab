@@ -1,170 +1,459 @@
 import type { LearningPath, Lesson } from '@/domain/encyclopedia/schema';
 
-interface LessonSeed {
-  id: string;
-  title: string;
-  summary: string;
-  concepts: string[];
-  situation: string;
-  method: string;
-  caution: string;
-  question: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-  challengeId?: string;
-}
+/**
+ * Two advanced paths, eight hand-written lessons. Lesson ids keep the `l-c / l-s / l-r / l-g`
+ * prefixes so that encyclopedia `exercises` references stay stable.
+ */
 
-function makeLesson(seed: LessonSeed): Lesson {
-  return {
-    id: seed.id,
-    title: seed.title,
-    summary: seed.summary,
-    conceptIds: seed.concepts,
+// ─── Systems, Culture and Change ─────────────────────────────────────────────
+
+export const systemsCultureLessons: Lesson[] = [
+  {
+    id: 'l-c-01',
+    title: 'Motivation and Culture Are Design Outcomes',
+    summary: 'Why work design, not posters or perks, shapes motivation — and why culture is what survives pressure.',
+    conceptIds: ['maslow-needs', 'herzberg-two-factor', 'job-characteristics-model', 'mcgregor-theory-x-y', 'schein-culture', 'westrum-culture', 'psychological-safety'],
     durationMinutes: 25,
     body: [
-      { kind: 'heading', level: 2, text: 'The situation' },
-      { kind: 'text', content: seed.situation },
-      { kind: 'heading', level: 2, text: 'A practical method' },
-      { kind: 'text', content: seed.method },
-      { kind: 'callout', variant: 'warning', title: 'Boundary and counterargument', content: seed.caution },
-      { kind: 'list', ordered: true, items: ['State the observation separately from your explanation.', 'Name a competing explanation and evidence that would distinguish it.', 'Design a bounded change with benefit, harm, and stop measures.', 'Review with the people who experience the system.'] },
-      ...seed.concepts.map(conceptId => ({ kind: 'concept-link' as const, conceptId })),
+      { kind: 'heading', level: 2, text: 'A familiar scene' },
+      { kind: 'text', content: 'An engineering group of about sixty people reports falling engagement. Leadership responds with a recognition programme, a new benefits package and a values poster. Six months later the survey has not moved. Interviews tell a different story: engineers rarely see a feature reach a customer, learn about production problems from a separate operations team, and need a manager\'s sign-off to change a configuration value they own. Nobody is lazy or ungrateful — the work itself has been designed to be unmotivating.' },
+      { kind: 'heading', level: 2, text: 'Three theories, one lesson' },
+      { kind: 'text', content: 'Maslow\'s hierarchy, Herzberg\'s two-factor theory and Hackman and Oldham\'s job characteristics model were written decades apart and disagree on much. Maslow\'s fixed pyramid has weak empirical support; Herzberg\'s split between "hygiene" factors (pay, conditions, policy) and "motivators" (achievement, responsibility, the work itself) is contested; the job characteristics model is the best-evidenced of the three. Yet they converge on one practical claim: once basic conditions are adequate, motivation comes from the design of the work — skill variety, task identity (seeing a whole piece of work), task significance, autonomy and feedback — not from incentives layered on top.' },
+      { kind: 'callout', variant: 'info', title: 'McGregor\'s uncomfortable question', content: 'Theory X and Theory Y are not personality types of employees; they are assumptions managers hold. An approval gate on every reversible change, a time-tracking tool, a rule that only leads may talk to users — each encodes a Theory X assumption. McGregor\'s point was that the assumption tends to produce the behaviour it expects: treat people as needing control, and they stop exercising judgement.' },
+      { kind: 'heading', level: 2, text: 'Culture: what happens under pressure' },
+      { kind: 'text', content: 'Edgar Schein distinguished three levels of culture: artifacts (what you can see — the poster, the incident template, the open-plan office), espoused values (what people say they believe) and basic assumptions (what people actually act on, especially when it costs something). A "blameless post-mortem" template is an artifact. If engineers still omit what they were unsure about and wait for the senior person to speak first, the basic assumption — that admitting uncertainty is punished — has not changed. Ron Westrum\'s typology of pathological, bureaucratic and generative cultures is a practical way to read that assumption: what happens to the messenger, how responsibility is shared, whether failure leads to inquiry or scapegoating.' },
+      { kind: 'quote', text: 'Culture is what a group learns over a period of time as that group solves its problems of survival in an external environment and its problems of internal integration.', attribution: 'Edgar H. Schein, Organizational Culture and Leadership (1985)' },
+      { kind: 'callout', variant: 'warning', title: 'Psychological safety is not comfort', content: 'Amy Edmondson defined psychological safety as a shared belief that the team is safe for interpersonal risk-taking — asking a question, admitting a mistake, challenging a decision. It is not the absence of disagreement or high standards; the most useful teams combine high safety with high accountability. Asking people to "speak up" without changing what happens when they do is the most common way to make a culture programme backfire.' },
+      { kind: 'heading', level: 2, text: 'What to change first' },
+      { kind: 'list', ordered: true, items: [
+        'Audit the work design before the incentive design: can a team see a whole outcome, get user feedback directly, and decide reversible things without permission?',
+        'Read culture from behaviour under pressure, not from survey averages: what happened to the last person who reported bad news early?',
+        'Change one consequence, visibly: for example, protect the person who raised a risk in the last incident review and say why.',
+        'Treat motivation theories as prompts for questions, never as diagnoses of individuals.',
+      ] },
+      { kind: 'interactive', vizId: 'westrum-comparison', caption: 'Compare pathological, bureaucratic and generative cultures on how they handle information and failure. Which row would you notice first in a post-incident review?' },
+      { kind: 'concept-link', conceptId: 'job-characteristics-model' },
+      { kind: 'concept-link', conceptId: 'herzberg-two-factor' },
+      { kind: 'concept-link', conceptId: 'maslow-needs' },
+      { kind: 'concept-link', conceptId: 'mcgregor-theory-x-y' },
+      { kind: 'concept-link', conceptId: 'schein-culture' },
+      { kind: 'concept-link', conceptId: 'westrum-culture' },
+      { kind: 'concept-link', conceptId: 'psychological-safety' },
     ],
-    quiz: [{ id: `q-${seed.id}`, text: seed.question, options: seed.options, correctIndex: seed.correct, explanation: seed.explanation }],
-    challengeId: seed.challengeId,
-  };
-}
+    quiz: [
+      {
+        id: 'q-c-01-1',
+        text: 'Which intervention most directly changes a core job characteristic in the job characteristics model?',
+        options: ['Launching a peer-recognition programme', 'Giving a team end-to-end ownership of a customer journey with direct user feedback', 'Renaming the department', 'Adding a weekly status report'],
+        correctIndex: 1,
+        explanation: 'End-to-end ownership changes task identity, autonomy, significance and feedback at once. The other options change artifacts or reporting, not the work.',
+      },
+      {
+        id: 'q-c-01-2',
+        text: 'According to Schein, what is the strongest evidence that a basic assumption has changed?',
+        options: ['A new values poster in every office', 'A renamed incident-review meeting', 'People repeatedly raise bad news early and decisions change as a result', 'A culture survey is launched'],
+        correctIndex: 2,
+        explanation: 'Basic assumptions show in repeated behaviour and its consequences. Posters and renamed meetings are artifacts; a survey measures opinions, not behaviour.',
+      },
+      {
+        id: 'q-c-01-3',
+        text: 'A manager says the team "has psychological safety because nobody argues in retrospectives". What is wrong with this reading?',
+        options: ['Nothing — absence of conflict is the definition', 'Psychological safety is about willingness to take interpersonal risks; silence may be its opposite', 'Retrospectives should be cancelled', 'Only the manager can judge safety'],
+        correctIndex: 1,
+        explanation: 'Edmondson\'s construct is the belief that speaking up is safe. A retrospective where nobody challenges anything may indicate low safety, not high.',
+      },
+    ],
+  },
 
-export const cultureHumanLessons: Lesson[] = [
-  makeLesson({
-    id: 'l-c-01', title: 'Motivation Is a Design Question', summary: 'Compare needs, job characteristics, and managerial assumptions without reducing people to types.', concepts: ['maslow-needs', 'herzberg-two-factor', 'job-characteristics-model', 'mcgregor-theory-x-y'],
-    situation: 'A technology group responds to declining engagement with recognition awards and new benefits. Interviews show that people cannot see a complete outcome, receive little user feedback, and need approval for reversible choices. Several theories can generate questions, but none licenses a single diagnosis from a survey score.',
-    method: 'Audit working conditions separately from autonomy, feedback, task identity, growth, and fairness. Then inspect the management assumptions embedded in allocation, approval, and measurement systems. Choose one observable work-design change rather than trying to “motivate” people directly.',
-    caution: 'Maslow’s fixed pyramid is not empirically universal; Herzberg’s categories are contested; Theory X/Y are managerial assumptions, not employee personalities. Use all three as prompts and test against local evidence.',
-    question: 'Which intervention most directly changes a core job characteristic?', options: ['A motivational poster', 'Giving a team end-to-end ownership and user feedback', 'Renaming the department', 'Adding a status report'], correct: 1, explanation: 'End-to-end ownership can alter task identity, autonomy, significance, and feedback; the other choices mainly change artifacts or reporting.',
-  }),
-  makeLesson({
-    id: 'l-c-02', title: 'Culture: From Artifacts to Learning', summary: 'Use Schein, Westrum, and psychological safety to diagnose behavior without stereotyping groups.', concepts: ['schein-culture', 'westrum-culture', 'psychological-safety', 'mental-models'],
-    situation: 'After a severe incident, leaders introduce blameless-postmortem templates, but staff still omit uncertainties and wait for managers to speak first. The artifact changed while assumptions about status, mistakes, and consequences remained intact.',
-    method: 'Compare visible artifacts, stated values, and repeated behavior under pressure. Ask what happens to messengers, how responsibility is shared, and whether dissent changes decisions. Protect one recurring learning forum and track whether weak signals arrive earlier.',
-    caution: 'Culture models compress a diverse organization. Do not assign a single culture label from one event, confuse psychological safety with comfort, or ask employees to take interpersonal risks without changing consequences.',
-    question: 'What is the strongest evidence of a change in basic assumptions?', options: ['A new values poster', 'A renamed incident meeting', 'Repeated safe escalation that changes decisions', 'A culture survey launch'], correct: 2, explanation: 'Repeated behavior and consequences reveal deeper assumptions more credibly than new artifacts or declarations.',
-  }),
-  makeLesson({
-    id: 'l-c-03', title: 'Conflict, Power, and Participation', summary: 'Distinguish collaboration, consent, authority, and accountable decision rights.', concepts: ['follett-power-with', 'sociocracy', 'decision-rights-raci'],
-    situation: 'Security, product, and operations repeatedly debate release policy. Everyone is consulted, yet nobody knows who can accept residual risk. Meetings seek unanimity and defer conflict until urgent work bypasses the policy.',
-    method: 'Separate interests from positions, define the decision and named accountability, specify input rights, then use joint inquiry to redesign the control. Consent can govern a circle’s domain, but it is not a substitute for regulatory accountability.',
-    caution: 'Collaborative language can mask power. Participation must include access to information, time, safety, and a real path to influence; otherwise consultation merely legitimizes a predetermined decision.',
-    question: 'In a RACI-style assignment, which role should be singular for a specific decision?', options: ['Consulted', 'Informed', 'Accountable', 'Responsible'], correct: 2, explanation: 'A concrete decision needs one accountable owner, even when several people perform work or provide input.',
-  }),
-  makeLesson({
-    id: 'l-c-04', title: 'Capability Communities Across Product Teams', summary: 'Maintain professional learning without recreating a functional approval queue.', concepts: ['communities-of-practice', 'functional-structure', 'team-topologies'],
-    situation: 'An organization moves specialists into product teams. Cross-team standards drift and junior engineers lose mentoring, so leaders propose returning everyone to functional queues. The choice is falsely framed as flow versus professional capability.',
-    method: 'Keep delivery ownership in outcome-aligned teams while cultivating voluntary communities around real practice. Give communities time and stewardship, but distinguish shared learning from mandatory approval and delivery accountability.',
-    caution: 'A community can become an exclusive club or shadow standards board. Observe who participates, whose knowledge counts, and whether guidance improves practice or merely adds review.',
-    question: 'What best distinguishes a healthy community of practice from a functional gate?', options: ['It owns every delivery decision', 'It develops shared practice through participation', 'It has a larger budget', 'It reports to the CIO'], correct: 1, explanation: 'A community’s core mechanism is social learning and shared repertoire, not control of every delivery decision.',
-  }),
+  {
+    id: 'l-c-03',
+    title: 'Power, Decision Rights and Communities of Practice',
+    summary: 'Collaboration is not the absence of authority. Who can decide, who must be heard, and how specialists keep learning in product teams.',
+    conceptIds: ['follett-power-with', 'sociocracy', 'decision-rights-raci', 'communities-of-practice', 'functional-structure', 'team-topologies'],
+    durationMinutes: 25,
+    body: [
+      { kind: 'heading', level: 2, text: 'Everyone consulted, nobody accountable' },
+      { kind: 'text', content: 'Security, product and operations have argued about release policy for a year. Every meeting is inclusive and every decision is deferred until an urgent change bypasses the policy entirely. The organisation has confused participation with decision-making. Mary Parker Follett, writing in the 1920s, had already drawn the distinction: "power-over" (coercion) versus "power-with" (jointly developed capability) — but power-with is built through joint inquiry into the actual situation, not through consensus meetings that avoid the conflict.' },
+      { kind: 'quote', text: 'Conflict is neither good nor bad. It is the appearance of difference, difference of opinions, of interests.', attribution: 'Mary Parker Follett, Creative Experience (1924)' },
+      { kind: 'heading', level: 2, text: 'Make the decision explicit' },
+      { kind: 'text', content: 'Decision-rights tools such as RACI are blunt, but they force one useful question: for this specific decision, who is accountable? "Accepting the residual risk of releasing without a manual security review" is a decision; it needs exactly one accountable owner, a defined set of people who must be consulted, and a record of the input. Sociocratic consent — proceeding unless someone has a reasoned objection within a circle\'s domain — can govern a team\'s own working agreements well, but it does not replace regulatory accountability: an auditor will not accept "the circle consented".' },
+      { kind: 'callout', variant: 'warning', title: 'Collaborative language can hide power', content: 'Participation is only real when people have information, time, safety and a path to influence. A workshop whose outcome was decided in advance does not create power-with; it manufactures legitimacy for a decision already taken, and people notice.' },
+      { kind: 'heading', level: 2, text: 'The specialist problem in product teams' },
+      { kind: 'text', content: 'When an organisation moves database, security and UX specialists into stream-aligned product teams, two things happen within a year: cross-team standards drift, and junior specialists lose mentoring. Someone proposes moving everyone back into functional departments. The choice is usually framed as flow versus professional capability — but that framing is false. Wenger\'s communities of practice describe how practitioners develop shared repertoire through voluntary participation, without owning delivery decisions. Team Topologies makes the same separation: an enabling team or a community can raise capability across stream-aligned teams; it should not become an approval queue.' },
+      { kind: 'heading', level: 2, text: 'Community or shadow gate?' },
+      { kind: 'list', ordered: false, items: [
+        'A community recommends; a gate decides. If a guild can block a release, it is a functional department with a friendlier name.',
+        'Watch who participates and whose knowledge counts: a community of three senior architects is a committee.',
+        'Give communities time and a steward, and judge them by whether practice improved — not by how many reviews they added.',
+      ] },
+      { kind: 'studio-link', label: 'Try it: separate decision rights from reporting lines', description: 'The SaaS Startup Scaling case: two founders approve pricing, roadmap, releases and engine changes. Decide which decisions to delegate, which to reserve, and who must still be consulted.', to: '/cases/saas-startup-scaling' },
+      { kind: 'concept-link', conceptId: 'follett-power-with' },
+      { kind: 'concept-link', conceptId: 'decision-rights-raci' },
+      { kind: 'concept-link', conceptId: 'sociocracy' },
+      { kind: 'concept-link', conceptId: 'communities-of-practice' },
+      { kind: 'concept-link', conceptId: 'functional-structure' },
+      { kind: 'concept-link', conceptId: 'team-topologies' },
+    ],
+    quiz: [
+      {
+        id: 'q-c-03-1',
+        text: 'In a RACI-style assignment for a specific decision, which role must be singular?',
+        options: ['Consulted', 'Informed', 'Accountable', 'Responsible'],
+        correctIndex: 2,
+        explanation: 'One person is accountable for a concrete decision even when several people do the work or give input. Two accountable owners means none.',
+      },
+      {
+        id: 'q-c-03-2',
+        text: 'What best distinguishes a healthy community of practice from a functional gate?',
+        options: ['It owns every delivery decision in its discipline', 'It develops shared practice through voluntary participation and does not block delivery', 'It has a larger budget', 'It reports directly to the CIO'],
+        correctIndex: 1,
+        explanation: 'A community\'s mechanism is social learning and shared repertoire. Once it controls delivery decisions it has become a functional department with approval authority.',
+      },
+    ],
+  },
+
+  {
+    id: 'l-s-01',
+    title: 'Feedback Loops, Complexity and Safe-to-Fail Change',
+    summary: 'Why the same problem keeps coming back, and how to change a complex organisation without betting everything on one rollout.',
+    conceptIds: ['feedback-loops', 'system-archetypes', 'meadows-leverage', 'complex-adaptive-systems', 'cynefin', 'safe-to-fail-experiments'],
+    durationMinutes: 25,
+    body: [
+      { kind: 'heading', level: 2, text: 'The incident that keeps recurring' },
+      { kind: 'text', content: 'A platform team is hit by incidents, so it defers the reliability work that would prevent them. Deferred work increases incidents. Management adds contractors, which reduces pressure just enough that the systemic fix is postponed again. Each post-mortem lists plausible root causes; none of them is the loop. Senge called this archetype "shifting the burden": a symptomatic fix (contractors, heroics) relieves pressure and quietly weakens the fundamental solution.' },
+      { kind: 'heading', level: 2, text: 'Drawing the loop' },
+      { kind: 'text', content: 'A causal-loop diagram names measurable variables — incident count, reliability backlog, pressure, contractor hours — and signed links between them. Close the loops; mark the delays. The delay is the point: reliability work pays off months later, so it always looks less effective than the quick fix that pays off this week. Delays also cause overshoot. Hiring ten engineers against a backlog, with six months to productivity, produces coordination overhead before it produces capacity.' },
+      { kind: 'callout', variant: 'warning', title: 'A diagram is a hypothesis', content: 'Boundary choices, missing stakeholders and vague variables can make a causal-loop diagram prove whatever its author believed. Before acting on one, ask what observation over time would contradict it — and look for that observation first.' },
+      { kind: 'heading', level: 2, text: 'When analysis is not enough' },
+      { kind: 'text', content: 'Some problems can be analysed to a solution: a performance regression has a cause that an expert can find. Reorganising forty teams is different. The teams adapt to the rollout itself; goals, dependencies and constraints differ locally; cause and effect will only be clear afterwards. Dave Snowden\'s Cynefin framework calls this the complex domain, where the appropriate response is probe–sense–respond: run several bounded experiments, observe, then amplify what works and dampen what does not. Copying one celebrated team\'s operating model across all forty is an irreversible programme pretending to be a decision.' },
+      { kind: 'heading', level: 2, text: 'What makes an experiment safe to fail' },
+      { kind: 'list', ordered: false, items: [
+        'Failure is contained: it cannot cascade into other teams or customers.',
+        'It is observable: you defined in advance what success and failure look like.',
+        'It is recoverable: there is a known way back, and a stop condition that triggers it.',
+        'It preserves variation: several different probes run, so you learn what works where, not just whether one idea worked once.',
+      ] },
+      { kind: 'callout', variant: 'recommendation', title: 'Leverage before resources', content: 'Donella Meadows ranked places to intervene in a system from parameters (weakest) to goals and paradigms (strongest). Before funding more capacity, check whether the problem is a missing feedback loop — the platform team never sees the cost of the incidents it causes downstream — or a goal that rewards the quick fix.' },
+      { kind: 'interactive', vizId: 'bottleneck-explorer', caption: 'Add capacity at a stage that is not the constraint and watch throughput stay where it is — a balancing structure that explains why "more people" so often fails.' },
+      { kind: 'concept-link', conceptId: 'feedback-loops' },
+      { kind: 'concept-link', conceptId: 'system-archetypes' },
+      { kind: 'concept-link', conceptId: 'meadows-leverage' },
+      { kind: 'concept-link', conceptId: 'complex-adaptive-systems' },
+      { kind: 'concept-link', conceptId: 'cynefin' },
+      { kind: 'concept-link', conceptId: 'safe-to-fail-experiments' },
+    ],
+    quiz: [
+      {
+        id: 'q-s-01-1',
+        text: 'Why do delays matter in feedback analysis?',
+        options: ['They prove causality', 'They can make an intervention look ineffective and trigger overreaction before its effect appears', 'They remove uncertainty', 'They always create reinforcing loops'],
+        correctIndex: 1,
+        explanation: 'Delayed effects hide the feedback. Decision-makers add more of the intervention, or abandon it, before the earlier change has had time to show.',
+      },
+      {
+        id: 'q-s-01-2',
+        text: 'Which feature makes an organisational experiment safe-to-fail?',
+        options: ['It is inexpensive', 'Senior leadership sponsors it', 'Its failure is bounded, observable and recoverable, with a stop condition', 'It is run by an agile team'],
+        correctIndex: 2,
+        explanation: 'Safety comes from containment, observability and recovery, not from cost, sponsorship or method branding.',
+      },
+      {
+        id: 'q-s-01-3',
+        text: 'In the "shifting the burden" archetype, what weakens over time?',
+        options: ['The symptomatic fix', 'The fundamental solution', 'The problem symptom', 'The delay'],
+        correctIndex: 1,
+        explanation: 'Each symptomatic fix reduces the pressure to invest in the fundamental solution, which atrophies until the organisation depends on the quick fix.',
+      },
+    ],
+  },
+
+  {
+    id: 'l-s-03',
+    title: 'Boundaries, Variety and Bounded Decisions',
+    summary: 'Ashby, Beer and Simon on why central control fails against diverse work — and how to design decisions for people with limited time and information.',
+    conceptIds: ['general-systems-theory', 'ashby-requisite-variety', 'vsm-beer', 'bounded-rationality', 'mental-models', 'decision-rights-raci'],
+    durationMinutes: 25,
+    body: [
+      { kind: 'heading', level: 2, text: 'The operations centre that could not keep up' },
+      { kind: 'text', content: 'A global company centralises all production response into one operations centre with a standard runbook. Within a year the exception list is longer than the runbook. The products differ in traffic patterns, regulation, release cadence and failure modes; one controller with one playbook cannot match that variety. Ross Ashby stated the underlying law in 1956: only variety can absorb variety. A regulator needs at least as many distinct responses as the disturbances it must handle — or it must reduce the variety it faces.' },
+      { kind: 'heading', level: 2, text: 'Attenuate, amplify, or delegate' },
+      { kind: 'text', content: 'There are only three honest responses to a variety gap. Attenuate the environment\'s variety (standardise the services so fewer kinds of incident exist). Amplify the regulator\'s variety (give the centre more playbooks, automation and expertise). Or delegate: let the team closest to each product regulate it, and keep the centre for the few things that genuinely need a single view. Most "centralise everything" decisions skip this analysis and discover the gap through exceptions.' },
+      { kind: 'heading', level: 2, text: 'Beer\'s viable system' },
+      { kind: 'text', content: 'Stafford Beer\'s Viable System Model asks what any organisation needs in order to survive in a changing environment: autonomous operational units (System 1), coordination between them (2), operational control and resource bargaining (3), intelligence about the outside and the future (4), and identity and policy (5) — and the same five functions again inside each operational unit, recursively. Used diagnostically, it exposes the usual IT gaps: a central "architecture" function doing System 3 control while nobody does System 4 intelligence; product teams with autonomy but no coordination channel, so they rediscover each other\'s problems.' },
+      { kind: 'callout', variant: 'warning', title: 'Cybernetics is a lens, not a verdict', content: 'Variety counts and recursion diagrams can dehumanise a social system if they ignore knowledge, power, purpose and what the people inside the "units" experience. The vocabulary helps you ask where control is attempted without capacity; it does not tell you what the organisation should value.' },
+      { kind: 'heading', level: 2, text: 'Decisions by people with limited attention' },
+      { kind: 'text', content: 'Herbert Simon\'s bounded rationality is the other half of the picture. A portfolio board meets once a year, receives polished business cases, and chooses the most legible ones. It is not irrational; it is satisficing — picking an acceptable option within the information and time it has. The design error is upstream: the process determines which options can even be seen. Small experiments, emerging risks and frontline evidence never reach the room. Improving the decision means improving the choice environment — what information arrives, who frames the alternatives, how often the decision is revisited — not appointing a more senior board.' },
+      { kind: 'list', ordered: true, items: [
+        'Name the system-in-focus and its environment before arguing about control.',
+        'For each central function, ask: does it have the variety to regulate what it claims to regulate? If not — attenuate, amplify or delegate.',
+        'For each recurring decision, map what information reaches it and who shapes the options; fix that before fixing the decision-makers.',
+        'Remember that bounded rationality explains limits; it does not excuse secrecy or excluding the people who hold the evidence.',
+      ] },
+      { kind: 'studio-link', label: 'Try it: find where control exceeds capacity', description: 'Open the Platform Team Overload case: one platform team regulating forty product teams through tickets is a textbook variety gap. Decide what to attenuate, amplify or delegate.', to: '/cases/platform-team-overload' },
+      { kind: 'concept-link', conceptId: 'general-systems-theory' },
+      { kind: 'concept-link', conceptId: 'ashby-requisite-variety' },
+      { kind: 'concept-link', conceptId: 'vsm-beer' },
+      { kind: 'concept-link', conceptId: 'bounded-rationality' },
+      { kind: 'concept-link', conceptId: 'mental-models' },
+      { kind: 'concept-link', conceptId: 'decision-rights-raci' },
+    ],
+    quiz: [
+      {
+        id: 'q-s-03-1',
+        text: 'Ashby\'s law of requisite variety implies that an effective regulator needs:',
+        options: ['More hierarchy', 'At least as much response variety as the relevant disturbances, or a way to reduce them', 'One standardised response', 'Complete prediction of the environment'],
+        correctIndex: 1,
+        explanation: 'Only variety can absorb variety. The regulator must match the disturbances it faces or attenuate them; a single standard response guarantees exceptions.',
+      },
+      {
+        id: 'q-s-03-2',
+        text: 'What is satisficing?',
+        options: ['Maximising every outcome simultaneously', 'Choosing an acceptable option within cognitive and information limits', 'Avoiding decisions', 'Delegating to an algorithm'],
+        correctIndex: 1,
+        explanation: 'Simon\'s term for selecting an option that meets relevant thresholds when exhaustive optimisation is not possible — which is almost always.',
+      },
+    ],
+  },
 ];
 
-export const systemsChangeLessons: Lesson[] = [
-  makeLesson({
-    id: 'l-s-01', title: 'From Events to Feedback Structure', summary: 'Build and challenge causal-loop explanations for recurring organizational behavior.', concepts: ['feedback-loops', 'system-archetypes', 'meadows-leverage'],
-    situation: 'Incident demand leads teams to defer reliability work. Deferred work increases incidents, while temporary staffing reduces pressure just enough to postpone systemic change. A list of root causes misses the circular pattern and delay.',
-    method: 'Graph measurable variables and signed causal links, close the reinforcing and balancing loops, mark delays, and compare the model with behavior over time. Use archetypes to generate questions, then select leverage only after seeking disconfirming evidence.',
-    caution: 'A causal-loop diagram is a hypothesis, not proof. Boundary choices, missing stakeholders, and vague variables can predetermine the conclusion.',
-    question: 'Why are delays important in feedback analysis?', options: ['They prove causality', 'They can make an intervention appear ineffective or cause overshoot', 'They remove uncertainty', 'They always create reinforcing loops'], correct: 1, explanation: 'Delayed effects obscure feedback and can trigger overreaction before an earlier intervention becomes visible.',
-  }),
-  makeLesson({
-    id: 'l-s-02', title: 'Complexity and Safe-to-Fail Change', summary: 'Choose probes for complex conditions and rules for amplification, dampening, and stopping.', concepts: ['complex-adaptive-systems', 'cynefin', 'safe-to-fail-experiments'],
-    situation: 'A division wants to copy one celebrated operating model across forty teams. Goals, dependencies, capability, and local constraints differ, and teams will adapt to the rollout itself. A single irreversible program hides that uncertainty.',
-    method: 'Classify the decision context, run several coherent bounded probes, define observation windows and harm limits, and preserve enough variation to learn. Amplify favorable patterns only after checking local and system-level effects.',
-    caution: '“Complex” does not mean leaderless, evidence-free, or harmless. Some constraints are clear, some expertise is analyzable, and affected people must have meaningful protection and voice.',
-    question: 'Which feature makes an experiment safe-to-fail?', options: ['It is inexpensive', 'Leadership supports it', 'Failure is bounded, observable, and recoverable', 'It uses an agile team'], correct: 2, explanation: 'Safety comes from containment, observability, recovery, and stop conditions—not merely cost or method branding.',
-  }),
-  makeLesson({
-    id: 'l-s-03', title: 'Boundaries, Variety, and Viability', summary: 'Use system boundaries, requisite variety, and viable-system recursion to test control designs.', concepts: ['general-systems-theory', 'ashby-requisite-variety', 'vsm-beer'],
-    situation: 'A central operations center standardizes all responses to a diverse global product portfolio. Exceptions multiply because the controller sees less situational variety than the services it is expected to regulate.',
-    method: 'Declare the system-in-focus and environment, compare disturbance variety with response variety, then decide what to attenuate, amplify, or delegate. Check operational autonomy, coordination, control, intelligence, and policy at each recursive level.',
-    caution: 'Cybernetic vocabulary can dehumanize social systems if variety is treated as a count detached from knowledge, power, purpose, and lived consequences.',
-    question: 'Ashby’s law implies an effective regulator needs:', options: ['More hierarchy', 'At least enough response variety for relevant disturbances', 'One standardized response', 'Complete prediction'], correct: 1, explanation: 'Only variety can absorb variety; the controller needs adequate responses or must reduce the variety it faces.',
-  }),
-  makeLesson({
-    id: 'l-s-04', title: 'Decision-Making with Bounded Information', summary: 'Design realistic governance for limited attention, incomplete options, and competing mental models.', concepts: ['bounded-rationality', 'mental-models', 'decision-rights-raci'],
-    situation: 'A portfolio board receives polished business cases once a year and selects the most legible proposals. Small experiments and emerging risks remain invisible because the process determines which options can be considered.',
-    method: 'Map what information reaches the decision, who frames alternatives, search cost, time pressure, and revision cadence. Improve the choice environment and feedback instead of assuming more rational or more senior people will optimize globally.',
-    caution: 'Bounded rationality describes constraints; it does not excuse secrecy, avoidable bias, or excluding people who hold essential evidence.',
-    question: 'What is satisficing?', options: ['Maximizing every outcome', 'Choosing an acceptable option within cognitive and information limits', 'Avoiding all decisions', 'Delegating to an algorithm'], correct: 1, explanation: 'Satisficing selects an option that meets relevant thresholds when exhaustive global optimization is unavailable.',
-  }),
+export const systemsCulturePath: LearningPath = {
+  id: 'systems-culture-change',
+  title: 'Systems, Culture and Change',
+  description: 'Motivation and culture as design outcomes, decision rights and communities, feedback loops and complexity, and the cybernetics of control. How to change an organisation you cannot fully predict.',
+  effortHours: 1.7,
+  prerequisitePathIds: ['foundations'],
+  lessonIds: systemsCultureLessons.map(l => l.id),
+  capstoneConceptId: 'safe-to-fail-experiments',
+  capstoneChallengeId: 'c09-cynefin-domain',
+};
+
+// ─── Flow, Governance and AI ─────────────────────────────────────────────────
+
+export const flowGovernanceLessons: Lesson[] = [
+  {
+    id: 'l-r-01',
+    title: 'See the Flow Before You Optimise It',
+    summary: 'Value streams, work in progress, queues and the constraint — why everyone is busy and nothing ships.',
+    conceptIds: ['value-stream-mapping', 'wip-limits', 'queueing-variability', 'toc-bottleneck', 'littles-law'],
+    durationMinutes: 25,
+    body: [
+      { kind: 'heading', level: 2, text: 'Busy everywhere, slow everywhere' },
+      { kind: 'text', content: 'Every specialist group in the department reports utilisation above ninety percent. Customer changes still wait weeks. Whenever someone becomes free, new work is started, so the number of items in flight keeps growing; the oldest items age quietly; and when budget comes, it goes to the most visibly busy team. Nothing in this picture is a people problem. It is what a system with unlimited work in progress and variable demand does.' },
+      { kind: 'heading', level: 2, text: 'Walk one item through' },
+      { kind: 'text', content: 'Value-stream mapping is unglamorous: pick one real request, follow it from "asked" to "in the customer\'s hands", and record at every step the time it was worked on and the time it waited. Practitioner mappings of software delivery routinely find that most of the elapsed time is waiting — for review, for an environment, for a decision, for the next planning meeting. Measure your own; the ratio is the single most persuasive number you can put in front of leadership.' },
+      { kind: 'callout', variant: 'info', title: 'Little\'s Law is arithmetic, not advice', content: 'Average lead time = average work in progress ÷ average throughput. It holds for any stable system. If throughput is fixed by capacity, the only way to cut lead time is to cut work in progress. That is why a Kanban WIP limit works: it is uncomfortable precisely because it forces the question "what is blocking us?" instead of "what can we start next?"' },
+      { kind: 'heading', level: 2, text: 'Why queues explode near full utilisation' },
+      { kind: 'text', content: 'Queueing theory adds the part intuition misses: with variable arrivals and variable service times, waiting time does not grow linearly with utilisation — it grows steeply as utilisation approaches one hundred percent. A review step "fully loaded" at ninety-five percent is not efficient; it is a queue generator. Slack at a variable step is not waste; it is the price of predictable flow.' },
+      { kind: 'heading', level: 2, text: 'The constraint' },
+      { kind: 'text', content: 'Goldratt\'s Theory of Constraints sharpens the focus: in any flow there is one binding constraint, and throughput of the whole is set by it. Time saved anywhere else is an illusion; time saved at the constraint is real. Find the step with the longest queue and highest utilisation. Protect it from interruptions, subordinate the other steps to its pace, and only then invest in raising its capacity. Then expect the constraint to move — and look again.' },
+      { kind: 'callout', variant: 'warning', title: 'Averages hide the people who wait longest', content: 'A WIP limit or extra capacity can simply move the queue downstream, and an improved average can conceal a class of request — or a group of users — that still waits for months. Measure the end-to-end system and inspect the distribution, not only the mean.' },
+      { kind: 'interactive', vizId: 'bottleneck-explorer', caption: 'Double Development capacity and watch throughput stay flat; then add capacity at the real constraint. The model is deterministic, so the comparison is exact.' },
+      { kind: 'concept-link', conceptId: 'value-stream-mapping' },
+      { kind: 'concept-link', conceptId: 'wip-limits' },
+      { kind: 'concept-link', conceptId: 'littles-law' },
+      { kind: 'concept-link', conceptId: 'queueing-variability' },
+      { kind: 'concept-link', conceptId: 'toc-bottleneck' },
+    ],
+    quiz: [
+      {
+        id: 'q-r-01-1',
+        text: 'What usually happens to waiting time as a variable service step approaches full utilisation?',
+        options: ['It falls linearly', 'It grows steeply and becomes unstable', 'Throughput becomes unlimited', 'Variation disappears'],
+        correctIndex: 1,
+        explanation: 'Variability and near-full utilisation interact; queues grow non-linearly, which is why a "fully loaded" step is a bottleneck generator rather than an efficiency.',
+      },
+      {
+        id: 'q-r-01-2',
+        text: 'Throughput is fixed by capacity. According to Little\'s Law, how do you reduce average lead time?',
+        options: ['Start more work so people are never idle', 'Reduce work in progress', 'Add status meetings', 'Increase batch size'],
+        correctIndex: 1,
+        explanation: 'Lead time = WIP ÷ throughput. With throughput fixed, lower WIP is the only lever. Starting more work makes it worse.',
+      },
+      {
+        id: 'q-r-01-3',
+        text: 'A team halves the time of a non-constraint step. What does Theory of Constraints predict for end-to-end throughput?',
+        options: ['It roughly doubles', 'It rises in proportion to the saving', 'It barely changes', 'It falls'],
+        correctIndex: 2,
+        explanation: 'Throughput is set by the constraint. Improvements elsewhere only add idle time or inventory in front of the constraint.',
+      },
+    ],
+  },
+
+  {
+    id: 'l-r-02',
+    title: 'Reliability and the Platform as a Product',
+    summary: 'SLOs and error budgets turn the speed-versus-stability argument into a decision; an internal platform earns adoption by making the right thing easy.',
+    conceptIds: ['service-level-objectives', 'error-budgets', 'site-reliability-engineering', 'internal-developer-platform', 'platform-engineering', 'developer-experience'],
+    durationMinutes: 25,
+    body: [
+      { kind: 'heading', level: 2, text: 'Two anecdotes walk into a meeting' },
+      { kind: 'text', content: 'Product wants faster releases. Operations wants stability. Each side has stories. Uptime is 99.9 percent, which sounds fine until someone notices that the checkout journey failed for one region for three days and the aggregate barely moved. After every outage the severity is argued about afterwards. The Site Reliability Engineering practice that grew at Google reframes the argument: decide, in advance, how much unreliability the users will tolerate, and spend it deliberately.' },
+      { kind: 'heading', level: 2, text: 'Indicator, objective, budget' },
+      { kind: 'text', content: 'A service-level indicator is something the user actually experiences — the fraction of checkout attempts that complete within two seconds — not a server metric. A service-level objective is the chosen target for it. The error budget is what is left between the objective and perfection: at 99.5 percent monthly, roughly 3.6 hours of failing checkouts. The policy is the part most organisations skip: while budget remains, the team ships freely; when it is exhausted, feature work pauses in favour of reliability work. Agreed before the next incident, that policy ends the anecdote war.' },
+      { kind: 'callout', variant: 'warning', title: 'An SLO is a choice, not a permission slip', content: 'A healthy aggregate can hide unacceptable harm to a subgroup — one region, one accessibility path, one customer tier. Inspect severe-case behaviour alongside the average, and never let "we are within budget" justify a preventable failure that fell on the same people every time.' },
+      { kind: 'heading', level: 2, text: 'The platform that was really a ticket queue' },
+      { kind: 'text', content: 'A "platform team" serves forty product teams. There is a portal that lists request types, but almost every request still needs a synchronous conversation; pipelines are bespoke; the roadmap follows whichever executive shouted last. Leadership calls it self-service. Self-service is a property of the interaction, not of the tooling: consumers can achieve an outcome through a supported path without waiting for a provider to act. By that test the team is a service desk, and an overloaded one.' },
+      { kind: 'heading', level: 2, text: 'Platform as product' },
+      { kind: 'text', content: 'Treating the internal developer platform as a product means doing the things a product team does: research one developer journey end to end; define the thinnest viable platform that removes real cognitive load; build a paved road with an escape hatch rather than a mandate; publish what the platform owns and what it does not; and measure adoption, task success, time-to-first-deploy and the developers\' own experience. Team Topologies describes the healthy relationship as X-as-a-Service: a clear boundary, low-bandwidth interaction, and a provider that behaves like a vendor its users could leave.' },
+      { kind: 'callout', variant: 'recommendation', title: 'Earn adoption; do not mandate it', content: 'A centralised abstraction can force product teams into the wrong model. If adoption has to be compelled to make the dashboard look green, the platform is not yet a product. Mandates belong to a very small set of genuinely shared concerns — identity, audit evidence — and should be named as such.' },
+      { kind: 'studio-link', label: 'Try it: turn the queue into a product', description: 'Work through the Platform Team Overload case: one platform team, seven product teams and a ticket queue. Decide what becomes self-service, what stays supported, and who migrates the teams.', to: '/cases/platform-team-overload' },
+      { kind: 'concept-link', conceptId: 'service-level-objectives' },
+      { kind: 'concept-link', conceptId: 'error-budgets' },
+      { kind: 'concept-link', conceptId: 'site-reliability-engineering' },
+      { kind: 'concept-link', conceptId: 'internal-developer-platform' },
+      { kind: 'concept-link', conceptId: 'platform-engineering' },
+      { kind: 'concept-link', conceptId: 'developer-experience' },
+    ],
+    quiz: [
+      {
+        id: 'q-r-02-1',
+        text: 'What is an error budget derived from?',
+        options: ['Team capacity', 'The gap between the SLO and perfect reliability', 'Incident headcount', 'Deployment frequency'],
+        correctIndex: 1,
+        explanation: 'The SLO sets the tolerated unreliability; the remainder up to 100 percent is the budget that a pre-agreed policy spends.',
+      },
+      {
+        id: 'q-r-02-2',
+        text: 'Which observation best indicates genuine self-service?',
+        options: ['A ticket portal exists', 'Users complete a supported journey without synchronous help from the platform team', 'The platform offers many tools', 'All teams are mandated to adopt it'],
+        correctIndex: 1,
+        explanation: 'Self-service is an interaction property: the consumer achieves the outcome through a supported interface without waiting on the provider.',
+      },
+      {
+        id: 'q-r-02-3',
+        text: 'A platform team wants to show adoption and proposes a company-wide mandate. What does the "platform as product" view suggest instead?',
+        options: ['A larger mandate', 'Earning adoption by removing real cognitive load from one developer journey at a time', 'Renaming the team', 'Closing the ticket portal'],
+        correctIndex: 1,
+        explanation: 'A product earns its users. Compelled adoption hides whether the platform actually helps and removes the feedback the platform team needs.',
+      },
+    ],
+  },
+
+  {
+    id: 'l-g-01',
+    title: 'Governance, Architecture and Strategy at the Right Scale',
+    summary: 'Governing is not managing. How ISO/IEC 38500, COBIT, ITIL, TOGAF and Wardley mapping fit together — and what to leave out.',
+    conceptIds: ['iso-38500', 'cobit', 'it-governance', 'itil', 'devsecops', 'togaf', 'wardley-mapping', 'federated-it'],
+    durationMinutes: 30,
+    body: [
+      { kind: 'heading', level: 2, text: 'The committee that approves documents' },
+      { kind: 'text', content: 'A governance committee signs off project charters and architecture decision records. Asked what technology outcomes it is directing, how it oversees performance after launch, or who owns a decision once a product is live, it cannot answer. It is doing management review and calling it governance. ISO/IEC 38500 draws the line: a governing body evaluates, directs and monitors the organisation\'s use of IT, and remains accountable for it; management plans, builds and runs. Confusing the two produces committees that are busy and unaccountable at the same time.' },
+      { kind: 'heading', level: 2, text: 'Frameworks as menus, not checklists' },
+      { kind: 'text', content: 'COBIT 2019 is explicit that a governance system should be tailored through "design factors" — enterprise strategy, risk profile, regulatory context, sourcing model — rather than adopted whole. ITIL 4 describes service management as value co-creation through a service value system, not as a set of mandatory processes. TOGAF\'s Architecture Development Method is meant to be configured to the decision and stakeholders at hand. Each framework says, in its own words, "use the parts that fit". Each is routinely implemented as a template exercise, which produces compliance theatre: artefacts that exist, controls that do not change risk.' },
+      { kind: 'callout', variant: 'warning', title: 'A capability score is not evidence of governance', content: 'Neither a framework catalogue nor a maturity rating shows that direction, oversight, accountability, value and risk actually operate. Ask for the last decision the governing body changed because of monitoring. If there is none, the system is decorative.' },
+      { kind: 'heading', level: 2, text: 'Controls in the flow' },
+      { kind: 'text', content: 'The same confusion shows up in security. Reviews at release time, a service team that owns incidents but not product priorities, delivery teams who treat controls as somebody else\'s queue: every group can demonstrate activity while the service stays slow and risky. DevSecOps is the attempt to put control objectives into the value stream — automate repeatable evidence, name who owns residual risk, connect incident learning to product decisions — while keeping independent challenge where regulation requires it. Automation is not assurance by itself; it has to preserve evidence, accountability and an escalation path.' },
+      { kind: 'heading', level: 2, text: 'Seeing the strategic landscape' },
+      { kind: 'text', content: 'An enterprise with dozens of product roadmaps, duplicated capabilities and an architecture review that only sees designs after teams have committed does not have a strategy problem on slides; it has a visibility problem. Simon Wardley\'s mapping draws the components of a user need along an axis of evolution — genesis, custom-built, product, commodity — and makes the strategic choice visible: build the differentiating thing, buy or rent the commodity, and stop running a bespoke pipeline that the market commoditised five years ago. Federated IT then asks which decisions belong to the enterprise (identity, audit evidence, data boundaries) and which belong to the product (everything else), and writes that down.' },
+      { kind: 'list', ordered: true, items: [
+        'Start from the organisation\'s purpose and the governing body\'s accountability, not from a framework table of contents.',
+        'Configure the method to the decision: how much ADM, how many COBIT objectives, which ITIL practices — chosen, not maximal.',
+        'Put controls where the work happens and keep the exception path explicit.',
+        'Map before you standardise: a map shows which components deserve a central decision and which do not.',
+      ] },
+      { kind: 'studio-link', label: 'Try it: a governance change memo', description: 'Challenge C24 asks you to compare a hierarchy, Team Topologies and Org Topologies in a change memo for a regulated organisation — the governance questions above are the rubric.', to: '/challenges/c24-compare-frameworks' },
+      { kind: 'concept-link', conceptId: 'iso-38500' },
+      { kind: 'concept-link', conceptId: 'cobit' },
+      { kind: 'concept-link', conceptId: 'it-governance' },
+      { kind: 'concept-link', conceptId: 'itil' },
+      { kind: 'concept-link', conceptId: 'devsecops' },
+      { kind: 'concept-link', conceptId: 'togaf' },
+      { kind: 'concept-link', conceptId: 'wardley-mapping' },
+      { kind: 'concept-link', conceptId: 'federated-it' },
+    ],
+    quiz: [
+      {
+        id: 'q-g-01-1',
+        text: 'Which responsibility remains with a governing body under ISO/IEC 38500?',
+        options: ['Running every control', 'Writing every procedure', 'Direction, oversight and accountability for the organisation\'s use of IT', 'Administering the service desk'],
+        correctIndex: 2,
+        explanation: 'Management operates the system; the governing body evaluates, directs and monitors and stays accountable.',
+      },
+      {
+        id: 'q-g-01-2',
+        text: 'What should determine how much of TOGAF\'s ADM an organisation uses?',
+        options: ['The maximum available artefact set', 'The decision, stakeholders and change context', 'Certification level of the architects', 'Headcount alone'],
+        correctIndex: 1,
+        explanation: 'TOGAF itself says the method is to be configured to the situation. Exhaustive use is neither required nor automatically valuable.',
+      },
+      {
+        id: 'q-g-01-3',
+        text: 'What must continuous control automation preserve to count as assurance?',
+        options: ['A separate manual gate for every change', 'Evidence, accountability and an escalation path', 'Maximum tool count', 'Only developer speed'],
+        correctIndex: 1,
+        explanation: 'Automation makes evidence timely and repeatable; it does not remove the need for a named owner of residual risk and a route for exceptions.',
+      },
+    ],
+  },
+
+  {
+    id: 'l-g-03',
+    title: 'Measuring Without Manufacturing the Number — and Designing for Humans with AI',
+    summary: 'Goodhart\'s law meets the productivity dashboard; then the same discipline applied to AI assistants, where the bottleneck and the accountability both move.',
+    conceptIds: ['space-framework', 'developer-experience', 'evidence-based-management', 'goodharts-law', 'human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems'],
+    durationMinutes: 30,
+    body: [
+      { kind: 'heading', level: 2, text: 'The score that ate the system' },
+      { kind: 'text', content: 'Leadership defines one engineering productivity score — a blend of commits, story points and tickets closed — and ties it to bonuses. Within two quarters, visible activity is up: smaller commits, more tickets, fewer difficult services touched. Work migrates to tools the score cannot see. Customer outcomes barely change. Charles Goodhart\'s observation, generalised by Marilyn Strathern, is that when a measure becomes a target it ceases to be a good measure. The measure did not fail; it did exactly what consequences attached to it made it do.' },
+      { kind: 'quote', text: 'When a measure becomes a target, it ceases to be a good measure.', attribution: 'Marilyn Strathern, restating Goodhart\'s law (1997)' },
+      { kind: 'heading', level: 2, text: 'Balanced evidence, not more dashboards' },
+      { kind: 'text', content: 'The SPACE framework (satisfaction, performance, activity, communication, efficiency) and the developer experience research behind it make one structural point: no single dimension can be read alone, because each one can be improved at the expense of another. Scrum.org\'s Evidence-Based Management does the same at the organisational level — current value, unrealised value, ability to innovate, time to market — and insists you start from a decision and a hypothesis, not from available data. Balanced does not mean collecting everything; it means keeping enough independent evidence to notice gaming and harm. The safest use of DORA, SPACE or any delivery metric is diagnosing a system and testing an improvement, never ranking individuals.' },
+      { kind: 'callout', variant: 'warning', title: 'Every attached consequence changes the system', content: 'Before you publish a metric, ask: what will people reasonably do to look good on it? If the answer is something you do not want, the metric needs a counter-measure beside it or no consequence attached at all. Keep measures revisable; a metric that cannot be retired becomes a ritual.' },
+      { kind: 'heading', level: 2, text: 'The same problem, with assistants' },
+      { kind: 'text', content: 'A product division adopts AI assistants for coding, support and analysis. Local throughput looks higher. But review work has grown, evaluation of outputs has no owner, the incident-response path for an assistant that gives a customer wrong advice is undefined, and sensitive data has quietly entered a tool nobody approved. The measured number improved while the socio-technical system — the joint arrangement of people, tools, tasks and accountability that Trist and the Tavistock researchers described seventy years ago — got worse in ways the number cannot see. Expect the bottleneck to move: when generation gets cheap, review, integration and decision become the constraint.' },
+      { kind: 'heading', level: 2, text: 'Designing meaningful oversight' },
+      { kind: 'text', content: 'The NIST AI Risk Management Framework organises the work as govern, map, measure, manage; it is a structure for accountability, not a certificate of safety or fairness. Human–AI teaming research adds the uncomfortable test: a "human in the loop" is only meaningful oversight when that person has the information, time, competence and authority to intervene — and a viable non-AI path to fall back on. A reviewer named in a policy who sees four hundred outputs a day and cannot reject any of them is a label, not a control. Map the joint task; assign an accountable owner for each consequential output; make uncertainty and override usable; record residual risk; and watch where load and the bottleneck have moved.' },
+      { kind: 'list', ordered: true, items: [
+        'Begin every measurement with the decision it serves and the hypothesis it tests.',
+        'Pair each outcome metric with at least one that would reveal gaming or harm.',
+        'For each AI-assisted task, name who is accountable for the output, what they can see, and what they can do about it.',
+        'Re-measure the end-to-end system after adoption, including review load and incident paths — not just the step that got faster.',
+      ] },
+      { kind: 'interactive', vizId: 'bottleneck-explorer', caption: 'Turn on "AI doubles development speed". Development gets twice as fast, yet throughput does not move and the queue in front of Testing keeps growing. Then ask what would have to change in review and testing for faster coding to shorten lead time.' },
+      { kind: 'concept-link', conceptId: 'goodharts-law' },
+      { kind: 'concept-link', conceptId: 'space-framework' },
+      { kind: 'concept-link', conceptId: 'developer-experience' },
+      { kind: 'concept-link', conceptId: 'evidence-based-management' },
+      { kind: 'concept-link', conceptId: 'sociotechnical-systems' },
+      { kind: 'concept-link', conceptId: 'human-ai-teaming' },
+      { kind: 'concept-link', conceptId: 'ai-governance-nist' },
+    ],
+    quiz: [
+      {
+        id: 'q-g-03-1',
+        text: 'What is the safest use of a DORA or SPACE measure?',
+        options: ['Ranking individual engineers', 'Diagnosing a system and testing an improvement hypothesis', 'Setting one universal target', 'Determining compensation'],
+        correctIndex: 1,
+        explanation: 'These frameworks support system learning. Attaching them to individual consequences invites exactly the distortion Goodhart\'s law predicts.',
+      },
+      {
+        id: 'q-g-03-2',
+        text: 'Which condition makes human oversight of an AI system meaningful?',
+        options: ['A reviewer is named in the policy', 'The model produces an explanation', 'The reviewer has the information, time, authority and an alternative action available', 'Every output is logged'],
+        correctIndex: 2,
+        explanation: 'Nominal review cannot govern an outcome unless the person can understand it, intervene, and choose a viable alternative.',
+      },
+      {
+        id: 'q-g-03-3',
+        text: 'After adopting coding assistants, a team\'s commits doubled. What should be measured next?',
+        options: ['Nothing — the gain is proven', 'The end-to-end system: review load, integration time, incidents and where the queue moved', 'Only the assistant\'s token usage', 'Individual engineers\' commit counts'],
+        correctIndex: 1,
+        explanation: 'A faster step moves the constraint rather than removing it. The system-level measures show whether anything reached the customer sooner, and at what cost.',
+      },
+    ],
+  },
 ];
 
-export const flowReliabilityLessons: Lesson[] = [
-  makeLesson({
-    id: 'l-r-01', title: 'See the Flow Before Optimizing It', summary: 'Connect value-stream observation, WIP limits, queues, and the system constraint.', concepts: ['value-stream-mapping', 'wip-limits', 'queueing-variability', 'toc-bottleneck'],
-    situation: 'Every specialist group reports high utilization, yet customer changes wait for weeks. More work starts whenever someone becomes free, ageing items accumulate, and managers fund the most visible busy team.',
-    method: 'Follow one demand type from request to outcome, measure process and wait time, count WIP and blocked age, and identify the binding constraint. Limit starts, protect capacity from variability, and improve at the constraint first.',
-    caution: 'Averages can hide classes of service and vulnerable users. A local WIP limit or capacity increase can simply move the queue, so measure the end-to-end system.',
-    question: 'What usually happens as a variable service approaches full utilization?', options: ['Waiting falls linearly', 'Waiting grows nonlinearly', 'Throughput becomes unlimited', 'Variation disappears'], correct: 1, explanation: 'Variability and near-full utilization interact to create rapidly increasing and unstable queues.',
-  }),
-  makeLesson({
-    id: 'l-r-02', title: 'Reliability as a Product Decision', summary: 'Use SLOs and error budgets to negotiate risk without promising perfection.', concepts: ['service-level-objectives', 'error-budgets', 'site-reliability-engineering'],
-    situation: 'Product leaders want faster releases while operations asks for stability. Both sides use anecdotes, uptime hides failed user journeys, and incident severity is debated after every outage.',
-    method: 'Define a user-relevant SLI and defensible SLO, derive the error budget, and agree the policy before the next incident. Inspect both aggregate performance and severe subgroup harm.',
-    caution: 'An SLO is a chosen target, not an ethical permission slip. A healthy aggregate can conceal unacceptable failures, and error budgets must not reward preventable harm.',
-    question: 'What is an error budget derived from?', options: ['Team capacity', 'The gap between perfect reliability and the SLO', 'Incident headcount', 'Deployment frequency'], correct: 1, explanation: 'The SLO sets tolerated unreliability; the gap to perfection becomes the budget used in a decision policy.',
-  }),
-  makeLesson({
-    id: 'l-r-03', title: 'Platform as Product, Not Ticket Queue', summary: 'Design an internal developer platform around user journeys and cognitive load.', concepts: ['internal-developer-platform', 'platform-engineering', 'team-topologies', 'developer-experience'],
-    situation: 'A “platform” team serves forty products through tickets and custom pipelines. A portal lists requests but users still need synchronous help, and the platform roadmap follows executive requests rather than developer evidence.',
-    method: 'Research one developer journey, define a smallest viable platform, create a coherent paved road and escape hatch, publish service boundaries, and measure adoption, task success, feedback time, and cognitive load.',
-    caution: 'Centralized abstractions can force product teams into the wrong model. Adoption should be earned through useful service, not compelled to make a dashboard look successful.',
-    question: 'Which observation best indicates self-service?', options: ['A ticket portal exists', 'Users complete a supported journey without synchronous platform-team intervention', 'The platform has many tools', 'All teams are mandated to adopt'], correct: 1, explanation: 'Self-service is an interaction property: consumers can achieve an outcome through a supported interface without waiting for provider action.',
-  }),
-  makeLesson({
-    id: 'l-r-04', title: 'Secure Flow and Service Management', summary: 'Combine continuous controls with service thinking while keeping accountable risk decisions.', concepts: ['devsecops', 'itil', 'devops'],
-    situation: 'Security reviews happen at release time, service teams own incidents but not product priorities, and delivery teams treat controls as somebody else’s queue. Each group can demonstrate activity while the service remains slow and risky.',
-    method: 'Map control objectives and service relationships onto the actual value stream. Automate repeatable evidence, name residual-risk ownership, connect incident learning to product decisions, and retain independent challenge where warranted.',
-    caution: 'Automation is not assurance by itself, and a broad framework implemented as templates can create compliance theater. Evaluate whether controls change risk and whether practices improve service outcomes.',
-    question: 'What should continuous control automation preserve?', options: ['A separate final gate for every change', 'Evidence, accountability, and an escalation path', 'Maximum tool count', 'Only developer speed'], correct: 1, explanation: 'Automation should make evidence timely and repeatable while keeping ownership and exception decisions explicit.',
-  }),
-];
+export const flowGovernancePath: LearningPath = {
+  id: 'flow-governance-ai',
+  title: 'Flow, Governance and AI',
+  description: 'Seeing and fixing delivery flow, reliability and platforms as products, governance that is not management, and measurement and oversight in the age of AI assistants.',
+  effortHours: 1.8,
+  prerequisitePathIds: ['modern-toolkits'],
+  lessonIds: flowGovernanceLessons.map(l => l.id),
+  capstoneConceptId: 'ai-governance-nist',
+  capstoneChallengeId: 'c19-ai-bottleneck-migration',
+};
 
-export const governanceAiLessons: Lesson[] = [
-  makeLesson({
-    id: 'l-g-01', title: 'Governance Is Not Management', summary: 'Compare ISO/IEC 38500, COBIT, and decision rights without turning them into checklists.', concepts: ['iso-38500', 'cobit', 'it-governance'],
-    situation: 'A governance committee approves project documents but cannot explain the technology outcomes it directs, how it oversees performance, or who owns decisions after launch. Management activity is mistaken for governing accountability.',
-    method: 'Start with organizational purpose and the governing body’s accountability. Use ISO principles to frame direction and oversight, COBIT design factors to tailor a governance system, and explicit decision rights to connect intent to operation.',
-    caution: 'Neither a framework catalogue nor a capability score proves effective governance. Evidence must show how direction, oversight, accountability, value, and risk operate in the real organization.',
-    question: 'Which responsibility remains with a governing body?', options: ['Running every control', 'Writing every procedure', 'Direction, oversight, and accountability for organizational use of IT', 'Administering the service desk'], correct: 2, explanation: 'Management operates the system; the governing body remains accountable for direction and oversight.',
-  }),
-  makeLesson({
-    id: 'l-g-02', title: 'Architecture and Adaptive Strategy', summary: 'Use TOGAF, Wardley mapping, and federation at the right decision scale.', concepts: ['togaf', 'wardley-mapping', 'federated-it'],
-    situation: 'An enterprise has dozens of product roadmaps, duplicated capabilities, and a central architecture review that sees designs only after teams commit. Strategy slides and technical standards do not create a coherent path of change.',
-    method: 'Map user needs and component evolution to expose strategic choices, define enterprise and local decision rights, then configure architecture work around useful transition decisions rather than exhaustive documentation.',
-    caution: 'Maps and architectures are representations built from assumptions. They can centralize authority, omit frontline constraints, and become obsolete faster than their review cycles.',
-    question: 'What should determine how much TOGAF method is used?', options: ['The maximum available artifact set', 'The decision, stakeholders, and change context', 'Certification level', 'Organization headcount alone'], correct: 1, explanation: 'The method should be configured to the decision and context; exhaustive use is neither required nor automatically valuable.',
-  }),
-  makeLesson({
-    id: 'l-g-03', title: 'Measure Without Manufacturing the Number', summary: 'Design balanced evidence with SPACE, DevEx, EBM, and Goodhart’s Law.', concepts: ['space-framework', 'developer-experience', 'evidence-based-management', 'goodharts-law'],
-    situation: 'Leadership creates one engineering productivity score tied to bonuses. Teams increase visible activity, shift work outside measured systems, and avoid difficult services while customer outcomes barely change.',
-    method: 'Begin with a decision and outcome hypothesis. Triangulate perceptual, workflow, product, reliability, and capability evidence across levels. Inspect distributions and adaptation, and keep measures revisable.',
-    caution: 'Every metric changes the system when attached to consequences. Balanced does not mean collecting everything; it means preserving enough independent evidence to notice gaming and harm.',
-    question: 'What is the safest use of a DORA or SPACE measure?', options: ['Ranking individual engineers', 'Diagnosing a system and testing an improvement hypothesis', 'Setting one universal target', 'Determining compensation'], correct: 1, explanation: 'These frameworks support system learning; individual ranking increases distortion and exceeds what the measures establish.',
-  }),
-  makeLesson({
-    id: 'l-g-04', title: 'Accountable Human–AI Organization Design', summary: 'Allocate AI work, human judgment, evaluation, and governance across the lifecycle.', concepts: ['human-ai-teaming', 'ai-governance-nist', 'sociotechnical-systems'],
-    situation: 'Teams adopt assistants for coding, support, and analysis. Local throughput appears higher, but review work, evaluation, incident response, data boundaries, and accountability have shifted to poorly defined roles.',
-    method: 'Map the joint human–AI task and affected groups, assign accountable owners, make uncertainty and override usable, evaluate benefits and harms, record residual risk, and monitor where the bottleneck and cognitive load move.',
-    caution: 'A human “in the loop” is not meaningful oversight without time, competence, information, authority, and a viable non-AI path. NIST AI RMF adoption is not certification of safety or fairness.',
-    question: 'Which condition makes human oversight meaningful?', options: ['A reviewer is named in policy', 'The model explains itself', 'The reviewer has information, time, authority, and an alternative action', 'Every output is logged'], correct: 2, explanation: 'Nominal review cannot govern an outcome unless the person can understand, intervene, and choose a viable alternative.',
-  }),
-];
-
-export const expandedPaths: LearningPath[] = [
-  { id: 'culture-human-systems', title: 'Culture and Human Systems', description: 'Motivation, culture, power, conflict, and learning communities for humane organization design.', effortHours: 2, prerequisitePathIds: ['foundations'], lessonIds: cultureHumanLessons.map(l => l.id), capstoneConceptId: 'psychological-safety' },
-  { id: 'systems-change', title: 'Systems, Complexity and Change', description: 'Feedback, complexity, viable systems, bounded decisions, and safe-to-fail change.', effortHours: 2, prerequisitePathIds: ['foundations'], lessonIds: systemsChangeLessons.map(l => l.id), capstoneConceptId: 'safe-to-fail-experiments' },
-  { id: 'flow-reliability-platforms', title: 'Flow, Reliability and Platforms', description: 'Observe delivery flow, manage reliability, build platform products, and integrate controls.', effortHours: 2, prerequisitePathIds: ['modern-toolkits'], lessonIds: flowReliabilityLessons.map(l => l.id), capstoneConceptId: 'internal-developer-platform' },
-  { id: 'governance-measurement-ai', title: 'Governance, Measurement and AI', description: 'Govern technology, guide enterprise change, measure responsibly, and design accountable human–AI work.', effortHours: 2, prerequisitePathIds: ['systems-change', 'flow-reliability-platforms'], lessonIds: governanceAiLessons.map(l => l.id), capstoneConceptId: 'ai-governance-nist' },
-];
-
-export const expandedLessons: Lesson[] = [...cultureHumanLessons, ...systemsChangeLessons, ...flowReliabilityLessons, ...governanceAiLessons];
+export const expandedPaths: LearningPath[] = [systemsCulturePath, flowGovernancePath];
+export const expandedLessons: Lesson[] = [...systemsCultureLessons, ...flowGovernanceLessons];

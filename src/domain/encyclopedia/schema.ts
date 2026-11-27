@@ -109,7 +109,10 @@ export type LessonBlock =
   | { kind: 'list';     ordered: boolean; items: string[] }
   | { kind: 'quote';    text: string; attribution: string }
   | { kind: 'concept-link'; conceptId: string; label?: string }
-  | { kind: 'studio-link';  label: string; description: string };
+  /** A "try it" hand-off to another page: a case, a challenge or a stand-alone visualization. */
+  | { kind: 'studio-link';  label: string; description: string; to: string }
+  /** An interactive visualization rendered inline in the lesson (id from the visualization registry). */
+  | { kind: 'interactive';  vizId: string; caption?: string };
 
 export interface LearningPath {
   id: string;

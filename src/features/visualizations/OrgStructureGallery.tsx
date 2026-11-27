@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 
 interface StructureType {
   id: string;
@@ -31,7 +29,7 @@ const STRUCTURES: StructureType[] = [
         {[40, 100, 160, 220].map(x => (
           <g key={x}>
             <line x1="140" y1="35" x2={x + 20} y2="65" stroke="var(--border)" strokeWidth="1.5" />
-            <rect x={x} y="65" width="40" height="25" rx="3" fill="var(--bg-surface)" stroke="var(--border)" strokeWidth="1.5" />
+            <rect x={x} y="65" width="40" height="25" rx="3" fill="var(--bg-subtle)" stroke="var(--border)" strokeWidth="1.5" />
           </g>
         ))}
         <text x="60" y="82" textAnchor="middle" fontSize="8" fill="var(--text)">FE</text>
@@ -39,8 +37,8 @@ const STRUCTURES: StructureType[] = [
         <text x="180" y="82" textAnchor="middle" fontSize="8" fill="var(--text)">QA</text>
         <text x="240" y="82" textAnchor="middle" fontSize="8" fill="var(--text)">DevOps</text>
         {/* Feature crosses all */}
-        <path d="M40 110 Q60 100 120 110 Q160 118 200 110 Q230 104 260 110" stroke="#3b82f6" strokeWidth="2" fill="none" strokeDasharray="4 3" />
-        <text x="140" y="130" textAnchor="middle" fontSize="8" fill="#3b82f6">Feature X traverses all functions →</text>
+        <path d="M40 110 Q60 100 120 110 Q160 118 200 110 Q230 104 260 110" stroke="var(--recommendation)" strokeWidth="2" fill="none" strokeDasharray="4 3" />
+        <text x="140" y="130" textAnchor="middle" fontSize="8" fill="var(--recommendation)">Feature X traverses all functions →</text>
       </svg>
     ),
   },
@@ -59,7 +57,7 @@ const STRUCTURES: StructureType[] = [
         {[40, 120, 200].map((x, i) => (
           <g key={x}>
             <line x1="140" y1="35" x2={x + 25} y2="65" stroke="var(--border)" strokeWidth="1.5" />
-            <rect x={x} y="65" width="50" height="25" rx="3" fill="var(--bg-surface)" stroke={['#3b82f6', '#10b981', '#f59e0b'][i]} strokeWidth="2" />
+            <rect x={x} y="65" width="50" height="25" rx="3" fill="var(--bg-subtle)" stroke={['var(--recommendation)', 'var(--success)', 'var(--accent)'][i]} strokeWidth="2" />
             <text x={x + 25} y="82" textAnchor="middle" fontSize="9" fill="var(--text)">{['Search', 'Payments', 'Accounts'][i]}</text>
             {/* Sub nodes */}
             {[0, 1].map(j => (
@@ -87,15 +85,15 @@ const STRUCTURES: StructureType[] = [
         {/* Column headers (functional) */}
         {['FE', 'BE', 'QA'].map((f, i) => (
           <g key={f}>
-            <rect x={60 + i * 70} y="10" width="50" height="22" rx="3" fill="var(--bg-surface)" stroke="#3b82f6" strokeWidth="1.5" />
-            <text x={85 + i * 70} y="25" textAnchor="middle" fontSize="9" fill="#3b82f6">{f}</text>
+            <rect x={60 + i * 70} y="10" width="50" height="22" rx="3" fill="var(--bg-subtle)" stroke="var(--recommendation)" strokeWidth="1.5" />
+            <text x={85 + i * 70} y="25" textAnchor="middle" fontSize="9" fill="var(--recommendation)">{f}</text>
           </g>
         ))}
         {/* Row headers (product) */}
         {['P1', 'P2'].map((p, i) => (
           <g key={p}>
-            <rect x="10" y={45 + i * 50} width="40" height="22" rx="3" fill="var(--bg-surface)" stroke="#10b981" strokeWidth="1.5" />
-            <text x="30" y={60 + i * 50} textAnchor="middle" fontSize="9" fill="#10b981">{p}</text>
+            <rect x="10" y={45 + i * 50} width="40" height="22" rx="3" fill="var(--bg-subtle)" stroke="var(--success)" strokeWidth="1.5" />
+            <text x="30" y={60 + i * 50} textAnchor="middle" fontSize="9" fill="var(--success)">{p}</text>
           </g>
         ))}
         {/* Grid cells */}
@@ -121,20 +119,20 @@ const STRUCTURES: StructureType[] = [
     svgContent: (
       <svg viewBox="0 0 280 160" style={{ width: '100%', height: 'auto' }}>
         {/* Platform at bottom */}
-        <rect x="60" y="115" width="160" height="30" rx="3" fill="var(--bg-surface)" stroke="#6366f1" strokeWidth="2" />
-        <text x="140" y="134" textAnchor="middle" fontSize="10" fill="#6366f1" fontWeight="600">Platform Team</text>
+        <rect x="60" y="115" width="160" height="30" rx="3" fill="var(--bg-subtle)" stroke="var(--org-platform)" strokeWidth="2" />
+        <text x="140" y="134" textAnchor="middle" fontSize="10" fill="var(--org-platform)" fontWeight="600">Platform Team</text>
         {/* Stream teams */}
         {[40, 120, 200].map((x, i) => (
           <g key={x}>
-            <rect x={x} y="40" width="50" height="40" rx="3" fill="var(--bg-surface)" stroke="#10b981" strokeWidth="1.5" />
-            <text x={x + 25} y="58" textAnchor="middle" fontSize="9" fill="#10b981">Stream</text>
-            <text x={x + 25} y="72" textAnchor="middle" fontSize="9" fill="#10b981">{['A', 'B', 'C'][i]}</text>
+            <rect x={x} y="40" width="50" height="40" rx="3" fill="var(--bg-subtle)" stroke="var(--org-stream-aligned)" strokeWidth="1.5" />
+            <text x={x + 25} y="58" textAnchor="middle" fontSize="9" fill="var(--org-stream-aligned)">Stream</text>
+            <text x={x + 25} y="72" textAnchor="middle" fontSize="9" fill="var(--org-stream-aligned)">{['A', 'B', 'C'][i]}</text>
             {/* Arrow down to platform */}
-            <line x1={x + 25} y1="80" x2={140} y2="115" stroke="#6366f160" strokeWidth="1.5" strokeDasharray="4 3" />
+            <line x1={x + 25} y1="80" x2={140} y2="115" stroke="color-mix(in srgb, var(--org-platform) 38%, transparent)" strokeWidth="1.5" strokeDasharray="4 3" />
           </g>
         ))}
         <text x="140" y="20" textAnchor="middle" fontSize="8" fill="var(--text-muted)">three independent stream teams</text>
-        <text x="140" y="108" textAnchor="middle" fontSize="8" fill="#6366f1">X-as-a-Service (self-service) ↕</text>
+        <text x="140" y="108" textAnchor="middle" fontSize="8" fill="var(--org-platform)">X-as-a-Service (self-service) ↕</text>
       </svg>
     ),
   },
@@ -146,15 +144,7 @@ export function OrgStructureGallery() {
   const chosen = STRUCTURES.find(s => s.id === active)!;
 
   return (
-    <div style={{ maxWidth: 820 }}>
-      <Link to="/encyclopedia/administrative-principles-fayol" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> Classical Organisation Design
-      </Link>
-
-      <h1 style={{ marginBottom: 6 }}>Org Structure Gallery</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch', fontSize: 14 }}>
-        The four most common IT organisation structural patterns. Each diagram shows the reporting and dependency relationships; each has different trade-offs for delivery speed, specialisation, and coordination cost.
-      </p>
+    <div>
 
       {/* Tabs */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
@@ -165,7 +155,7 @@ export function OrgStructureGallery() {
             style={{
               padding: '6px 14px', borderRadius: 'var(--radius-sm)', fontSize: 13,
               border: '1px solid var(--border)',
-              background: active === s.id ? 'var(--bg-accent-subtle, var(--bg-surface))' : 'var(--bg-elevated)',
+              background: active === s.id ? 'var(--bg-accent-subtle, var(--bg-subtle))' : 'var(--bg-elevated)',
               color: active === s.id ? 'var(--text)' : 'var(--text-muted)',
               fontWeight: active === s.id ? 600 : 400,
               cursor: 'pointer', transition: 'all 0.15s',
@@ -178,7 +168,7 @@ export function OrgStructureGallery() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, alignItems: 'start' }}>
         {/* Diagram */}
-        <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+        <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
           {chosen.svgContent}
         </div>
 
@@ -201,10 +191,10 @@ export function OrgStructureGallery() {
             </div>
           </div>
 
-          <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, marginBottom: 10, lineHeight: 1.7 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, marginBottom: 10, lineHeight: 1.7 }}>
             <strong>Best for:</strong> {chosen.bestFor}
           </div>
-          <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
+          <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
             <strong>IT example:</strong> {chosen.itExample}
           </div>
         </div>

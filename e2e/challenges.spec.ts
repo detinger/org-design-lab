@@ -19,6 +19,7 @@ test('inline challenge grades answers and keeps local attempt history', async ({
 
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Reset local progress' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.getByText('No checked attempts saved yet.')).toBeVisible();
   expect(errors).toEqual([]);
 });

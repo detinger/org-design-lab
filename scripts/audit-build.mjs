@@ -10,6 +10,8 @@ const forbiddenContent = [
   /\bAIza[0-9A-Za-z_-]{30,}\b/,
   /\b(?:GEMINI|OPENAI|ANTHROPIC)_API_KEY\b/,
   /\bVITE_[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PRIVATE_KEY)\b/,
+  // Build-time-only libraries (see scripts/audit-licenses.mjs) must never reach the bundle: elkjs identifies itself so.
+  /org\.eclipse\.elk/,
 ];
 
 async function filesBelow(directory) {

@@ -1,6 +1,5 @@
 #!/usr/bin/env tsx
 /** Build-time challenge/scenario validation — run via `npm run validate:scenarios`. */
-import { CASE_DOCUMENTS } from '../src/data/cases';
 import { CHALLENGES } from '../src/data/challenges';
 import { EVALUATORS, gradeChallenge } from '../src/domain/challenges/evaluators';
 
@@ -30,19 +29,8 @@ for (const challenge of CHALLENGES) {
     .reduce((sum, criterion) => sum + criterion.weight, 0);
   if (deterministicWeight !== 100) issues.push(`${at}: deterministic rubric weight is ${deterministicWeight}, expected 100`);
 
-  if (challenge.type === 'graph-edit' || challenge.type === 'model-diagnosis') {
-    if (!challenge.initialDocumentId || !CASE_DOCUMENTS[challenge.initialDocumentId]) {
-      issues.push(`${at}: graph challenge has no valid initial document`);
-    }
-  }
-
-  if (challenge.referenceDocumentId) {
-    const reference = CASE_DOCUMENTS[challenge.referenceDocumentId];
-    if (!reference) {
-      issues.push(`${at}: reference document "${challenge.referenceDocumentId}" does not exist`);
-    } else if (gradeChallenge(challenge, { doc: reference }).score !== 100) {
-      issues.push(`${at}: reference document does not score 100`);
-    }
+  if (!['scenario', 'matching', 'essay', 'single-select', 'multi-select'].includes(challenge.type)) {
+    issues.push(`${at}: type "${challenge.type}" needs an editor that no longer exists`);
   }
 
   if (challenge.exerciseData) {

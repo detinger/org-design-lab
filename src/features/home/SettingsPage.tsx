@@ -1,8 +1,11 @@
-import React from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import React, { useState } from 'react';
+import { Database, Info, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { useTheme, type ThemePreference } from '@/app/theme';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
+import { deleteAllChallengeAttempts } from '@/lib/persistence/db';
+import { useProgress } from '@/lib/persistence/progress';
+import '@/styles/learn-pages.css';
 
 const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; Icon: React.ComponentType<{ size?: number }> }> = [
   { value: 'light', label: 'Light', Icon: Sun },
@@ -12,66 +15,68 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; Icon: React.
 
 export default function SettingsPage() {
   const { preference, setPreference } = useTheme();
+  const resetAll = useProgress(s => s.resetAll);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  async function deleteAll() {
+    await deleteAllChallengeAttempts().catch(() => undefined);
+    resetAll();
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('org-design-lab:') && key !== 'org-design-lab:theme') localStorage.removeItem(key);
+      }
+    } catch { /* storage unavailable */ }
+    setConfirmOpen(false);
+    setStatus('Progress, exercise attempts and reflections deleted.');
+  }
 
   return (
-    <div style={{ maxWidth: 640 }}>
-      <h1 style={{ marginBottom: 24 }}>Settings</h1>
+    <div className="page">
+      <header className="page-head">
+        <h1>Settings</h1>
+        <p>Appearance and the data this app keeps in your browser.</p>
+      </header>
 
-      <Card>
-        <h2 style={{ fontSize: 16, marginBottom: 16 }}>Appearance</h2>
-        <div style={{ marginBottom: 12, fontSize: 13, color: 'var(--text-muted)' }}>Theme preference</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {THEME_OPTIONS.map(opt => {
-            const Icon = opt.Icon;
-            return (
-              <Button
-                key={opt.value}
-                variant={preference === opt.value ? 'selected' : 'default'}
-                onClick={() => setPreference(opt.value)}
-                style={{ gap: 6 }}
-              >
-                <Icon size={14} aria-hidden="true" />
-                {opt.label}
-              </Button>
-            );
-          })}
-        </div>
-      </Card>
-
-      <div style={{ marginTop: 24 }}>
-        <Card>
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>Data and privacy</h2>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
-            All your work is stored locally in your browser (IndexedDB). No data is sent to any server.
-            You can export and delete your local data below.
-          </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Button size="sm" disabled title="Export coming in Phase 2">Export all data</Button>
-            <Button size="sm" variant="danger" disabled title="Delete coming in Phase 2">Delete all local data</Button>
+      <div className="settings-cards">
+        <section className="setting-card tone-primary" aria-labelledby="set-look">
+          <header><span className="tile-icon" aria-hidden="true"><Palette size={20} /></span><h2 id="set-look">Appearance</h2></header>
+          <p>Light, dark, or follow your system.</p>
+          <div className="theme-choice" role="group" aria-label="Theme preference">
+            {THEME_OPTIONS.map(opt => (
+              <button key={opt.value} type="button" aria-pressed={preference === opt.value} onClick={() => setPreference(opt.value)}>
+                <opt.Icon size={14} aria-hidden="true" /> {opt.label}
+              </button>
+            ))}
           </div>
-        </Card>
+        </section>
+
+        <section className="setting-card tone-orange" aria-labelledby="set-data">
+          <header><span className="tile-icon" aria-hidden="true"><Database size={20} /></span><h2 id="set-data">Your data</h2></header>
+          <p>Lesson and case progress, Studio designs, exercise attempts and reflections are stored only in this browser. Nothing is sent to a server.</p>
+          <Button size="sm" variant="danger" onClick={() => setConfirmOpen(true)}>Delete all local data</Button>
+          {status && <p role="status" style={{ marginTop: 10 }}>{status}</p>}
+        </section>
+
+        <section className="setting-card tone-teal" aria-labelledby="set-about">
+          <header><span className="tile-icon" aria-hidden="true"><Info size={20} /></span><h2 id="set-about">About</h2></header>
+          <p>
+            Org Design Lab is a teaching application for IT management courses. All cases are fictional. Reference entries cite
+            primary sources and state their limits; interactive models are illustrative, never predictions.
+          </p>
+        </section>
       </div>
 
-      <div style={{ marginTop: 24 }}>
-        <Card>
-          <h2 style={{ fontSize: 16, marginBottom: 12 }}>About</h2>
-          <table style={{ fontSize: 13, borderCollapse: 'collapse', width: '100%' }}>
-            <tbody>
-              {[
-                ['Application', 'Org Design Lab'],
-                ['Version', '0.1.0 (Phase 1)'],
-                ['Build', String((import.meta as { env?: { MODE?: string } }).env?.MODE ?? 'unknown')],
-                ['License', 'Educational use'],
-              ].map(([k, v]) => (
-                <tr key={k} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={{ padding: '8px 0', color: 'var(--text-muted)', width: 160 }}>{k}</td>
-                  <td style={{ padding: '8px 0', color: 'var(--text)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{v}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      </div>
+      <Dialog
+        open={confirmOpen}
+        title="Delete all local data?"
+        onClose={() => setConfirmOpen(false)}
+        footer={<><Button variant="ghost" onClick={() => setConfirmOpen(false)}>Cancel</Button><Button variant="danger" onClick={() => void deleteAll()}>Delete everything</Button></>}
+      >
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          This removes lesson and case progress, exercise attempts and reflections from this browser.
+        </p>
+      </Dialog>
     </div>
   );
 }

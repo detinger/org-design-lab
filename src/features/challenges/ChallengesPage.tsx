@@ -1,101 +1,87 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { ArrowLeft, ArrowRight, Clock, Trophy } from 'lucide-react';
 import { CHALLENGES } from '@/data/challenges';
-import type { ChallengeAttempt } from '@/domain/challenges/schema';
+import type { ChallengeAttempt, ChallengeDefinition } from '@/domain/challenges/schema';
 import { listChallengeAttempts } from '@/lib/persistence/db';
-
-const LEVEL_VARIANT: Record<string, 'success' | 'warning' | 'error'> = {
-  intro: 'success',
-  intermediate: 'warning',
-  advanced: 'error',
-};
+import { PRACTICE_TONE } from '@/features/learning/tones';
+import '@/styles/learn-pages.css';
 
 const TYPE_LABEL: Record<string, string> = {
-  'model-diagnosis': 'diagnosis',
-  'graph-edit': 'graph',
-  'scenario': 'scenario',
-  'matching': 'matching',
-  'essay': 'essay',
+  scenario: 'scenario',
+  matching: 'matching',
+  essay: 'memo',
+  'single-select': 'quiz',
+  'multi-select': 'quiz',
 };
 
-const byDifficulty = (a: { difficulty: string }, b: { difficulty: string }) => {
-  const order = ['intro', 'intermediate', 'advanced'];
-  return order.indexOf(a.difficulty) - order.indexOf(b.difficulty);
-};
+const LEVELS: Array<{ id: ChallengeDefinition['difficulty']; title: string }> = [
+  { id: 'intro', title: 'Intro' },
+  { id: 'intermediate', title: 'Intermediate' },
+  { id: 'advanced', title: 'Advanced' },
+];
 
 export default function ChallengesPage() {
   const [attempts, setAttempts] = useState<ChallengeAttempt[]>([]);
   useEffect(() => { void listChallengeAttempts().then(setAttempts).catch(() => setAttempts([])); }, []);
   const bestByChallenge = useMemo(() => {
     const best = new Map<string, number>();
-    for (const attempt of attempts) {
-      best.set(attempt.challengeId, Math.max(best.get(attempt.challengeId) ?? 0, attempt.score));
-    }
+    for (const attempt of attempts) best.set(attempt.challengeId, Math.max(best.get(attempt.challengeId) ?? 0, attempt.score));
     return best;
   }, [attempts]);
-
-  const sorted = [...CHALLENGES].sort(byDifficulty);
-  const intro = sorted.filter(c => c.difficulty === 'intro');
-  const intermediate = sorted.filter(c => c.difficulty === 'intermediate');
-  const advanced = sorted.filter(c => c.difficulty === 'advanced');
-
-  const renderGroup = (challenges: typeof sorted) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
-      {challenges.map(c => (
-        <Link key={c.id} to={`/challenges/${c.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-subtle)', width: 40, paddingTop: 2 }}>{c.code}</code>
-              <div style={{ flex: 1, minWidth: 220 }}>
-                <div style={{ fontWeight: 600 }}>{c.title}</div>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{c.summary}</div>
-                {c.timeTargetMinutes && (
-                  <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: 2 }}>~{c.timeTargetMinutes} min</div>
-                )}
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {bestByChallenge.has(c.id) && (
-                  <Badge variant={bestByChallenge.get(c.id) === 100 ? 'success' : 'info'}>
-                    Best {bestByChallenge.get(c.id)}%
-                  </Badge>
-                )}
-                <Badge variant="default">{TYPE_LABEL[c.type] ?? c.type}</Badge>
-                <Badge variant={LEVEL_VARIANT[c.difficulty] ?? 'default'}>{c.difficulty}</Badge>
-              </div>
-            </div>
-          </Card>
-        </Link>
-      ))}
-    </div>
-  );
+  const completed = [...bestByChallenge.values()].filter(score => score === 100).length;
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <h1 style={{ marginBottom: 8 }}>Challenges</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch' }}>
-        Design problems with rubrics, hints and model answers. Scores come from deterministic checks on your model;
-        several different designs can earn full marks. Reflection criteria are for you (or your teacher) to judge.
-      </p>
+    <div className={`page lrn-page ${PRACTICE_TONE}`}>
+      <header className={`lrn-head ${PRACTICE_TONE}`}>
+        <Link to="/learn" className="lrn-back"><ArrowLeft size={14} aria-hidden="true" /> Learn</Link>
+        <div className="lrn-head-main">
+          <span className="lrn-head-icon" aria-hidden="true"><Trophy size={28} /></span>
+          <div className="lrn-head-text">
+            <p className="lrn-eyebrow">{CHALLENGES.length} exercises · checked in the page</p>
+            <h1>Practice exercises</h1>
+            <p>Short scenario, matching and reflection exercises with hints and model answers. Reflection criteria are for you (or your teacher) to judge.</p>
+          </div>
+        </div>
+      </header>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{CHALLENGES.length} challenges total</span>
-        <Badge variant="info">{bestByChallenge.size} attempted</Badge>
-        <Badge variant="success">{[...bestByChallenge.values()].filter(score => score === 100).length} completed</Badge>
-        <Badge variant="success">{intro.length} intro</Badge>
-        <Badge variant="warning">{intermediate.length} intermediate</Badge>
-        <Badge variant="error">{advanced.length} advanced</Badge>
+      <div className="stat-row practice-stats">
+        <div className="stat"><small>Exercises</small><strong>{CHALLENGES.length}</strong></div>
+        <div className="stat"><small>Attempted</small><strong>{bestByChallenge.size}</strong></div>
+        <div className="stat"><small>At full marks</small><strong>{completed}</strong></div>
       </div>
 
-      <h2 style={{ fontSize: 17, marginBottom: 10 }}>Intro</h2>
-      {renderGroup(intro)}
-
-      <h2 style={{ fontSize: 17, marginBottom: 10 }}>Intermediate</h2>
-      {renderGroup(intermediate)}
-
-      <h2 style={{ fontSize: 17, marginBottom: 10 }}>Advanced</h2>
-      {renderGroup(advanced)}
+      {LEVELS.map(level => {
+        const list = CHALLENGES.filter(c => c.difficulty === level.id);
+        if (list.length === 0) return null;
+        return (
+          <section key={level.id} className="practice-group" aria-labelledby={`lvl-${level.id}`}>
+            <h2 id={`lvl-${level.id}`}>{level.title} <span className={`badge level-${level.id}`}>{list.length}</span></h2>
+            <ul className="practice-tiles">
+              {list.map(c => {
+                const best = bestByChallenge.get(c.id);
+                return (
+                  <li key={c.id}>
+                    <Link to={`/challenges/${c.id}`} className={`practice-tile ${PRACTICE_TONE}`}>
+                      <span className="practice-tile-top">
+                        <span className="practice-code">{c.code}</span>
+                        <span className="badge">{TYPE_LABEL[c.type] ?? c.type}</span>
+                        {best !== undefined && <span className={`badge ${best === 100 ? 'success' : 'primary'}`}>Best {best}%</span>}
+                      </span>
+                      <strong>{c.title}</strong>
+                      <span>{c.summary}</span>
+                      <span className="tile-meta">
+                        {c.timeTargetMinutes ? <><Clock size={12} aria-hidden="true" /> ~{c.timeTargetMinutes} min</> : null}
+                        <span className="practice-open">Open <ArrowRight size={13} aria-hidden="true" /></span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

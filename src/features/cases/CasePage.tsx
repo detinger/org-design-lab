@@ -1,49 +1,195 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Download, Printer } from 'lucide-react';
-import { Callout } from '@/components/ui/Callout';
-import { Card } from '@/components/ui/Card';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Download, LayoutTemplate, Printer } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { CASE_BY_ID, CASE_DOCUMENTS } from '@/data/cases';
-import type { CaseMode, CaseStudy } from '@/domain/cases/schema';
-import type { OrganizationDocument } from '@/domain/organization/schema';
-import { isService, isTeamLike } from '@/domain/organization/topology';
+import { Dialog } from '@/components/ui/Dialog';
+import { CASE_BY_ID, caseStepIds } from '@/data/cases';
+import { getArticle } from '@/data/encyclopedia/index';
+import { getPathForLesson, LESSON_BY_ID } from '@/data/learning/paths';
+import type { CaseDecision, CaseOption, CaseStudy, CaseUnit } from '@/domain/cases/schema';
+import { useProgress } from '@/lib/persistence/progress';
+import { CaseIcon, caseTone } from './tones';
+import '@/styles/pages.css';
 
-const backLink: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 };
-const sectionHeading: React.CSSProperties = { fontSize: 17, margin: '24px 0 8px' };
-const listStyle: React.CSSProperties = { margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.7 };
-const cell: React.CSSProperties = { padding: '7px 9px', borderBottom: '1px solid var(--border)', textAlign: 'left', verticalAlign: 'top' };
 
-function snapshotIndicators(doc: OrganizationDocument) {
-  const services = doc.units.filter(isService);
-  const serviceIds = new Set(services.map(service => service.id));
-  const owned = new Set(doc.relations.filter(r => r.kind === 'owns' && serviceIds.has(r.targetId)).map(r => r.targetId));
-  return {
-    teams: doc.units.filter(u => isTeamLike(u) && !isService(u)).length,
-    recurringDependencies: doc.relations.filter(r => r.kind === 'depends-on' && !serviceIds.has(r.sourceId)).length,
-    selfServiceInteractions: doc.relations.filter(r => r.interactionMode === 'x-as-a-service').length,
-    serviceOwnership: `${owned.size}/${services.length}`,
-  };
-}
+const KIND_LABEL: Record<CaseUnit['kind'], string> = { team: 'Team', group: 'Group', person: 'Person', service: 'Service', ai: 'AI assistant' };
+const VERDICT: Record<CaseOption['verdict'], { label: string; variant: 'success' | 'warning' | 'error' }> = {
+  strong: { label: 'Strong', variant: 'success' },
+  defensible: { label: 'Defensible', variant: 'warning' },
+  weak: { label: 'Weak', variant: 'error' },
+};
 
-function downloadCaseReport(caseStudy: CaseStudy, mode: CaseMode, initial: OrganizationDocument, target?: OrganizationDocument) {
+function downloadCaseReport(c: CaseStudy) {
   const lines = [
-    `# ${caseStudy.title}`, '', `Mode: ${mode}`, `Source status: ${caseStudy.sourceStatus}`, `Scale: ${caseStudy.scale}`, '',
-    '## Brief', caseStudy.context, '', '## Strategy', ...caseStudy.strategy.map(x => `- ${x}`), '',
-    '## Workstreams', ...caseStudy.workstreams.map(x => `- ${x}`), '', '## Constraints', ...caseStudy.constraints.map(x => `- ${x}`), '', '## Risks', ...caseStudy.risks.map(x => `- ${x}`), '',
-    '## Symptoms', ...caseStudy.symptoms.map(x => `- ${x}`), '', '## Suggested experiments', ...caseStudy.suggestedExperiments.map(x => `- ${x}`), '',
-    '## Discussion questions', ...caseStudy.discussionQuestions.map(x => `- ${x}`), '', '## Model inventory',
-    `- Current snapshot: ${initial.units.length} units, ${initial.relations.length} relations`,
-    ...(target ? [`- Reference snapshot: ${target.units.length} units, ${target.relations.length} relations`] : []), '',
-    'This teaching case is fictional. Recommendations are hypotheses to test, not predicted outcomes.',
+    `# ${c.title}: ${c.hook}`, '', `${c.scale} · fictional teaching case`, '', c.summary, '',
+    '## Brief', c.context, '', '### Strategic intent', ...c.strategy.map(x => `- ${x}`), '', '### Constraints', ...c.constraints.map(x => `- ${x}`), '',
+    '### Current organisation', ...(c.structure.note ? [c.structure.note, ''] : []),
+    '| Name | Kind | Mission | Waits for |', '|---|---|---|---|',
+    ...c.structure.units.map(u => `| ${u.name} | ${KIND_LABEL[u.kind]} | ${u.mission ?? ''} | ${(u.waitsFor ?? []).join(', ')} |`), '',
+    '### Symptoms', ...c.symptoms.map(x => `- ${x}`), '',
+    ...c.decisions.flatMap((d, i) => [
+      `## Decision ${i + 1}: ${d.title}`, '', d.situation, '', `**${d.question}**`, '',
+      ...d.options.map(o => `- **${VERDICT[o.verdict].label}** — ${o.label}\n  ${o.feedback}`), '',
+      `> ${d.takeaway}`, '',
+    ]),
+    '## Debrief', ...c.debrief.paragraphs.flatMap(p => [p, '']),
+    '### What this analysis cannot tell you', ...c.debrief.limits.map(x => `- ${x}`), '',
+    '### Discuss', ...c.debrief.prompts.map(x => `- ${x}`), '',
+    'This teaching case is fictional. Verdicts are reasoned judgements for discussion, not predicted outcomes.',
   ];
   const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }));
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `${caseStudy.id}-${mode}-case-report.md`;
+  anchor.download = `${c.id}-case.md`;
   anchor.click();
   URL.revokeObjectURL(url);
+}
+
+function ConceptLinks({ ids }: { ids: string[] }) {
+  const articles = ids.map(id => getArticle(id)).filter(a => a !== undefined);
+  if (articles.length === 0) return null;
+  return (
+    <div className="pill-row" style={{ marginTop: 12 }}>
+      {articles.map(a => (
+        <Link key={a.id} to={`/encyclopedia/${a.id}`} className="lrn-chip"><BookOpen size={13} aria-hidden="true" />{a.title}</Link>
+      ))}
+    </div>
+  );
+}
+
+function Brief({ c, onStart }: { c: CaseStudy; onStart: () => void }) {
+  return (
+    <div className="cs-body">
+      <h2>Brief</h2>
+      <p className="cs-lead">{c.context}</p>
+      <div className="cs-cards">
+        <div className="card"><h3>Strategic intent</h3><ul>{c.strategy.map(x => <li key={x}>{x}</li>)}</ul></div>
+        <div className="card"><h3>Constraints</h3><ul>{c.constraints.map(x => <li key={x}>{x}</li>)}</ul></div>
+      </div>
+      <h3>Current organisation</h3>
+      {c.structure.note && <p className="muted">{c.structure.note}</p>}
+      <div className="table-wrap cs-table-wrap">
+        <table className="data">
+          <caption className="sr-only">Current organisation</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Mission</th><th scope="col">Waits for</th></tr></thead>
+          <tbody>
+            {c.structure.units.map(u => (
+              <tr key={u.name}>
+                <th scope="row">{u.name}</th>
+                <td className="muted">{KIND_LABEL[u.kind]}</td>
+                <td>{u.mission ?? ''}</td>
+                <td className={`cs-waits${u.waitsFor?.length ? '' : ' is-none'}`}>{u.waitsFor?.length ? u.waitsFor.join(', ') : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Symptoms</h3>
+      <ul className="list-plain">{c.symptoms.map(x => <li key={x}>{x}</li>)}</ul>
+      <div className="no-print cs-actions">
+        <Button variant="primary" onClick={onStart}>Start the first decision <ArrowRight size={14} aria-hidden="true" /></Button>
+        <Link to={`/studio?case=${c.id}`}>Open this organisation in Studio</Link>
+      </div>
+    </div>
+  );
+}
+
+function Decision({ decision, index, total, onNext, isLast }: { decision: CaseDecision; index: number; total: number; onNext: () => void; isLast: boolean }) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="cs-body">
+      <p className="cs-decision-eyebrow">Decision {index + 1} of {total} · {decision.title}</p>
+      <p className="cs-lead">{decision.situation}</p>
+      <h2 className="cs-question">{decision.question}</h2>
+      <div role="radiogroup" aria-label={decision.question} className="cs-options">
+        {decision.options.map(o => {
+          const selected = chosen === o.id;
+          const v = VERDICT[o.verdict];
+          return (
+            <div key={o.id}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={revealed}
+                onClick={() => setChosen(o.id)}
+                className={`cs-option${revealed ? ` verdict-${o.verdict}` : ''}`}
+              >
+                <span className="cs-option-mark" aria-hidden="true" />
+                <span className="cs-option-text">
+                  {revealed && <span className="cs-verdict"><Badge variant={v.variant}>{v.label}</Badge></span>}
+                  {o.label}
+                  {revealed && selected && <span className="cs-yours">(your choice)</span>}
+                </span>
+              </button>
+              {revealed && <p className="cs-feedback">{o.feedback}</p>}
+            </div>
+          );
+        })}
+      </div>
+      {!revealed ? (
+        <div className="no-print cs-actions" style={{ marginTop: 16 }}>
+          <Button variant="primary" disabled={!chosen} onClick={() => setRevealed(true)}>Check my choice</Button>
+        </div>
+      ) : (
+        <div aria-live="polite" className="cs-takeaway">
+          <div className="big-idea"><span className="cs-takeaway-label">Takeaway</span>{decision.takeaway}</div>
+          <ConceptLinks ids={decision.conceptIds ?? []} />
+          <div className="no-print cs-actions" style={{ marginTop: 18 }}>
+            <Button variant="primary" onClick={onNext}>{isLast ? 'Next: debrief' : 'Next'} <ArrowRight size={14} aria-hidden="true" /></Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Debrief({ c, done, onComplete }: { c: CaseStudy; done: boolean; onComplete: () => void }) {
+  const lessons = (c.lessonIds ?? [])
+    .map(id => ({ lesson: LESSON_BY_ID.get(id), path: getPathForLesson(id) }))
+    .filter(x => x.lesson && x.path);
+  return (
+    <div className="cs-body">
+      <h2>Debrief</h2>
+      {c.debrief.paragraphs.map((p, i) => <p key={i} className="cs-lead">{p}</p>)}
+      <h3>What this analysis cannot tell you</h3>
+      <ul className="list-plain">{c.debrief.limits.map(x => <li key={x}>{x}</li>)}</ul>
+      <h3>Discuss</h3>
+      <ol className="list-plain">{c.debrief.prompts.map(x => <li key={x}>{x}</li>)}</ol>
+      {lessons.length > 0 && (
+        <>
+          <h3>Related lessons</h3>
+          <div className="cs-lessons">
+            {lessons.map(({ lesson, path }) => (
+              <Link key={lesson!.id} to={`/learn/${path!.id}/${lesson!.id}`} className="lrn-tool tone-purple">
+                <span className="lrn-tool-icon"><BookOpen size={16} aria-hidden="true" /></span>
+                <span><small className="muted">Lesson</small><strong>{lesson!.title}</strong></span>
+                <ArrowRight size={16} className="lrn-tool-go" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+      <h3>Concepts</h3>
+      <ConceptLinks ids={c.conceptIds} />
+      <Link to={`/studio?case=${c.id}`} className="try-card no-print" style={{ marginTop: 22 }}>
+        <span className="tile-icon" style={{ width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--accent)', color: 'var(--bg-elevated)', flex: 'none' }}><LayoutTemplate size={20} aria-hidden="true" /></span>
+        <span>
+          <strong style={{ display: 'block' }}>Design it yourself</strong>
+          <span className="muted" style={{ fontSize: 13 }}>Open the current organisation in Studio, change a proposal to match your decisions, and compare it with today.</span>
+        </span>
+        <span className="go">Open in Studio <ArrowRight size={14} aria-hidden="true" /></span>
+      </Link>
+      <div className="no-print cs-actions">
+        {done
+          ? <p className="cs-done"><Check size={16} aria-hidden="true" /> Case complete</p>
+          : <Button variant="primary" onClick={onComplete}>Mark case complete</Button>}
+      </div>
+    </div>
+  );
 }
 
 export default function CasePage() {
@@ -51,67 +197,115 @@ export default function CasePage() {
   const [params, setParams] = useSearchParams();
   const resolvedCaseId = caseId === 'e-commerce-platform' ? 'ecommerce-platform' : caseId;
   const caseStudy = resolvedCaseId ? CASE_BY_ID.get(resolvedCaseId) : undefined;
-  if (!caseStudy) return <div><Link to="/cases" style={backLink}><ArrowLeft size={14} />Case Studies</Link><h1>Case not found</h1></div>;
 
-  const requested = params.get('mode');
-  const mode: CaseMode = requested === 'unguided' || !caseStudy.modes.includes('guided') ? 'unguided' : 'guided';
-  const initial = CASE_DOCUMENTS[caseStudy.initialDocumentId]!;
-  const target = caseStudy.targetDocumentId ? CASE_DOCUMENTS[caseStudy.targetDocumentId] : undefined;
-  const before = snapshotIndicators(initial);
-  const after = target ? snapshotIndicators(target) : undefined;
-  const studio = (documentId: string, view = 'org-chart') => `/studio?sample=${documentId}&view=${view}`;
+  const caseSteps = useProgress(s => s.caseSteps);
+  const done = useMemo(() => (resolvedCaseId ? caseSteps[resolvedCaseId] : undefined) ?? {}, [caseSteps, resolvedCaseId]);
+  const completeCaseStep = useProgress(s => s.completeCaseStep);
+  const resetCase = useProgress(s => s.resetCase);
+  const touch = useProgress(s => s.touch);
+  const [resetOpen, setResetOpen] = useState(false);
+
+  useEffect(() => {
+    if (caseStudy) touch({ kind: 'case', title: caseStudy.title, to: `/cases/${caseStudy.id}` });
+  }, [caseStudy, touch]);
+
+  if (!caseStudy) {
+    return (
+      <div className="page">
+        <Link to="/cases" className="lrn-back"><ArrowLeft size={14} aria-hidden="true" />Cases</Link>
+        <h1>Case not found</h1>
+      </div>
+    );
+  }
+
+  const tracked = caseStepIds(caseStudy);
+  const completedCount = tracked.filter(id => done[id]).length;
+  const steps = [
+    { id: 'brief', title: 'Brief', sub: 'Read' },
+    ...caseStudy.decisions.map((d, i) => ({ id: d.id, title: d.title, sub: `Decision ${i + 1}` })),
+    { id: 'debrief', title: 'Debrief', sub: 'Reflect' },
+  ];
+  const requested = params.get('step');
+  const firstIncomplete = tracked.find(id => !done[id]) ?? 'debrief';
+  const currentId = steps.some(s => s.id === requested) ? requested! : completedCount > 0 ? firstIncomplete : 'brief';
+  const decisionIndex = caseStudy.decisions.findIndex(d => d.id === currentId);
+  const goTo = (stepId: string) => { setParams({ step: stepId }, { replace: true }); window.scrollTo?.(0, 0); };
+  const pct = Math.round((completedCount / tracked.length) * 100);
 
   return (
-    <article style={{ maxWidth: 920 }} className="print-report">
-      <Link to="/cases" style={backLink} className="no-print"><ArrowLeft size={14} aria-hidden="true" />Case Studies</Link>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-        <div><h1 style={{ marginBottom: 8 }}>{caseStudy.title}</h1><p style={{ color: 'var(--text-muted)', marginBottom: 16 }}>{caseStudy.scale} · {caseStudy.sourceStatus} teaching case</p></div>
-        <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Button size="sm" onClick={() => window.print()}><Printer size={14} aria-hidden="true" /> Print</Button>
-          <Button size="sm" onClick={() => downloadCaseReport(caseStudy, mode, initial, target)}><Download size={14} aria-hidden="true" /> Export .md</Button>
+    <article className={`page lrn-page print-report ${caseTone(caseStudy.id)}`}>
+      <header className="lrn-head">
+        <Link to="/cases" className="lrn-back no-print"><ArrowLeft size={14} aria-hidden="true" />Cases</Link>
+        <div className="lrn-head-main">
+          <span className="lrn-head-icon"><CaseIcon id={caseStudy.id} size={26} /></span>
+          <div className="lrn-head-text">
+            <p className="lrn-eyebrow">Case · {caseStudy.title} · {caseStudy.scale}</p>
+            <h1>{caseStudy.hook}</h1>
+            <p>{caseStudy.summary}</p>
+          </div>
+          <div className="lrn-head-aside no-print">
+            <div className="btn-row">
+              <Button size="sm" onClick={() => window.print()}><Printer size={14} aria-hidden="true" /> Print</Button>
+              <Button size="sm" onClick={() => downloadCaseReport(caseStudy)}><Download size={14} aria-hidden="true" /> Export .md</Button>
+            </div>
+          </div>
         </div>
+      </header>
+
+      <nav aria-label="Case steps" className="no-print">
+        <ol className="cs-steps">
+          {steps.map((step, i) => {
+            const isDone = Boolean(done[step.id]);
+            return (
+              <li key={step.id}>
+                <button
+                  type="button"
+                  onClick={() => goTo(step.id)}
+                  aria-current={step.id === currentId ? 'step' : undefined}
+                  className={`cs-step${isDone ? ' is-done' : ''}`}
+                >
+                  <span className="cs-step-num" aria-hidden="true">{isDone ? <Check size={13} /> : i + 1}</span>
+                  <span className="cs-step-label">{step.title}<span className="cs-step-sub">{step.sub}{isDone ? ' · done' : ''}</span></span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      <div className="cs-progress-row no-print">
+        <span className="progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+        <span>{completedCount} of {tracked.length} done</span>
+        {completedCount > 0 && <button type="button" className="cs-link-btn" onClick={() => setResetOpen(true)}>Reset progress</button>}
       </div>
-      {caseStudy.modes.length === 2 && (
-        <div className="no-print" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 18 }} aria-label="Case study mode">
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Study mode:</span>
-          <Button size="sm" variant={mode === 'guided' ? 'selected' : 'ghost'} onClick={() => setParams({ mode: 'guided' }, { replace: true })} aria-pressed={mode === 'guided'}>Guided</Button>
-          <Button size="sm" variant={mode === 'unguided' ? 'selected' : 'ghost'} onClick={() => setParams({ mode: 'unguided' }, { replace: true })} aria-pressed={mode === 'unguided'}>Unguided</Button>
-        </div>
-      )}
-      <Callout variant="info" title="Brief">{caseStudy.context}</Callout>
-      <h2 style={sectionHeading}>Strategy and constraints</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-        <Card><h3>Strategic intent</h3><ul style={listStyle}>{caseStudy.strategy.map(x => <li key={x}>{x}</li>)}</ul></Card>
-        <Card><h3>Constraints</h3><ul style={listStyle}>{caseStudy.constraints.map(x => <li key={x}>{x}</li>)}</ul></Card>
-      </div>
-      <h2 style={sectionHeading}>Inspect the current organization</h2>
-      <div className="no-print" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 14 }}>
-        <Link to={studio(caseStudy.initialDocumentId)}>Reporting structure</Link>
-        <Link to={studio(caseStudy.initialDocumentId, 'team-topologies')}>Teams and interactions</Link>
-        <Link to={studio(caseStudy.initialDocumentId, 'architecture')}>Services and ownership</Link>
-        {caseStudy.id === 'nimbus-frameworks' && <Link to={studio(caseStudy.initialDocumentId, 'compare')}>Compare four lenses</Link>}
-      </div>
-      {mode === 'guided' ? (
-        <><h2 style={sectionHeading}>Observed symptoms</h2><ul style={listStyle}>{caseStudy.symptoms.map(x => <li key={x}>{x}</li>)}</ul>
-          <details style={{ marginTop: 12 }}><summary style={{ cursor: 'pointer', fontWeight: 600 }}>Reveal diagnostic hints</summary><ul style={{ ...listStyle, marginTop: 8 }}>{caseStudy.groundTruthHints.map(x => <li key={x}>{x}</li>)}</ul></details></>
-      ) : (
-        <Callout variant="warning" title="Unguided analysis">Symptoms and diagnostic hints are intentionally hidden. Inspect the model, state your own observations, and identify evidence that could falsify them before opening a reference design.</Callout>
-      )}
-      <h2 style={sectionHeading}>Form a hypothesis and redesign</h2>
-      <p style={{ color: 'var(--text-muted)' }}>Recommended workstream sequence:</p>
-      <ol style={{ ...listStyle, marginBottom: 10 }}>{caseStudy.workstreams.map(x => <li key={x}>{x}</li>)}</ol>
-      <ol style={listStyle}><li>Describe one structural cause—not just a visible symptom.</li><li>Name the decision rights, capabilities, or interaction modes that would change.</li><li>State a counterargument and a stop condition.</li><li>Choose measures that could show benefit and harm.</li></ol>
-      {target && after && (
-        <><h2 style={sectionHeading}>Current vs. reference snapshot</h2><div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse', fontSize: 14, minWidth: 520 }}><caption className="sr-only">Structural comparison of current and reference organization snapshots</caption><thead><tr><th style={cell}>Structural indicator</th><th style={cell}>Current</th><th style={cell}>Reference</th></tr></thead>
-            <tbody><tr><th scope="row" style={cell}>Teams</th><td style={cell}>{before.teams}</td><td style={cell}>{after.teams}</td></tr><tr><th scope="row" style={cell}>Recurring team dependencies</th><td style={cell}>{before.recurringDependencies}</td><td style={cell}>{after.recurringDependencies}</td></tr><tr><th scope="row" style={cell}>Explicit self-service interactions</th><td style={cell}>{before.selfServiceInteractions}</td><td style={cell}>{after.selfServiceInteractions}</td></tr><tr><th scope="row" style={cell}>Services with named owners</th><td style={cell}>{before.serviceOwnership}</td><td style={cell}>{after.serviceOwnership}</td></tr></tbody>
-          </table></div><p style={{ fontSize: 13, color: 'var(--text-muted)', maxWidth: '70ch' }}>These are structural facts computed from the model, not predicted performance. The reference is one alternative with explicit trade-offs.</p>
-          <div className="no-print" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><Link to={studio(caseStudy.targetDocumentId!)}>Inspect reference redesign</Link>{caseStudy.simulationScenarioId && <Link to="/simulate">Run paired simulation</Link>}</div></>
-      )}
-      <h2 style={sectionHeading}>Suggested safe-to-try experiments</h2><ul style={listStyle}>{caseStudy.suggestedExperiments.map(x => <li key={x}>{x}</li>)}</ul>
-      <h2 style={sectionHeading}>Risks and counterarguments</h2><ul style={listStyle}>{caseStudy.risks.map(x => <li key={x}>{x}</li>)}</ul>
-      <h2 style={sectionHeading}>Discussion</h2><ol style={listStyle}>{caseStudy.discussionQuestions.map(x => <li key={x}>{x}</li>)}</ol>
-      <div style={{ marginTop: 20, display: 'flex', gap: 8, flexWrap: 'wrap' }}>{caseStudy.conceptIds.map(id => <Link key={id} to={`/encyclopedia/${id}`}><Badge variant="info">{id.replace(/-/g, ' ')}</Badge></Link>)}</div>
+
+      <section style={{ minWidth: 0 }}>
+        {currentId === 'brief' && <Brief c={caseStudy} onStart={() => goTo(caseStudy.decisions[0]!.id)} />}
+        {decisionIndex >= 0 && (
+          <Decision
+            key={currentId}
+            decision={caseStudy.decisions[decisionIndex]!}
+            index={decisionIndex}
+            total={caseStudy.decisions.length}
+            isLast={decisionIndex === caseStudy.decisions.length - 1}
+            onNext={() => {
+              completeCaseStep(caseStudy.id, currentId);
+              goTo(caseStudy.decisions[decisionIndex + 1]?.id ?? 'debrief');
+            }}
+          />
+        )}
+        {currentId === 'debrief' && (
+          <Debrief c={caseStudy} done={Boolean(done['debrief'])} onComplete={() => completeCaseStep(caseStudy.id, 'debrief')} />
+        )}
+      </section>
+
+      <Dialog
+        open={resetOpen}
+        title="Reset progress for this case?"
+        onClose={() => setResetOpen(false)}
+        footer={<><Button variant="ghost" onClick={() => setResetOpen(false)}>Cancel</Button><Button variant="danger" onClick={() => { resetCase(caseStudy.id); setResetOpen(false); goTo('brief'); }}>Reset</Button></>}
+      >
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>Completion marks for this case are cleared. You can work through the decisions again.</p>
+      </Dialog>
     </article>
   );
 }

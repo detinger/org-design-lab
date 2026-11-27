@@ -1,45 +1,14 @@
-.badge {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
+/* ModSimCompass .badge (app.css): soft fill, token border, readable text. */
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+.default { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
+.primary { background: var(--primary-soft); color: var(--primary-strong); border-color: transparent; }
+.success { background: var(--success-soft); color: var(--text); border-color: var(--success); }
+.warning { background: var(--warning-soft); color: var(--text); border-color: var(--warning); }
+.error { background: var(--error-soft); color: var(--text); border-color: var(--error); }
+.info { background: var(--recommendation-soft); color: var(--text); border-color: var(--recommendation); }
+.accent { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 
-/* Semantic variants */
-.default  { background: var(--bg-subtle); color: var(--text-muted); }
-.primary  { background: var(--primary-soft); color: var(--primary-strong); }
-.success  { background: var(--success-soft); color: var(--success-text); }
-.warning  { background: var(--warning-soft); color: var(--warning-text); }
-.error    { background: var(--error-soft); color: var(--error); }
-.info     { background: var(--info-soft); color: var(--info); }
-.accent   { background: var(--accent-soft); color: var(--accent-text); }
-
-/* Chip (filter chip, larger) */
-.chip {
-  height: auto;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 400;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
-}
-
-.chip:hover {
-  background: var(--bg-hover);
-}
-
-.chip.selected {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-strong);
-  font-weight: 550;
-}
+/* Chip: the ModSimCompass .chip (playful.css) — a pressable pill. */
+.chip { height: auto; min-height: 30px; padding: 4px 12px; font-size: 13px; font-weight: 500; border: 2px solid var(--border-strong); background: var(--bg-elevated); color: var(--text); cursor: pointer; transition: background 140ms, border-color 140ms; }
+.chip:hover { background: var(--bg-hover); }
+.chip.selected { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }

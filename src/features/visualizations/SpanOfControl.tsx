@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 
 function OrgNode({ label, x, y, r = 22 }: { label: string; x: number; y: number; r?: number }) {
   return (
@@ -73,20 +71,12 @@ export function SpanOfControl() {
     .reduce((nearest, key) => Math.abs(key - span) < Math.abs(nearest - span) ? key : nearest, 2);
 
   return (
-    <div style={{ maxWidth: 820 }}>
-      <Link to="/encyclopedia/administrative-principles-fayol" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> Classical Organisation Design
-      </Link>
-
-      <h1 style={{ marginBottom: 6 }}>Span of Control Explorer</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch', fontSize: 14 }}>
-        Adjust the manager's span (number of direct reports) and the number of hierarchy layers to see how organisational structure changes.
-      </p>
+    <div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 24, marginBottom: 24 }}>
         <div>
           <label htmlFor="span-of-control" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>
-            Span of control: <strong style={{ color: 'var(--color-accent, #3b82f6)' }}>{span}</strong>
+            Span of control: <strong style={{ color: 'var(--primary)' }}>{span}</strong>
           </label>
           <input
             id="span-of-control"
@@ -101,7 +91,7 @@ export function SpanOfControl() {
         </div>
         <div>
           <label htmlFor="hierarchy-layers" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>
-            Hierarchy layers: <strong style={{ color: 'var(--color-accent, #3b82f6)' }}>{layers}</strong>
+            Hierarchy layers: <strong style={{ color: 'var(--primary)' }}>{layers}</strong>
           </label>
           <input
             id="hierarchy-layers"
@@ -117,15 +107,15 @@ export function SpanOfControl() {
       </div>
 
       <div style={{ display: 'flex', gap: 16, marginBottom: 20, flexWrap: 'wrap' }}>
-        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
+        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 700 }}>{totalICs.toLocaleString()}</div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Individual contributors</div>
         </div>
-        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
+        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 700 }}>{totalManagers.toLocaleString()}</div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Managers</div>
         </div>
-        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
+        <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', minWidth: 100, textAlign: 'center' }}>
           <div style={{ fontSize: 24, fontWeight: 700 }}>{layers - 1}</div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Escalation hops</div>
         </div>
@@ -140,11 +130,11 @@ export function SpanOfControl() {
         )}
       </div>
 
-      <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
+      <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
         {SPAN_NOTES[span] ?? SPAN_NOTES[nearestNoteKey]}
       </div>
 
-      <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
+      <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
         <strong>Key trade-off:</strong> A narrow span creates tall hierarchies with more coordination overhead (more managers, more escalation hops) but enables close supervision and coaching. A wide span creates flat hierarchies with less overhead but requires experienced, autonomous teams. Contingency theory: the right span depends on task complexity, team experience, and the coordination demands of the work.
       </div>
     </div>

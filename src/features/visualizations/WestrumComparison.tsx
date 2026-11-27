@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 
 const COLUMNS = [
-  { id: 'pathological', label: 'Pathological', color: '#dc2626', subtitle: 'Power-oriented' },
-  { id: 'bureaucratic', label: 'Bureaucratic', color: '#d97706', subtitle: 'Rule-oriented' },
-  { id: 'generative', label: 'Generative', color: '#16a34a', subtitle: 'Performance-oriented' },
+  { id: 'pathological', label: 'Pathological', color: 'var(--error)', subtitle: 'Power-oriented' },
+  { id: 'bureaucratic', label: 'Bureaucratic', color: 'var(--warning)', subtitle: 'Rule-oriented' },
+  { id: 'generative', label: 'Generative', color: 'var(--success)', subtitle: 'Performance-oriented' },
 ] as const;
 
 type Culture = (typeof COLUMNS)[number]['id'];
@@ -66,15 +64,7 @@ export function WestrumComparison() {
   const [highlight, setHighlight] = useState<Culture | null>(null);
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <Link to="/encyclopedia/westrum-culture" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> Westrum Culture Typology
-      </Link>
-
-      <h1 style={{ marginBottom: 6 }}>Westrum Culture Comparison</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 20, maxWidth: '66ch', fontSize: 14 }}>
-        Ron Westrum's three-type model — originally from healthcare and aerospace — describes how organisations handle information and safety. DORA research validated it as the strongest cultural predictor of software delivery performance.
-      </p>
+    <div>
 
       {/* Column selector */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
@@ -128,7 +118,7 @@ export function WestrumComparison() {
           </thead>
           <tbody>
             {ROWS.map((row, i) => (
-              <tr key={row.dimension} style={{ background: i % 2 === 0 ? 'var(--bg-surface)' : 'transparent' }}>
+              <tr key={row.dimension} style={{ background: i % 2 === 0 ? 'var(--bg-subtle)' : 'transparent' }}>
                 <td style={{ padding: '9px 10px', borderBottom: '1px solid var(--border)', verticalAlign: 'top', fontWeight: 600, color: 'var(--text-muted)', fontSize: 12 }}>
                   {row.dimension}
                 </td>
@@ -142,7 +132,7 @@ export function WestrumComparison() {
                       lineHeight: 1.6,
                       opacity: highlight && highlight !== col.id ? 0.25 : 1,
                       transition: 'opacity 0.15s',
-                      background: highlight === col.id ? `${col.color}08` : undefined,
+                      background: highlight === col.id ? `color-mix(in srgb, ${col.color} 3%, transparent)` : undefined,
                     }}
                   >
                     {row[col.id]}
@@ -154,7 +144,7 @@ export function WestrumComparison() {
         </table>
       </div>
 
-      <div style={{ marginTop: 20, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
+      <div style={{ marginTop: 20, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
         <strong>DORA finding:</strong> Generative culture is the most powerful predictor of software delivery performance (lead time, deployment frequency, change failure rate, mean time to restore) — more predictive than technology choices or process frameworks. The causal mechanism is information flow: teams that share information about failures and risks catch problems earlier and recover faster.
       </div>
     </div>

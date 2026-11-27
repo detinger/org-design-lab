@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
@@ -11,7 +9,7 @@ const LAYERS: { id: Layer; label: string; depth: string; color: string; examples
     id: 'artifacts',
     label: 'Level 1 — Artifacts',
     depth: 'Visible, easy to observe',
-    color: '#3b82f6',
+    color: 'var(--recommendation)',
     examples: [
       'Office layout and desk arrangement',
       'Post-mortem template fields',
@@ -25,7 +23,7 @@ const LAYERS: { id: Layer; label: string; depth: string; color: string; examples
     id: 'values',
     label: 'Level 2 — Espoused Values',
     depth: 'Conscious, stated beliefs',
-    color: '#8b5cf6',
+    color: 'var(--org-enabling)',
     examples: [
       '"We learn from failure" in the handbook',
       'Mission and vision statements',
@@ -38,7 +36,7 @@ const LAYERS: { id: Layer; label: string; depth: string; color: string; examples
     id: 'assumptions',
     label: 'Level 3 — Basic Underlying Assumptions',
     depth: 'Unconscious, taken for granted',
-    color: '#dc2626',
+    color: 'var(--error)',
     examples: [
       '"Outages reflect individual engineer competence"',
       '"Good engineers don\'t ask for help"',
@@ -61,15 +59,7 @@ export function ScheinIceberg() {
   const chosen = LAYERS.find(l => l.id === active);
 
   return (
-    <div style={{ maxWidth: 820 }}>
-      <Link to="/encyclopedia/schein-culture" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', marginBottom: 20 }}>
-        <ArrowLeft size={14} aria-hidden="true" /> Schein's Culture Model
-      </Link>
-
-      <h1 style={{ marginBottom: 6 }}>Schein's Culture Iceberg</h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: 24, maxWidth: '66ch', fontSize: 14 }}>
-        Click a layer to explore its characteristics. The deeper the layer, the harder it is to observe — and the more it drives actual behaviour.
-      </p>
+    <div>
 
       <div role="group" aria-label="Culture iceberg layers" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
         {LAYERS.map(layer => (
@@ -168,7 +158,7 @@ export function ScheinIceberg() {
                 {chosen.examples.map(e => <li key={e}>{e}</li>)}
               </ul>
 
-              <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: `1px solid ${chosen.color}40`, fontSize: 13, lineHeight: 1.7 }}>
+              <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: `1px solid color-mix(in srgb, ${chosen.color} 25%, transparent)`, fontSize: 13, lineHeight: 1.7 }}>
                 <strong>Change note:</strong> {chosen.changeNote}
               </div>
             </div>
@@ -176,7 +166,7 @@ export function ScheinIceberg() {
         </div>
       </div>
 
-      <div style={{ marginTop: 28, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
+      <div style={{ marginTop: 28, padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 13, lineHeight: 1.7 }}>
         <strong>Key insight:</strong> Changing only the artifact layer (e.g. updating the post-mortem template) without addressing the underlying assumption (e.g. "outages reflect individual competence") produces compliance — engineers follow the new template while still experiencing and expressing blame. Real culture change requires sustained work at Level 3.
       </div>
     </div>

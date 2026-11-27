@@ -1,7 +1,7 @@
 # Implementation Status
 
-**Last updated:** 2026-10-25
-**Current phase:** Phase 9 local production-readiness gates implemented; dual-host deployment pending
+**Last updated:** 2026-11-27
+**Current phase:** Learn / Cases / Reference refocus complete (see docs/IMPROVEMENT_PLAN.md §9); dual-host deployment pending
 
 ---
 
@@ -249,3 +249,69 @@
 - [ ] Record both public URLs, tag/build hash, health/deep-route results, and full flagship journey results.
 
 Phase 10 remains explicitly out of scope.
+
+---
+
+## Streamlining pass — 2026-11-27
+
+Structural rework driven by `docs/IMPROVEMENT_PLAN.md`: the catalogue-style app became a case-led course.
+
+### Completed
+- [x] Navigation reduced to Home · Cases · Learn · Reference · Studio · Challenges · Simulation; `/explore` and `/work` redirect.
+- [x] Hero loop wired end to end (Home → case → Studio task panel → graded redesign → simulation → debrief) with local progress (`src/lib/persistence/progress.ts`); `e2e/hero-loop.spec.ts`.
+- [x] Cases: 13 → 6, all with hand-built documents (`src/data/cases/{campus-it,platform-overload,saas-startup,ai-division}.ts`) and `steps[]`; stepper UI; 7 generator-made cases deleted.
+- [x] Learn: 6 paths / 30 lessons → 4 paths / 22 lessons; 16 template-generated lessons replaced by 8 hand-written ones; every lesson has a specific try-it route; progress UI.
+- [x] Reference: Explore tabs merged into `/encyclopedia`; 12 core concepts surfaced; compare picker is search-based; Selection Guide and Change Planner removed (`selection.ts` deleted).
+- [x] Studio: document menu, start screen, 3 core lenses + "More lenses", lens-gated unit dialog, Selected/Insights inspector, Task panel for case steps, Connect mode, double-click editing, case working copies with reset, in-app confirmations, per-document load weights, gated model answer. Fixed: `?challenge=` grading against an unrelated document.
+- [x] Home rebuilt around the hero case and progress; Settings export/delete implemented.
+
+- [x] Every case has a graded step: four new graph challenges (`campus-front-door`, `platform-as-product`, `startup-decision-rights`, `ai-accountable-design`) with four new evaluators (`noBlockingDependencyOn`, `noSharedServices`, `decisionRightsAtMost`, `unitsOfKindInsideTeam`); Nimbus gains a C15 mapping step. `valueStreamHandoffsAtMost` now fails when an unowned service hides a team on the path.
+
+### Gate status
+- [x] `npm run check` (typecheck, lint, 188 unit tests, content + scenario validation, license/provenance/bundle audits, build) passes.
+- [x] Playwright: 22/22 on Chromium, including axe checks on the new routes in both themes.
+
+### Known limitations
+- Drag-to-reparent on the canvas is not implemented (Connect mode and double-click edit are).
+- The simulation labs other than Org redesign do not read the learner's case documents.
+- Learner progress lives in localStorage; clearing site data resets it (Settings → Delete all local data does the same deliberately).
+
+
+---
+
+## Refocus on Learn, Cases and Reference — 2026-11-27
+
+Owner decision after the streamlining pass: Learn and Reference carry the value; Org Studio and everything built on it did not. Phases 2, 4, 5 and 6 of this ledger (editor, Team Topologies/architecture views, Org Topologies/unFIX/LeSS workspaces, simulation engine) are **retired**; their entries above are historical.
+
+### Removed
+- Org Studio, the canonical organisation model and all projections/diagnostics (`src/features/studio`, `src/domain/organization`, `src/components/cytoscape/CytoscapeCanvas`, document persistence, JSON import/export).
+- Simulation Lab and engine (`src/features/simulations`, `src/domain/simulation`).
+- 14 editor-based challenges (C07, C08, C12–C17, C21, C-TT and the four case-redesign challenges); 14 on-page exercises remain.
+- Dependencies `recharts`, `zod`, `cytoscape-dagre`. IndexedDB v3 drops the old `documents`/`snapshots` stores.
+- Old routes redirect: `/studio*` and `/work` → `/cases`, `/simulation` → `/viz/bottleneck-explorer`, `/explore` → `/encyclopedia`.
+
+### Added / changed
+- Navigation: Home · Learn · Cases · Reference.
+- Cases are read-and-decide studies (brief with structure table → 3–4 decisions with verdict + feedback on every option → debrief with stated limits), 6 cases.
+- Lessons embed interactives inline (`interactive` block); new deterministic Bottleneck Explorer replaces the simulation lab for TOC and AI-bottleneck teaching.
+- Learn page lists the practice exercises by path; exercises are no longer a top-level section.
+
+### Gate status
+- [x] `npm run check` passes (103 unit tests, content and scenario validation, audits, build; bundle 1.4 MB, down from 2.3 MB).
+- [x] Playwright 11/11 on Chromium, including axe checks in both themes on the remaining core routes.
+
+---
+
+## Figure system, new Studio and ModSimCompass design language — 2026-11-27
+
+### Added
+- **Figure system** ported from ModSimCompass (`src/ui/figure/`): `FigureCard` (title, caption, "As text"), walkthrough (Play/Step/Reset, reduced-motion aware), token-driven charts with data tables, and node–edge graphs laid out by elkjs **at build time** (`npm run gen:layouts` → `layouts.generated.json`; a test fails if layouts are stale). Every interactive and two new diagrams ("How a change travels", "Team types and interaction modes") render through it; lessons embed figures inline.
+- **Studio** (`/studio`), Functionly-style for learners: a design holds "Current" plus proposals; units (groups, teams, roles), accountabilities and dependencies (waits for / uses as a service / collaborates). React Flow canvas with drag-to-reparent and drag-to-connect, keyboard outline and inspector, accountability matrix (gaps/overlaps), live findings with "why it matters" and concept links, compare view with measures chart, resolved/new findings and a downloadable change plan. Undo/redo, local persistence, JSON import/export, templates, and "open this case in Studio". Pure domain in `src/domain/studio/` with tests.
+- **Design language** from ModSimCompass (`src/styles/msc.css`, `learn-pages.css`, `pages.css`): sidebar with nested section pages and three-way theme switch, hero, tone-coloured doors and tiles, section banners, chips, pager; UI kit (Button, Card, Badge, Callout, TabList, Dialog) restyled to match. Tone convention: Learn purple, Cases orange, Studio primary, Reference teal, Practice green.
+
+### Notes
+- elkjs (EPL-2.0) is a devDependency used only by the layout generator; the licence audit lists it as build-time-only and the bundle audit fails if it ever reaches `dist/`.
+
+### Gate status
+- [x] `npm run check` passes (124 unit tests incl. Studio domain and stored-layout test).
+- [x] Playwright 14/14 on Chromium, including Studio journeys (drag/reparent/connect) and axe in both themes.
