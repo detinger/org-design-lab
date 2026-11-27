@@ -1,20 +1,22 @@
 # Org Design Lab
 
-Org Design Lab is a local-first learning application about how IT organisations are designed and why they get stuck. It has three parts:
+Org Design Lab is a local-first learning application about how IT organisations are designed and why they get stuck. It has four parts:
 
-- **Learn** — four learning paths (Foundations, Modern toolkits, Systems/Culture/Change, Flow/Governance/AI), 22 hand-written lessons with checked quizzes and locally saved progress. Nine lessons embed an interactive model inline: span of control, structure gallery, Schein iceberg, Westrum comparison and a deterministic Bottleneck Explorer (Theory of Constraints, including AI bottleneck migration).
+- **Learn** — four learning paths (Foundations, Modern toolkits, Systems/Culture/Change, Flow/Governance/AI), 22 hand-written lessons with checked quizzes and locally saved progress. Lessons embed interactive figures inline: span of control, structure gallery, Schein iceberg, Westrum comparison, a deterministic Bottleneck Explorer (Theory of Constraints and AI bottleneck migration), and two step-by-step diagrams — how one change travels through component teams versus a stream-aligned team, and the Team Topologies team types and interaction modes. Every figure has an “As text” equivalent.
 - **Cases** — six fictional IT organisations as read-and-decide studies: a brief with the current organisation as a table, 3–4 decisions where every option gets a verdict (strong / defensible / weak) and reasoned feedback, and a debrief that states what the analysis cannot tell you.
-- **Studio** — model today's organisation and one or more proposals; drag to change reporting lines or record who waits for whom; accountability matrix; live findings; compare view with a change plan. Any case opens in Studio as "today".
+- **Studio** — model today's organisation and one or more proposals (groups, teams, roles, accountabilities, dependencies). Drag a unit onto another to change who it reports to; drag between units to record who waits for whom. An accountability matrix shows gaps and overlaps, findings update as you edit and link to the concept behind them, and the compare view charts the structural measures and produces a change plan (Markdown). Any case opens in Studio as “today”; designs can be downloaded and imported as JSON.
 - **Reference** — 82 encyclopedia entries with primary sources, limits and misconceptions; 12 core concepts surfaced first; historical timeline; concept graph; side-by-side comparison.
 
-Fourteen practice exercises (scenario, matching and reflection) are linked from Learn. The application is static and works without an account, backend, API key or AI service; progress and exercise attempts are stored in the browser.
+Fourteen practice exercises (scenario, matching and reflection) are linked from Learn. The application is static and works without an account, backend, API key or AI service; progress, Studio designs and exercise attempts are stored in the browser.
+
+The visual design follows the ModSimCompass design language (shared tokens from `STYLE.md`, plus its shell, tiles, section banners and figure system). Each section has one tone: Learn purple, Cases orange, Studio blue, Reference teal, Practice green.
 
 See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for status and [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md) for why the app is shaped this way.
 
 ## Technology
 
 - React 19, TypeScript, Vite, and React Router
-- Zustand (persisted progress) and IndexedDB (`idb`) for exercise attempts
+- Zustand (persisted progress and Studio designs) and IndexedDB (`idb`) for exercise attempts
 - React Flow for the Studio canvas; elkjs (build time only) for figure layouts; Cytoscape for the Reference concept graph
 - MiniSearch for encyclopedia search
 - Vitest and Playwright for unit and browser coverage
@@ -30,6 +32,10 @@ npm run dev
 
 Vite prints the local URL when it starts (normally `http://localhost:5173`).
 
+After installing or upgrading dependencies, restart the dev server. If a page shows “Invalid hook call” or a `useMemoCache` error, the dev server's dependency cache is stale: stop it, run `npm run dev -- --force`, and hard-reload the browser.
+
+Figure layouts are computed with elkjs at build time and stored in `src/ui/figure/graph/layouts.generated.json`. After changing a graph in `src/ui/figure/graph/graphDefs.ts`, run `npm run gen:layouts` (a unit test fails while the stored layouts are out of date).
+
 Useful checks:
 
 ```bash
@@ -43,6 +49,8 @@ npm run test:e2e
 ```
 
 `npm run check` runs the complete static gate: type checking, linting, unit tests, content and scenario validation, direct-dependency license review, visual-provenance review, the production build, and a post-build secret/artifact scan. `npm run test:e2e` is the browser gate.
+
+elkjs (EPL-2.0) is the one dependency outside the licence allow-list. It is a devDependency used only by the layout generator; `scripts/audit-licenses.mjs` lists it as build-time only, and the bundle audit fails if its code ever reaches `dist/`.
 
 ## Production build and hosting
 
@@ -71,16 +79,18 @@ The first Netlify rewrite preserves `/health`; the final `200` rewrite sends all
 
 Railway's legacy `railway.toml`/`railway.json` Config as Code is deprecated for new services, so the portable Dockerfile remains the source-controlled deployment contract while the health path is set in the service or its current Infrastructure as Code configuration.
 
-The smoke script checks health, the home route, the flagship case alias, its Studio deep link, and the flagship challenge alias. Complete the manual browser journey in [`docs/PHASE9_PRODUCTION_READINESS.md`](docs/PHASE9_PRODUCTION_READINESS.md) on both deployed origins before tagging a release.
+The smoke script checks health and that deep links into each section (a lesson path, a case, Studio opened from a case, a Reference entry, a figure) fall back to the app. Complete the manual browser journey in [`docs/PHASE9_PRODUCTION_READINESS.md`](docs/PHASE9_PRODUCTION_READINESS.md) on both deployed origins before tagging a release.
 
 ## Project map
 
-- `src/domain/` — encyclopedia, case and exercise contracts and graders
-- `src/data/` — lessons, encyclopedia entries, cases and exercises
-- `src/features/` — route-level UI for home, learning, cases, reference (encyclopedia), exercises and visualizations
+- `src/domain/` — encyclopedia, case and exercise contracts and graders; `studio/` holds the Studio model, edits, insights, scenario diff and layout (pure, tested)
+- `src/data/` — lessons, encyclopedia entries, cases, exercises and the figure registry
+- `src/features/` — route-level UI for home, learning, cases, studio, reference (encyclopedia), exercises and visualizations
+- `src/ui/figure/` — figure card, walkthrough, charts and build-time graph layouts (ported from ModSimCompass)
+- `src/styles/` — tokens, global styles, and the ModSimCompass design layers (`msc.css`, `learn-pages.css`, `pages.css`)
 - `src/lib/persistence/` — IndexedDB exercise attempts and localStorage learner progress
-- `scripts/` — content/scenario validators plus license, provenance, bundle, and hosted-smoke audits
+- `scripts/` — content/scenario validators, the figure layout generator, plus license, provenance, bundle, and hosted-smoke audits
 - `e2e/` — Playwright exit-gate journeys
 - `docs/` — architecture decisions, content guidance, provenance, crosswalks, and implementation status
 
-The application does not send progress, answers or reflections to a server.
+The application does not send progress, designs, answers or reflections to a server.

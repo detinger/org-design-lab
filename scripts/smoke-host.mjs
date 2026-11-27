@@ -8,9 +8,12 @@ if (!baseUrl) {
 const routes = [
   { path: '/health', content: /ok/i },
   { path: '/', content: /<div id="root"><\/div>/i },
+  // Deep links into each section must fall back to the app shell (history routing), not 404.
+  { path: '/learn/foundations', content: /<div id="root"><\/div>/i },
   { path: '/cases/e-commerce-platform', content: /<div id="root"><\/div>/i },
-  { path: '/studio?sample=ecommerce-initial&view=team-topologies', content: /<div id="root"><\/div>/i },
-  { path: '/challenges/feature-team-redesign', content: /<div id="root"><\/div>/i },
+  { path: '/studio?case=campus-it', content: /<div id="root"><\/div>/i },
+  { path: '/encyclopedia/team-topologies', content: /<div id="root"><\/div>/i },
+  { path: '/viz/handoff-path', content: /<div id="root"><\/div>/i },
 ];
 
 let failed = false;
