@@ -57,7 +57,7 @@
 .nav-item[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .nav-item svg { flex: none; }
 .nav-num { font-size: 11px; color: var(--text-subtle); margin-left: auto; font-variant-numeric: tabular-nums; }
-/* Sections with their pages. The list scrolls on a short screen; Help and Settings stay in view below it. */
+/* Sections with their pages. The list scrolls on a short screen; the theme switch stays in view below it. */
 .nav-sections { list-style: none; margin: 0 -10px; padding: 6px 10px; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .nav-item.within { color: var(--text); font-weight: 600; }
 .nav-sub { list-style: none; margin: 1px 0 6px 18px; padding: 0 0 0 8px; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 1px; }

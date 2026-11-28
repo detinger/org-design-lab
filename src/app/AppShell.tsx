@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  BookOpen, ChevronsLeft, ChevronsRight, House, LayoutTemplate, Library, Menu, Monitor, Moon, Network, Settings, Sun, X,
+  BookOpen, ChevronsLeft, ChevronsRight, House, LayoutTemplate, Library, Menu, Monitor, Moon, Network, Sun, X,
 } from 'lucide-react';
 import { useTheme, type ThemePreference } from './theme';
 import { ALL_PATHS } from '@/data/learning/paths';
-import { CASE_LIBRARY } from '@/data/cases';
 
 /**
  * App shell in the ModSimCompass design language: a sidebar of sections, each with its pages always in view on a
@@ -34,12 +33,9 @@ const SECTIONS: Section[] = [
     to: '/learn', label: 'Learn', icon: BookOpen, also: ['/challenges', '/viz'],
     links: [...ALL_PATHS.map((p, i) => ({ to: `/learn/${p.id}`, label: p.title, num: i + 1 })), { to: '/challenges', label: 'Practice' }],
   },
-  {
-    to: '/cases', label: 'Cases', icon: Network,
-    links: CASE_LIBRARY.map(c => ({ to: `/cases/${c.id}`, label: c.title })),
-  },
-  { to: '/studio', label: 'Studio', icon: LayoutTemplate, links: [] },
   { to: '/encyclopedia', label: 'Reference', icon: Library, links: [] },
+  { to: '/cases', label: 'Cases', icon: Network, links: [] },
+  { to: '/studio', label: 'Studio', icon: LayoutTemplate, links: [] },
 ];
 
 const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
@@ -172,9 +168,6 @@ export function AppShell() {
         </div>
         <ul className="nav-sections">{SECTIONS.map(sec => <NavSection key={sec.to} section={sec} onNav={closeDrawer} />)}</ul>
         <div className="nav-group sidebar-bottom">
-          <Link to="/settings" className="nav-item" data-label="Settings" aria-label={collapsed ? 'Settings' : undefined} onClick={closeDrawer}>
-            <Settings size={18} aria-hidden="true" /><span className="nav-text">Settings</span>
-          </Link>
           <ThemeSwitch />
           <button
             type="button" className="nav-item nav-collapse desktop-only"

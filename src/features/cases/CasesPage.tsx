@@ -41,9 +41,6 @@ function CaseDoor({ c, n, completion }: { c: CaseStudy; n: number; completion: n
 
 export default function CasesPage() {
   const caseSteps = useProgress(s => s.caseSteps);
-  const core = CASE_LIBRARY.filter(c => c.level === 'core');
-  const advanced = CASE_LIBRARY.filter(c => c.level === 'advanced');
-  const door = (c: CaseStudy) => <CaseDoor key={c.id} c={c} n={CASE_LIBRARY.indexOf(c) + 1} completion={caseCompletion(caseSteps, c.id, caseStepIds(c))} />;
 
   return (
     <div className="page lrn-page tone-orange">
@@ -51,14 +48,9 @@ export default function CasesPage() {
         <h1>Cases</h1>
         <p>Six fictional IT organisations. Read the situation, make the calls, and see the reasoning behind each option.</p>
       </header>
-      <ul className="lrn-doors cs-doors">{core.map(door)}</ul>
-      {advanced.length > 0 && (
-        <>
-          <div className="section-title"><h2>Advanced</h2></div>
-          <p className="muted" style={{ marginTop: -6 }}>For after the core cases: comparing structural frameworks on one organisation.</p>
-          <ul className="lrn-doors cs-doors">{advanced.map(door)}</ul>
-        </>
-      )}
+      <ul className="lrn-doors cs-doors">
+        {CASE_LIBRARY.map((c, i) => <CaseDoor key={c.id} c={c} n={i + 1} completion={caseCompletion(caseSteps, c.id, caseStepIds(c))} />)}
+      </ul>
     </div>
   );
 }

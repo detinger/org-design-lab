@@ -9,9 +9,9 @@ import { caseCompletion, pathCompletion, useProgress } from '@/lib/persistence/p
 /** Section doors: one tone per section, used the same way across the app. */
 const DOORS = [
   { to: '/learn', title: 'Learn', text: 'Four paths from classical theory to AI-era governance, with interactive figures.', icon: BookOpen, tone: 'tone-purple' },
+  { to: '/encyclopedia', title: 'Reference', text: `${ALL_ARTICLES.length} concepts with sources, limits and working examples.`, icon: Library, tone: 'tone-teal' },
   { to: '/cases', title: 'Cases', text: 'Six fictional IT organisations. Read the situation and make the calls.', icon: Network, tone: 'tone-orange' },
   { to: '/studio', title: 'Studio', text: 'Model an organisation, try a proposal, and compare the two.', icon: LayoutTemplate, tone: 'tone-primary' },
-  { to: '/encyclopedia', title: 'Reference', text: `${ALL_ARTICLES.length} concepts with sources, limits and working examples.`, icon: Library, tone: 'tone-teal' },
 ];
 
 /** Org-chart art for the hero: a small organisation whose middle branch is highlighted as a stream. */

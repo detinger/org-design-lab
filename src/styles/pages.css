@@ -168,6 +168,41 @@
 /* Toolbar row: decade filter chips on the left, layout actions on the right. */
 .ref-tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ref-tl-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+/* The slider: a miniature of the whole timeline (cards as small marks in their rows, the
+   decades on the line, styled like the big ruler) with a window over the part on screen. */
+.ref-tl-scrub {
+  position: relative; flex: 1 1 480px; min-width: 0; height: 64px;
+  border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm); cursor: pointer; touch-action: none; user-select: none;
+}
+.ref-tl-scrub-track { position: absolute; inset: 0 14px; }
+.ref-tl-scrub-axis { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--border-strong); }
+.ref-tl-scrub-card { position: absolute; height: 6px; border-radius: 3px; background: var(--tone, var(--primary)); opacity: .7; pointer-events: none; }
+.ref-tl-scrub-card.lane-0 { top: 6px; }
+.ref-tl-scrub-card.lane-1 { top: 15px; }
+.ref-tl-scrub-card.lane-2 { bottom: 15px; }
+.ref-tl-scrub-card.lane-3 { bottom: 6px; }
+.ref-tl-scrub-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  padding: 1px 6px; border-radius: 6px; background: var(--border-strong); color: var(--text);
+  font-size: 10.5px; font-weight: 800; line-height: 14px; font-variant-numeric: tabular-nums;
+}
+.ref-tl-scrub-window {
+  position: absolute; top: 2px; bottom: 2px; min-width: 28px; transform: translateX(0);
+  border: 2px solid var(--primary); border-radius: 11px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  cursor: grab;
+}
+.ref-tl-scrub:active .ref-tl-scrub-window { cursor: grabbing; }
+.ref-tl-scrub-window:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ref-tl-scrub-range {
+  position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+  padding: 0 7px; border-radius: 0 0 7px 7px; background: var(--primary); color: var(--text-on-primary);
+  font-size: 10px; font-weight: 800; line-height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+/* A slider jump glides the timeline there; dragging stays immediate. */
+.ref-tl-scale.is-gliding { transition: transform 300ms cubic-bezier(.2, .7, .2, 1); }
+@media (max-width: 1100px) { .ref-tl-scrub-tick.is-odd { display: none; } }
 .ref-tl-act {
   display: inline-flex; align-items: center; gap: 6px;
   height: 32px; padding: 0 12px; border-radius: 999px;
@@ -240,16 +275,12 @@
 /* The fixed decade ruler line spanning the full track width. */
 .ref-tl-axis {
   stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round;
-  opacity: .8;
 }
-/* Fixed decade ticks + the year label riding ON the line (a backing pill keeps
-   it readable where arcs cross, and clear of the below-row cards). */
-.ref-tl-tick line { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; opacity: .75; }
-.ref-tl-tick-bg {
-  fill: var(--bg-elevated); stroke: var(--border); stroke-width: 1; opacity: .96;
-}
+/* The decade year riding ON the line: a pill filled with the line's own colour,
+   so it reads as part of the ruler, with the year large and in the strong text colour. */
+.ref-tl-tick-bg { fill: var(--border-strong); stroke: none; }
 .ref-tl-tick-label {
-  fill: var(--text-muted); font-size: 13px; font-weight: 800;
+  fill: var(--text); font-size: 22px; font-weight: 800;
   font-variant-numeric: tabular-nums; letter-spacing: .02em;
 }
 
@@ -259,19 +290,9 @@
   opacity: .8; fill: none;
 }
 .ref-tl-arc-end { fill: var(--tone, var(--primary)); }
-/* The exact year riding the arc — a small pill + text. */
-.ref-tl-arc-pill {
-  fill: var(--bg-elevated);
-  stroke: var(--tone, var(--primary)); stroke-width: 1.25;
-}
-.ref-tl-arc-year {
-  fill: var(--tone-ink, var(--text)); font-size: 12px; font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
 
-/* Concept tiles: the Concepts-tab look, absolutely positioned at (near) their
-   exact-year x (time-anchored, left set inline) and stacked into rows above/below
-   the line. A plain Link that navigates to the concept's full page. */
+/* Concept tiles: the Concepts-tab look, absolutely positioned (left/top set inline)
+   in the rows above and below the line. A plain Link to the concept's full page. */
 .ref-tl-tile {
   position: absolute; z-index: 1;
   transform: translateX(-50%);
@@ -282,23 +303,24 @@
 /* Keep the tile horizontally centred on its column on hover so the shared .tile
    lift (translateY) doesn't shove it sideways. */
 .ref-tl-tile:hover, .ref-tl-tile:focus-visible { transform: translateX(-50%) translateY(-2px); z-index: 2; }
-.ref-tl-tile .tile-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tone); color: var(--bg-elevated); flex: none; }
-/* A 2-line title (e.g. "McGregor's Theory X and Theory Y") must not steal the
-   text/meta rows, so cap it at 2 lines. */
-.ref-tl-tile .tile-title {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+/* Card body: the year with the category icon under it float top-right; the title and then
+   the description flow beside them and on below at full width, so no space is left empty.
+   If the body runs longer than the card, its last visible line fades out. */
+.ref-tl-tile-body {
+  display: flow-root; flex: 1 1 auto; min-height: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
 }
-/* The description is the ONLY flexible row: it fills the space between the title
-   and the meta and clips its own overflow. This guarantees the fixed rows (icon,
-   title, meta) always fit, so the meta is NEVER clipped — its bottom stays within
-   the card box at any content length. */
-.ref-tl-tile .tile-text {
-  flex: 1 1 auto; min-height: 0;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+.ref-tl-tile-badges { float: right; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 4px 10px; }
+.ref-tl-tile .tile-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tone); color: var(--bg-elevated); }
+.ref-tl-tile-year {
+  padding: 1px 7px; border-radius: 999px; border: 1.5px solid var(--tone, var(--primary));
+  background: var(--bg-elevated); color: var(--tone-ink, var(--text));
+  font-size: 12px; font-weight: 800; line-height: 16px; font-variant-numeric: tabular-nums;
 }
-/* Meta is the last row; override the base .tile margin-top:auto (the flexible text
-   already pushes it down) and keep it fixed-height so it is never squeezed out. */
-.ref-tl-tile .tile-meta { gap: 6px; flex: none; margin-top: 0; }
+.ref-tl-tile-body .tile-title { display: block; font-size: 14px; font-weight: 700; line-height: 17.5px; }
+.ref-tl-tile-body .tile-text { display: block; margin-top: 6px; }
+.ref-tl-tile .tile-meta { gap: 6px; flex: none; margin-top: auto; }
 .ref-tl-tile.is-major { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone, var(--primary)) 45%, transparent), var(--tile-shadow); }
 .ref-tl-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 /* Cards are draggable on the canvas — signal it, and show the grabbing cursor while
@@ -306,17 +328,25 @@
 .ref-tl-tile { cursor: grab; }
 .ref-tl-pane[data-grabbing] .ref-tl-tile { cursor: grabbing; }
 .ref-tl-tile.is-moved { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 40%, transparent), var(--tile-shadow); }
+/* The card being dragged lifts above the rest; the rows it can snap into show as lanes. */
+.ref-tl-tile.is-dragging { box-shadow: 0 0 0 2px var(--primary), var(--shadow-lg, var(--tile-shadow)); }
+.ref-tl-ghost {
+  position: absolute; z-index: 1; transform: translateX(-50%); pointer-events: none;
+  border: 2px dashed var(--primary); border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--primary-soft) 70%, transparent);
+}
+.ref-tl-lane { fill: var(--primary-soft); fill-opacity: .45; stroke: var(--primary); stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 6 6; }
 
 /* Narrow screens: fall back to a plain vertical stack (no canvas pan/zoom). */
 @media (max-width: 720px) {
   .ref-tl-pane { overflow: auto; cursor: auto; touch-action: auto; height: auto !important; background: none; }
-  .ref-tl-controls { display: none; }
+  .ref-tl-controls, .ref-tl-scrub { display: none; }
   .ref-tl-scale {
     position: static; transform: none !important;
     width: 100% !important; height: auto !important;
   }
   .ref-tl-ruler { width: 100% !important; height: auto !important; min-height: 0; padding-left: 18px; }
-  .ref-tl-svg { display: none; }
+  .ref-tl-svg, .ref-tl-ghost { display: none; }
   .ref-tl-tile {
     position: static; transform: none; cursor: pointer;
     width: auto !important; max-width: none; height: auto !important; min-height: 0;
@@ -327,7 +357,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ref-tl-tile { transition: none; }
-  .ref-tl-act, .ref-tl-ctl { transition: none; }
+  .ref-tl-act, .ref-tl-ctl, .ref-tl-scale.is-gliding { transition: none; }
 }
 
 /* ── Studio home ────────────────────────────────────── */
