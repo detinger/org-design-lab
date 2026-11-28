@@ -1,18 +1,16 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
 import type { ConceptArticle, ConceptCategory } from '@/domain/encyclopedia/schema';
 import { CATEGORY } from './categories';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';
 import { deriveOriginYear } from '@/domain/encyclopedia/originYear';
-import SAVED_MAP from '@/data/encyclopedia/mapLayout.json';
 
 // ─── Timeline: a map of organisation design ─────────────────────────────────
-// Drawn in the manner of a "map of the sciences" poster: decades as alternating green and white columns,
-// one horizontal track (with an arrow) per stream of thought, and each concept as a shaded bubble on its
-// track at its year — sized by how connected it is — with thin lines to the earlier ideas it builds on, and
-// its authors beside it. Bubbles can be dragged; Export JSON saves the arrangement, which (put in
-// src/data/encyclopedia/mapLayout.json) becomes the map's default.
+// Laid out like a "map of the sciences" poster, in the app's own palette: decades as alternating tinted columns,
+// one horizontal track (with an arrow) per stream of thought, and each concept as a bubble in its category's colour
+// on its track near its year — sized by how connected it is — with thin lines to the earlier ideas it builds on,
+// and its authors beside it. Bubbles can be dragged to rearrange them for a while; Reset layout puts them back.
 
 /** A concept placed on the map. */
 interface MapConcept {
@@ -172,10 +170,6 @@ const yearToX = (year: number) => {
 
 interface Bubble { c: MapConcept; stream: number; r: number; x: number; y: number; fontSize: number; label: string }
 
-/** The saved arrangement (an Export JSON file): bubble centres by concept id. */
-const SAVED_AT = new Map(
-  (SAVED_MAP as { bubbles: Array<{ id: string; x: number; y: number }> }).bubbles.map(b => [b.id, { x: b.x, y: b.y }]),
-);
 
 const SOFT_HYPHEN = '\u00AD';
 const VOWEL = /[aeiouyAEIOUY]/;
@@ -271,20 +265,16 @@ function fitFont(label: string, r: number): number {
 /**
  * Places every bubble on its stream at its year, then relaxes them so none overlap: each step pulls a bubble
  * toward its own year and stream, then pushes overlapping pairs apart; a final pass only separates. Bubbles stay
- * within their stream's band. A bubble with a saved position is pinned there and only nudges the others.
- * Deterministic, so the map is the same every time.
+ * within their stream's band. Deterministic, so the map is the same every time.
  */
-function placeBubbles(concepts: MapConcept[], saved: Map<string, { x: number; y: number }>): Bubble[] {
+function placeBubbles(concepts: MapConcept[]): Bubble[] {
   const bs: Bubble[] = concepts.map((c, i) => {
     const stream = STREAM_OF.get(c.category) ?? 0;
     const label = hyphenateName(c.name);
     // Big enough for the name: its longest piece across the circle at a readable size.
     const r = Math.max(radiusOf(c), Math.ceil((longestPiece(label) * CHAR_W * 12) / 1.5));
-    const at = saved.get(c.id);
-    return { c, stream, r, x: at?.x ?? yearToX(c.year) + ((i % 5) - 2) * 2, y: at?.y ?? trackY(stream) + ((i % 3) - 1) * 3, fontSize: fitFont(label, r), label };
+    return { c, stream, r, x: yearToX(c.year) + ((i % 5) - 2) * 2, y: trackY(stream) + ((i % 3) - 1) * 3, fontSize: fitFont(label, r), label };
   });
-  const pinned = (b: Bubble) => saved.has(b.c.id);
-  if (bs.every(pinned)) return bs.sort((a, b) => a.c.year - b.c.year || a.c.title.localeCompare(b.c.title));
   const band = (b: Bubble) => TRACK_GAP / 2 - b.r - 4;
   // Each bubble reserves its circle plus room for its author label underneath (the label's width, centred), so
   // bubbles spread along their track far enough apart that every label fits below its own bubble. Time on the map
@@ -304,26 +294,23 @@ function placeBubbles(concepts: MapConcept[], saved: Map<string, { x: number; y:
         const ox = fa.hw + fb.hw - (b.x - a.x);
         if (ox <= 0) continue;
         const oy = Math.min(a.y + fa.below, b.y + fb.below) - Math.max(a.y - fa.above, b.y - fb.above);
-        if (oy <= 0 || (pinned(a) && pinned(b))) continue;
-        const pa = pinned(a) ? 0 : pinned(b) ? 1 : 0.5, pb = 1 - pa;
+        if (oy <= 0) continue;
         if (oy < ox * 0.3) {
           // Cheaper to part them vertically: the upper one up, the lower one down.
           const dir = a.y <= b.y ? 1 : -1;
-          a.y -= dir * oy * pa; b.y += dir * oy * pb;
+          a.y -= (dir * oy) / 2; b.y += (dir * oy) / 2;
         } else {
-          a.x -= ox * pa; b.x += ox * pb;
+          a.x -= ox / 2; b.x += ox / 2;
         }
       }
     }
     for (const b of bs) {
-      if (pinned(b)) continue;
       const ty = trackY(b.stream), lim = Math.max(0, band(b));
       b.y = Math.min(ty + lim, Math.max(ty - lim, b.y));
     }
   };
   for (let step = 0; step < 260; step++) {
     for (const b of bs) {
-      if (pinned(b)) continue;
       b.x += (yearToX(b.c.year) - b.x) * 0.08;
       b.y += (trackY(b.stream) - b.y) * 0.08;
     }
@@ -478,7 +465,7 @@ function placeLabels(bubbles: Bubble[]): Label[] {
 let cached: { bubbles: Bubble[]; lines: Array<[string, string]>; labels: Label[] } | null = null;
 const getMap = () => {
   if (!cached) {
-    const bubbles = placeBubbles(CONCEPTS, SAVED_AT);
+    const bubbles = placeBubbles(CONCEPTS);
     cached = { bubbles, lines: lineagePairs(CONCEPTS), labels: placeLabels(bubbles) };
   }
   return cached;
@@ -513,7 +500,7 @@ function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }:
         {DECADES.map((d, i) => (
           <g key={d}>
             {i % 2 === 0 && <rect className="ref-map-column" x={yearToX(d)} y="0" width={DECADE_W.get(d)} height={CONTENT_H} />}
-            <text className={`ref-map-decade${i % 2 === 0 ? ' on-green' : ''}`} x={yearToX(d) + DECADE_W.get(d)! / 2} y={TITLE_H + 32} textAnchor="middle">{d}s</text>
+            <text className={`ref-map-decade${i % 2 === 0 ? ' on-column' : ''}`} x={yearToX(d) + DECADE_W.get(d)! / 2} y={TITLE_H + 32} textAnchor="middle">{d}s</text>
           </g>
         ))}
         {/* Streams: a thick grey track with an arrowhead, named at both ends — at the start and just before the arrow. */}
@@ -521,7 +508,6 @@ function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }:
           const y = trackY(i), x0 = 26, x1 = TRACK_W - 46;
           return (
             <g key={s.id}>
-              <line className="ref-map-track-edge" x1={x0} y1={y} x2={x1 - 18} y2={y} />
               <line className="ref-map-track" x1={x0} y1={y} x2={x1 - 18} y2={y} />
               <polygon className="ref-map-arrow" points={`${x1},${y} ${x1 - 30},${y - 15} ${x1 - 30},${y + 15}`} />
               <text className="ref-map-stream" x={x0 + 14} y={y - 22}>{s.label}</text>
@@ -548,7 +534,7 @@ function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }:
           key={b.c.id}
           to={`/encyclopedia/${b.c.id}`}
           draggable={false}
-          className={`ref-map-bubble cat-${b.c.category}${b.c.major ? ' is-major' : ''}${dragging === b.c.id ? ' is-dragging' : ''}`}
+          className={`ref-map-bubble ${CATEGORY[b.c.category].tone}${b.c.major ? ' is-major' : ''}${dragging === b.c.id ? ' is-dragging' : ''}`}
           style={{ left: b.x - b.r, top: b.y - b.r, width: b.r * 2, height: b.r * 2, fontSize: b.fontSize }}
           aria-label={`${b.c.year}: ${b.c.title}${b.c.people ? `, ${b.c.people}` : ''}. ${CATEGORY[b.c.category].label}.`}
           onPointerDown={e => onBubbleDown(b, e)}
@@ -565,10 +551,10 @@ function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }:
 }
 
 /** The Timeline tab: the map fills the height; the page's Concepts/Timeline chooser (`chooser`) floats over its
- *  top-right corner, with the arrangement actions beside it. */
+ *  top-right corner, with Reset layout beside it once a bubble has been moved. */
 type Moves = Record<string, { x: number; y: number }>;
 const NO_MOVES: Moves = {};
-/** The map's geometry, as a key: what hand-moved (and exported) positions are measured against. */
+/** The map's geometry, as a key: what hand-moved positions are measured against. */
 const GEOMETRY = `${EDGE_PAD}/${TRACK_W}/${CONTENT_H}/${TRACK_GAP}`;
 
 export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
@@ -692,19 +678,6 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
 
   const resetLayout = useCallback(() => setMoved(() => NO_MOVES), [setMoved]);
 
-  // Export the arrangement on screen (moved and unmoved bubbles) as JSON — the file the map can be given back.
-  const exportJson = useCallback(() => {
-    const payload = {
-      kind: 'org-design-lab/map', version: 1, geometry: GEOMETRY,
-      bubbles: bubbles.map(b => ({ id: b.c.id, title: b.c.title, year: b.c.year, x: Math.round(b.x), y: Math.round(b.y), moved: !!moved[b.c.id] })),
-    };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = 'map-layout.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-  }, [bubbles, moved]);
-
   // A drag (of the map or a bubble) must not also open the concept under the pointer.
   const onClickCapture = useCallback((e: React.MouseEvent) => {
     if (justPanned.current) { e.preventDefault(); e.stopPropagation(); justPanned.current = false; }
@@ -780,9 +753,6 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
               <RotateCcw size={14} aria-hidden="true" /> Reset layout
             </button>
           )}
-          <button type="button" className="ref-tl-act" onClick={exportJson} title="Download this arrangement as JSON">
-            <Download size={14} aria-hidden="true" /> Export JSON
-          </button>
         </div>
         {chooser}
       </div>
@@ -809,7 +779,7 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
           </div>
           {hover && tip && (
             <div className={`ref-map-tip${tip.below ? ' is-below' : ''}`} style={{ left: tip.left, top: tip.below ? tip.bottom : tip.top }} role="tooltip">
-              <span className="ref-map-tip-meta"><i className={`cat-${hover.c.category}`} />{hover.c.year} · {CATEGORY[hover.c.category].label}</span>
+              <span className="ref-map-tip-meta"><i className={CATEGORY[hover.c.category].tone} />{hover.c.year} · {CATEGORY[hover.c.category].label}</span>
               <strong>{hover.c.title}</strong>
               <span className="ref-map-tip-text">{hover.c.description}</span>
             </div>
@@ -840,7 +810,7 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
             <ol>
               {bubbles.filter(b => b.stream === i).map(b => (
                 <li key={b.c.id}>
-                  <Link to={`/encyclopedia/${b.c.id}`}><span className={`ref-map-list-dot cat-${b.c.category}`} aria-hidden="true" /><b>{b.c.year}</b> {b.c.title}</Link>
+                  <Link to={`/encyclopedia/${b.c.id}`}><span className={`ref-map-list-dot ${CATEGORY[b.c.category].tone}`} aria-hidden="true" /><b>{b.c.year}</b> {b.c.title}</Link>
                 </li>
               ))}
             </ol>

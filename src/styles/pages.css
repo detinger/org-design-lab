@@ -218,85 +218,55 @@
 .ref-tl-ctl:disabled { opacity: .4; cursor: default; }
 
 /* ── The map ────────────────────────────────────────────────────────────────
-   Frame, title, decade columns, stream tracks and lineage lines are one SVG; the concept bubbles are links laid
-   over it. Colours are tokens so the map reads in light and dark. */
+   Decade columns, stream tracks and lineage lines are one SVG; the concept bubbles and author labels are laid over
+   it. Drawn in the app's own palette: the page background as the board, quiet tinted decade columns, thin grey
+   tracks, and flat bubbles like the app's tiles — a soft fill in the concept's category colour (the Concepts-tab
+   colours, from its tone class) with a border in that tone. All theme tokens, so it follows light and dark. */
 .ref-tl {
-  --map-board: #ffffff;
-  --map-column: #b2dcaa;
-  --map-decade: #9a9a9a;
-  --map-decade-on-green: #f6fbf5;
-  --map-track: #c4c4c4;
-  --map-track-edge: #8e8e8e;
-  --map-link: #3a3f47;
-  --map-title: #111418;
-  --map-stream: #6d737b;
-  --map-bubble-edge: rgba(20, 22, 26, .62);
-  --map-bubble-ink: #121417;
-  --map-label: #1b1e23;
-  --map-label-soft: #3d434b;
+  --map-board: var(--bg);
+  --map-column: color-mix(in srgb, var(--primary-soft) 55%, transparent);
+  --map-decade: var(--text-subtle);
+  --map-decade-on-column: var(--primary);
+  --map-track: var(--border-strong);
+  --map-link: var(--text-subtle);
+  --map-stream: var(--text-subtle);
+  --map-label: var(--text);
+  --map-label-soft: var(--text-muted);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ref-tl {
-    --map-board: #161c24; --map-column: rgba(110, 170, 110, .28); --map-decade: #7d8794;
-    --map-decade-on-green: #c9e3c6; --map-track: #4b5563; --map-track-edge: #2f3743; --map-link: #a9b3c1;
-    --map-title: #eef2f6; --map-stream: #9aa4b2; --map-bubble-edge: rgba(0, 0, 0, .7);
-    --map-label: #e6ebf1; --map-label-soft: #aab4c2;
-  }
-}
-:root[data-theme="dark"] .ref-tl {
-  --map-board: #161c24; --map-column: rgba(110, 170, 110, .28); --map-decade: #7d8794;
-  --map-decade-on-green: #c9e3c6; --map-track: #4b5563; --map-track-edge: #2f3743; --map-link: #a9b3c1;
-  --map-title: #eef2f6; --map-stream: #9aa4b2; --map-bubble-edge: rgba(0, 0, 0, .7);
-  --map-label: #e6ebf1; --map-label-soft: #aab4c2;
-}
-
-/* Bubble colours by category: a poster-like palette, one hue family per stream. */
-.cat-classic { --c: #d2b894; }
-.cat-governance { --c: #b8946c; }
-.cat-human { --c: #f5a54a; }
-.cat-culture { --c: #f8ca8e; }
-.cat-systems { --c: #cfe6f8; }
-.cat-org-design { --c: #f2dd3a; }
-.cat-strategy { --c: #f7ec92; }
-.cat-agile { --c: #c9a3dc; }
-.cat-measurement { --c: #e0cdec; }
-.cat-it-operations { --c: #dfe2e6; }
-.cat-ai { --c: #a7bcd2; }
 
 .ref-map { position: relative; }
 .ref-map-svg { position: absolute; inset: 0; overflow: visible; }
 .ref-map-frame-fill { fill: var(--map-board); }
 .ref-map-column { fill: var(--map-column); }
-.ref-map-decade { fill: var(--map-decade); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.ref-map-decade.on-green { fill: var(--map-decade-on-green); }
-/* A stream: a light grey tube (a darker edge under a lighter core) ending in an arrowhead. */
-.ref-map-track-edge { stroke: var(--map-track-edge); stroke-width: 9; stroke-linecap: round; }
-.ref-map-track { stroke: var(--map-track); stroke-width: 6; stroke-linecap: round; }
-.ref-map-arrow { fill: var(--map-track); stroke: var(--map-track-edge); stroke-width: 1.5; stroke-linejoin: round; }
+.ref-map-decade { fill: var(--map-decade); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .9; }
+.ref-map-decade.on-column { fill: var(--map-decade-on-column); }
+/* A stream: a thin grey track ending in an arrowhead. */
+.ref-map-track { stroke: var(--map-track); stroke-width: 3; stroke-linecap: round; }
+.ref-map-arrow { fill: var(--map-track); }
 .ref-map-stream { fill: var(--map-stream); font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.ref-map-link { stroke: var(--map-link); stroke-width: 1.4; opacity: .75; }
+.ref-map-link { stroke: var(--map-link); stroke-width: 1.2; opacity: .55; }
 
-/* A concept: a shaded bubble (light top-left, darker rim) with its name inside. */
+/* A concept: a flat bubble in its category's tone with its name inside. */
 .ref-map-bubble {
   position: absolute; z-index: 1; box-sizing: border-box;
   display: grid; place-items: center; padding: 6px; border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, #fff 62%, var(--c)) 0%, var(--c) 46%, color-mix(in srgb, #000 22%, var(--c)) 100%);
-  border: 1.5px solid var(--map-bubble-edge);
-  box-shadow: 0 3px 5px rgba(0, 0, 0, .28);
-  color: var(--map-bubble-ink); text-decoration: none; text-align: center;
-  font-weight: 750; line-height: 1.12; letter-spacing: -.005em;
-  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+  background: var(--tone-soft); border: 2px solid var(--tone); box-shadow: var(--shadow-sm);
+  color: var(--text); text-decoration: none; text-align: center;
+  font-weight: 700; line-height: 1.12; letter-spacing: -.005em;
+  cursor: grab; transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
 }
 /* The name wraps within the width the layout sized its font for (3/4 of the circle), breaking at soft hyphens. */
 .ref-map-bubble span { max-width: 76%; -webkit-hyphens: manual; hyphens: manual; }
-.ref-map-bubble.is-major { border-width: 2px; }
-.ref-map-bubble:hover, .ref-map-bubble:focus-visible { z-index: 3; transform: scale(1.07); box-shadow: 0 6px 14px rgba(0, 0, 0, .32); color: var(--map-bubble-ink); text-decoration: none; }
+.ref-map-bubble.is-major { border-width: 3px; }
+.ref-map-bubble:hover, .ref-map-bubble:focus-visible {
+  z-index: 3; transform: scale(1.07); background: color-mix(in srgb, var(--tone) 16%, var(--tone-soft));
+  box-shadow: var(--shadow); color: var(--text); text-decoration: none;
+}
 .ref-map-bubble:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .ref-tl-pane[data-grabbing] .ref-map-bubble { cursor: grabbing; }
-.ref-map-bubble { cursor: grab; }
-.ref-map-bubble.is-dragging { z-index: 4; transform: scale(1.08); box-shadow: 0 10px 22px rgba(0, 0, 0, .35); transition: none; }
+.ref-map-bubble.is-dragging { z-index: 4; transform: scale(1.08); box-shadow: var(--shadow-lg); transition: none; }
 
-/* Author labels beside the bubbles: the people in bold, their key work in italics beneath (like the poster). */
+/* Author labels beside the bubbles: the people in bold, their key work in italics beneath. */
 .ref-map-label { position: absolute; z-index: 0; display: flex; flex-direction: column; line-height: 1.18; color: var(--map-label); pointer-events: none; }
 .ref-map-label.is-center { text-align: center; align-items: center; }
 .ref-map-label.is-left { text-align: left; align-items: flex-start; }
@@ -313,7 +283,7 @@
 .ref-map-tip.is-below { transform: translate(-50%, 0); }
 .ref-map-tip strong { font-size: 14px; line-height: 1.3; color: var(--text); }
 .ref-map-tip-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; color: var(--text-muted); }
-.ref-map-tip-meta i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--map-bubble-edge); }
+.ref-map-tip-meta i { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
 .ref-map-tip-text { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
 
 /* Narrow screens: no canvas; the concepts are listed by stream. */
@@ -325,7 +295,7 @@
   .ref-map-list h3 { margin: 0 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
   .ref-map-list ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .ref-map-list a { display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); }
-  .ref-map-list-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--map-bubble-edge); transform: translateY(1px); }
+  .ref-map-list-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--tone); transform: translateY(1px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
