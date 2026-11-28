@@ -1,17 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { TabList } from '@/components/ui/TabList';
 import type { ConceptArticle, ConceptCategory } from '@/domain/encyclopedia/schema';
 import { ALL_ARTICLES, searchArticles } from '@/data/encyclopedia/index';
 import { TimelineTab } from './ReferenceTabs';
+import { ReferenceChooser, type ReferenceView } from './ReferenceChooser';
 import { CATEGORY, CATEGORY_ORDER, KIND_LABEL } from './categories';
 import '@/styles/pages.css';
-
-const TABS = [
-  { id: 'articles', label: 'Concepts' },
-  { id: 'timeline', label: 'Timeline' },
-];
 
 function CoreTile({ article }: { article: ConceptArticle }) {
   const cat = CATEGORY[article.category];
@@ -71,24 +66,29 @@ function ArticlesTab() {
 export default function EncyclopediaPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab') ?? 'articles';
-  const activeTab = TABS.some(tab => tab.id === requestedTab) ? requestedTab : 'articles';
+  const activeTab: ReferenceView = requestedTab === 'timeline' ? 'timeline' : 'articles';
   const setActiveTab = (tab: string) => setSearchParams(tab === 'articles' ? {} : { tab }, { replace: true });
 
   const onTimeline = activeTab === 'timeline';
 
+  const chooser = <ReferenceChooser active={activeTab} onChange={setActiveTab} />;
+
   return (
     <div className={`page lrn-page tone-teal ref-page${onTimeline ? ' ref-page--timeline' : ''}`}>
-      <div className="ref-page-head">
-        <header className="lrn-hero">
-          <h1>Reference</h1>
-          <p>Theories, frameworks and models behind the cases — with sources, limits and working examples.</p>
-        </header>
-        <div className="ref-tabs">
-          <TabList tabs={TABS} activeTab={activeTab} onTabChange={setActiveTab} aria-label="Reference sections" />
+      {onTimeline ? (
+        // The map takes the whole height: no hero, just the chooser floating over the map.
+        <h1 className="sr-only">Reference timeline</h1>
+      ) : (
+        <div className="ref-page-head">
+          <header className="lrn-hero">
+            <h1>Reference</h1>
+            <p>Theories, frameworks and models behind the cases — with sources, limits and working examples.</p>
+          </header>
+          {chooser}
         </div>
-      </div>
+      )}
       {activeTab === 'articles' && <ArticlesTab />}
-      {activeTab === 'timeline' && <TimelineTab />}
+      {activeTab === 'timeline' && <TimelineTab chooser={chooser} />}
     </div>
   );
 }

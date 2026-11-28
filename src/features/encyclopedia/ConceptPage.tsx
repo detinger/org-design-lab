@@ -1,12 +1,13 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Play, Trophy } from 'lucide-react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { ArrowRight, BookOpen, ExternalLink, Play, Trophy } from 'lucide-react';
 import { Callout } from '@/components/ui/Callout';
 import { getArticle, getRelatedArticles } from '@/data/encyclopedia/index';
 import { getPathForLesson, getQuizLessonsForConcept, LESSON_BY_ID } from '@/data/learning/paths';
 import { VISUALIZATION_BY_ID } from '@/data/visualizations';
 import { CHALLENGES } from '@/data/challenges';
 import { CATEGORY, EVIDENCE, KIND_LABEL } from './categories';
+import { ReferenceChooser, referenceHref } from './ReferenceChooser';
 import '@/styles/pages.css';
 
 function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
@@ -32,13 +33,20 @@ const List = ({ items }: { items: string[] }) => <ul className="list-plain">{ite
 
 export default function ConceptPage() {
   const { conceptId } = useParams<{ conceptId: string }>();
+  const navigate = useNavigate();
+  // The Concepts / Timeline chooser at the top right, as on the Reference page itself (a concept belongs to Concepts).
+  const chooser = (
+    <div className="ref-chooser-row">
+      <ReferenceChooser active="articles" onChange={view => navigate(referenceHref(view))} />
+    </div>
+  );
   const article = conceptId ? getArticle(conceptId) : undefined;
   const related = conceptId ? getRelatedArticles(conceptId) : [];
 
   if (!article) {
     return (
       <div className="page page-narrow">
-        <Link to="/encyclopedia" className="lrn-back"><ArrowLeft size={14} aria-hidden="true" />Reference</Link>
+        {chooser}
         <Callout variant="warning" title="Article not found">
           No article found for <code>{conceptId}</code>. It may not be in the current content set.
         </Callout>
@@ -59,8 +67,8 @@ export default function ConceptPage() {
 
   return (
     <article className={`page lrn-page ${cat.tone}`}>
+      {chooser}
       <header className="lrn-head">
-        <Link to="/encyclopedia" className="lrn-back"><ArrowLeft size={14} aria-hidden="true" />Reference</Link>
         <div className="lrn-head-main">
           <span className="lrn-head-icon"><cat.icon size={26} aria-hidden="true" /></span>
           <div className="lrn-head-text">
