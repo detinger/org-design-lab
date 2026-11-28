@@ -4,10 +4,7 @@
 .st-home { max-width: 1040px; }
 .st-designs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .st-designs-head button { gap: 4px; }
-.st-design-item { position: relative; }
-.st-design-tools { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
-.st-design-item:hover .st-design-tools, .st-design-tools:focus-within { opacity: 1; }
-@media (hover: none) { .st-design-tools { opacity: 1; } }
+.st-design-tools { display: flex; gap: 4px; }
 .st-design-tool { display: grid; place-items: center; height: 26px; min-width: 26px; padding: 0 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-muted); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
 .st-design-tool:hover { border-color: var(--primary); color: var(--primary); }
 .st-design-tool.is-del:hover { border-color: var(--error); color: var(--error); background: var(--error-soft); }

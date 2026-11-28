@@ -1,4 +1,4 @@
-import { EDGE_DEF, isContainer, NODE_DEF, NODE_H, NODE_W, nodeSize, type GraphDoc, type OrgGraph } from '@/domain/studio/graph';
+import { EDGE_DEF, edgeRestatesContainment, isContainer, NODE_DEF, NODE_H, NODE_W, nodeSize, type GraphDoc, type OrgGraph } from '@/domain/studio/graph';
 
 /**
  * Downloads of a design: JSON (the data), SVG (a vector picture drawn from the model, so it is crisp and
@@ -124,10 +124,10 @@ export function graphToSvg(doc: GraphDoc): string {
         // An ellipse, drawn to match the canvas so edges (which meet the ellipse) touch the border.
         const cx = x + sz.w / 2, cy = y + sz.h / 2;
         parts.push(`<ellipse cx="${cx}" cy="${cy}" rx="${sz.w / 2}" ry="${sz.h / 2}" fill="${fill}"${op} stroke="${line}" stroke-width="2"/>`);
-        // Badge + kind + name, centred inside the round shape.
-        parts.push(`<circle cx="${cx}" cy="${cy - 18}" r="6" fill="${soft}"/>`);
-        parts.push(`<text x="${cx}" y="${cy - 2}" fill="${line}" font-size="10" font-weight="700" letter-spacing="0.4" text-anchor="middle">${xml(def.label.toUpperCase())}</text>`);
-        parts.push(`<text x="${cx}" y="${cy + 16}" fill="${cText}" font-size="14" font-weight="650" text-anchor="middle">${xml(ellipsis(n.label.trim() || 'Unnamed', 18))}</text>`);
+        // Badge + kind + name, near the top inside the round shape (matches the canvas).
+        parts.push(`<circle cx="${cx}" cy="${y + 26}" r="6" fill="${soft}"/>`);
+        parts.push(`<text x="${cx}" y="${y + 42}" fill="${line}" font-size="10" font-weight="700" letter-spacing="0.4" text-anchor="middle">${xml(def.label.toUpperCase())}</text>`);
+        parts.push(`<text x="${cx}" y="${y + 60}" fill="${cText}" font-size="14" font-weight="650" text-anchor="middle">${xml(ellipsis(n.label.trim() || 'Unnamed', 18))}</text>`);
       } else {
         parts.push(`<rect x="${x}" y="${y}" width="${sz.w}" height="${sz.h}" rx="${r}" fill="${fill}"${op} stroke="${line}" stroke-width="2"${dashed}/>`);
         parts.push(`<rect x="${x + 11}" y="${y + 11}" width="12" height="12" rx="6" fill="${soft}"/>`);
@@ -145,6 +145,7 @@ export function graphToSvg(doc: GraphDoc): string {
   for (const e of g.edges) {
     const a = byId.get(e.from), b = byId.get(e.to);
     if (!a || !b) continue;
+    if (edgeRestatesContainment(g, e)) continue; // hidden on the canvas; keep the picture in sync
     const as = nodeSize(a), bs = nodeSize(b);
     const acx = a.x + as.w / 2 + ox, acy = a.y + as.h / 2 + oy;
     const bcx = b.x + bs.w / 2 + ox, bcy = b.y + bs.h / 2 + oy;

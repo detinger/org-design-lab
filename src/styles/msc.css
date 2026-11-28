@@ -106,7 +106,7 @@ main.content.content--bleed { padding: 0; display: flex; flex-direction: column;
 /* On the desktop editor the sidebar is always visible, so the top toolbar (section title) is redundant:
    hide it and give its height back to the canvas. Below this the toolbar stays — it holds the drawer's Menu button. */
 @media (min-width: 1001px) {
-  .shell.bleed .toolbar { display: none; }
+  .shell.bleed .toolbar, .shell.no-topbar .toolbar { display: none; }
   .shell.bleed .st-editor { height: 100vh; }
 }
 .page { max-width: 1080px; margin: 0 auto; }

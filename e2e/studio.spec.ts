@@ -27,9 +27,13 @@ test('studio: start an archetype, add a primitive from the palette, edit and del
   await expect(page.locator('.og-node')).toHaveCount(6);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-canvas.png` });
 
-  // The palette carries all four families of primitives
+  // It opens through the Team Topologies lens: only that family's primitives show
+  await expect(page.locator('.og-pal-group')).toHaveCount(1);
+  await expect(page.locator('.og-lens select')).toHaveValue('topologies');
+  // Switch to the All lens to reach every family's primitives
+  await page.locator('.og-lens select').selectOption('all');
   await expect(page.locator('.og-pal-group')).toHaveCount(4);
-  await expect(page.locator('.og-chip')).toHaveCount(27);
+  await expect(page.locator('.og-chip')).toHaveCount(28);
 
   // Clicking a chip describes it — it does NOT add a node
   await page.getByRole('button', { name: 'Capability Crew', exact: true }).first().click();

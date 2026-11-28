@@ -17,9 +17,12 @@ function centre(node: InternalNode) {
   return { x: p.x + w / 2, y: p.y + h / 2, w, h };
 }
 
+const modelType = (node: InternalNode): OrgNodeType | undefined =>
+  (node.data as { node?: { type?: OrgNodeType } } | undefined)?.node?.type;
+
 /** True when a node is drawn as a round shape (circle primitive, person) — so edges meet it on an ellipse. */
 function isRound(node: InternalNode): boolean {
-  const type = (node.data as { node?: { type?: OrgNodeType } } | undefined)?.node?.type;
+  const type = modelType(node);
   return !!type && NODE_DEF[type]?.shape === 'circle';
 }
 

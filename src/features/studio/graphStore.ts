@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { GraphDoc, OrgGraph } from '@/domain/studio/graph';
+import type { GraphDoc, Lens, OrgGraph } from '@/domain/studio/graph';
 
 /**
  * Studio designs (free node+edge graphs), saved in this browser. Undo/redo history is kept per design
@@ -20,6 +20,8 @@ interface GraphState {
   put: (doc: GraphDoc) => void;
   remove: (id: string) => void;
   rename: (id: string, name: string) => void;
+  /** Sets the methodology lens (which primitives the palette shows). Not an undoable graph edit. */
+  setLens: (id: string, lens: Lens) => void;
   /** Mutates a clone of the graph. Returns true if anything changed. `tag` coalesces consecutive edits. */
   change: (docId: string, recipe: (g: OrgGraph) => void, tag?: string) => boolean;
   undo: (docId: string) => void;
@@ -48,6 +50,12 @@ export const useGraphStudio = create<GraphState>()(
         const doc = get().docs[id];
         if (!doc || !name.trim() || name === doc.name) return;
         set(state => ({ docs: { ...state.docs, [id]: { ...doc, name: name.trim(), updatedAt: new Date().toISOString() } } }));
+      },
+
+      setLens(id, lens) {
+        const doc = get().docs[id];
+        if (!doc || doc.lens === lens) return;
+        set(state => ({ docs: { ...state.docs, [id]: { ...doc, lens, updatedAt: new Date().toISOString() } } }));
       },
 
       change(docId, recipe, tag) {

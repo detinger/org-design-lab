@@ -5,11 +5,10 @@ import {
   type Edge, type Connection,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowLeft, Download, Grip, Maximize, Minus, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Download, Eraser, Grip, Maximize, Minus, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
 import {
-  autoKind, bendEdge, centreInside, connect, EDGE_DEF, EDGE_KINDS, FAMILIES, isContainer, moveNode, NODE_DEF, NODE_GUIDE,
+  autoKind, bendEdge, centreInside, connect, EDGE_DEF, EDGE_KINDS, edgeRestatesContainment, FAMILIES, isContainer, LENS_OPTIONS, moveNode, NODE_DEF, NODE_GUIDE,
   NODE_H, NODE_W, newId, nodeSize, removeNodes, resizeNode, straightenEdge, updateEdge, updateNode,
   type GraphDoc, type OrgEdgeKind, type OrgNodeType,
 } from '@/domain/studio/graph';
@@ -27,7 +26,8 @@ type LinkKind = OrgEdgeKind | 'auto';
 function Workspace({ doc }: { doc: GraphDoc }) {
   const rf = useReactFlow<OrgFlowNode, Edge>();
   const navigate = useNavigate();
-  const { change, undo, redo, rename, remove } = useGraphStudio.getState();
+  const { change, undo, redo, rename, remove, setLens } = useGraphStudio.getState();
+  const lens = doc.lens ?? 'all';
   const history = useGraphStudio(s => s.history[doc.id]);
   const graph = doc.graph;
 
@@ -42,7 +42,6 @@ function Workspace({ doc }: { doc: GraphDoc }) {
   const [sideOpen, setSideOpen] = useState(false);
   const [sideWidth, setSideWidth] = useState(240);
   const [notice, setNotice] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // A selection that no longer exists (after undo or delete) is cleared.
   useEffect(() => {
@@ -71,7 +70,9 @@ function Workspace({ doc }: { doc: GraphDoc }) {
       type: 'org' as const,
       position: { x: n.x, y: n.y },
       selected: n.id === selNode,
-      zIndex: isContainer(n.type) ? 0 : 1,
+      // Containers sit at the bottom (0), edges above them (1) so arrows into a nested node stay visible,
+      // and leaf cards on top (2) so an arrowhead tucks neatly under the card it points at.
+      zIndex: isContainer(n.type) ? 0 : 2,
       width: size.w,
       height: size.h,
       data: { node: n, editing: n.id === editingNode, onRename: renameNode, onDoneEditing: () => setEditingNode(null), onResize: resize },
@@ -100,6 +101,11 @@ function Workspace({ doc }: { doc: GraphDoc }) {
         source: e.from,
         target: e.to,
         type: 'floating',
+        // Above containers (z 0), below leaf cards (z 2): the arrow shows inside a container yet its head
+        // tucks under the node it points at. A selected edge lifts to the top so its drag handle is reachable.
+        zIndex: on ? 3 : 1,
+        // An edge that only restates containment (child inside its container) is hidden; the nesting shows it.
+        hidden: edgeRestatesContainment(graph, e),
         label: e.label || (on ? EDGE_DEF[e.kind].label : undefined),
         data: { offset, bend: e.bend, onBend: bend, onStraighten: straighten },
         style: { stroke: def.colour, strokeDasharray: def.dash || undefined, strokeWidth: on ? 3.5 : 2 },
@@ -107,7 +113,7 @@ function Workspace({ doc }: { doc: GraphDoc }) {
         selected: on,
       };
     });
-  }, [graph.edges, selEdge, bend, straighten]);
+  }, [graph, selEdge, bend, straighten]);
 
   const selectNode = useCallback((id: string | null) => { setSelNode(id); setSelEdge(null); if (id) setSideOpen(true); }, []);
   const selectEdge = useCallback((id: string | null) => { setSelEdge(id); setSelNode(null); if (id) setSideOpen(true); }, []);
@@ -238,12 +244,13 @@ function Workspace({ doc }: { doc: GraphDoc }) {
         <div className="st-header-tools">
           <Button size="sm" variant="ghost" onClick={() => undo(doc.id)} disabled={!history?.past.length} aria-label="Undo" title="Undo (Ctrl/⌘ Z)"><Undo2 size={15} aria-hidden="true" /></Button>
           <Button size="sm" variant="ghost" onClick={() => redo(doc.id)} disabled={!history?.future.length} aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)"><Redo2 size={15} aria-hidden="true" /></Button>
+          <Button size="sm" variant="ghost" onClick={() => change(doc.id, g => { g.nodes = []; g.edges = []; })} disabled={!graph.nodes.length} title="Empty the canvas, keeping this design (undoable)"><Eraser size={14} aria-hidden="true" />Clear canvas</Button>
           <span className="st-export"><Download size={14} aria-hidden="true" />
             <Button size="sm" variant="ghost" onClick={() => exportSvg(doc)} title="Download as SVG (vector)">SVG</Button>
             <Button size="sm" variant="ghost" onClick={() => { exportPdf(doc).catch(() => setNotice('The PDF could not be created.')); }} title="Download as PDF">PDF</Button>
             <Button size="sm" variant="ghost" onClick={() => exportJson(doc)} title="Download as JSON (data)">JSON</Button>
           </span>
-          <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(true)} aria-label="Delete design"><Trash2 size={14} aria-hidden="true" /></Button>
+          <Button size="sm" variant="danger" onClick={() => { remove(doc.id); navigate('/studio'); }} aria-label="Delete design" title="Delete this whole design and return to Studio"><Trash2 size={14} aria-hidden="true" />Delete</Button>
         </div>
       </header>
 
@@ -257,14 +264,20 @@ function Workspace({ doc }: { doc: GraphDoc }) {
                 <span className="st-kind">Primitives</span>
                 <Button size="sm" variant="ghost" aria-label="Hide primitives" title="Hide primitives" onClick={() => setPaletteOpen(false)}><PanelLeftClose size={15} aria-hidden="true" /></Button>
               </div>
-              <Palette onDescribe={setDescribe} active={describe} />
+              <label className="og-lens">
+                <span>Lens</span>
+                <select value={lens} onChange={e => setLens(doc.id, e.target.value as typeof lens)} title="Which methodology's primitives to show">
+                  {LENS_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+              </label>
+              <Palette onDescribe={setDescribe} active={describe} lens={lens} />
             </aside>
             <div className="st-resizer" role="separator" aria-orientation="vertical" aria-label="Resize primitives" onPointerDown={makeResize('left', paletteWidth, setPaletteWidth, 180, 380)} />
           </>
         ) : (
           <div className="st-rail st-rail-left st-rail-palette">
             <button type="button" className="st-rail-btn" onClick={() => setPaletteOpen(true)} title="Show primitives" aria-label="Show primitives"><PanelLeftOpen size={16} aria-hidden="true" /></button>
-            <PaletteRail onDescribe={setDescribe} active={describe} />
+            <PaletteRail onDescribe={setDescribe} active={describe} lens={lens} />
           </div>
         )}
 
@@ -356,15 +369,6 @@ function Workspace({ doc }: { doc: GraphDoc }) {
           </div>
         )}
       </div>
-
-      <Dialog
-        open={confirmDelete}
-        title={`Delete “${doc.name}”?`}
-        onClose={() => setConfirmDelete(false)}
-        footer={<><Button variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Button><Button variant="danger" onClick={() => { remove(doc.id); navigate('/studio'); }}>Delete</Button></>}
-      >
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>This removes the design from this browser. Download the JSON first to keep a copy.</p>
-      </Dialog>
     </div>
   );
 }

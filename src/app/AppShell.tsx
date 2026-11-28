@@ -39,13 +39,7 @@ const SECTIONS: Section[] = [
     links: CASE_LIBRARY.map(c => ({ to: `/cases/${c.id}`, label: c.title })),
   },
   { to: '/studio', label: 'Studio', icon: LayoutTemplate, links: [] },
-  {
-    to: '/encyclopedia', label: 'Reference', icon: Library,
-    links: [
-      { to: '/encyclopedia', label: 'Articles' },
-      { to: '/encyclopedia?tab=timeline', label: 'Timeline' },
-    ],
-  },
+  { to: '/encyclopedia', label: 'Reference', icon: Library, links: [] },
 ];
 
 const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
@@ -156,13 +150,15 @@ export function AppShell() {
   const closeDrawer = () => { if (drawer) { setDrawer(false); menuBtn.current?.focus(); } };
   const title = location.pathname === '/' ? 'Home' : TITLES.find(([p]) => under(location.pathname, p))?.[1] ?? 'Org Design Lab';
   // The Studio editor (a single design) fills the viewport edge-to-edge; its home keeps the padded layout.
-  // The Reference Timeline also goes full-bleed so its horizontal track can span the whole window.
-  const onTimeline = location.pathname === '/encyclopedia'
-    && new URLSearchParams(location.search).get('tab') === 'timeline';
-  const bleed = /^\/studio\/.+/.test(location.pathname) || onTimeline;
+  // The Reference section (both Concepts and Timeline) also goes full-bleed so it spans the whole window;
+  // individual concept pages (/encyclopedia/:id) keep the normal padded layout.
+  const onReference = location.pathname === '/encyclopedia';
+  const bleed = /^\/studio\/.+/.test(location.pathname) || onReference;
+  // The Studio home keeps its padded layout but drops the redundant top toolbar (the sidebar already names the section).
+  const noTopbar = location.pathname === '/studio';
 
   return (
-    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}${bleed ? ' bleed' : ''}`}>
+    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}${bleed ? ' bleed' : ''}${noTopbar ? ' no-topbar' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="drawer-backdrop" onClick={closeDrawer} aria-hidden="true" />
       <nav id="main-navigation" className="sidebar" aria-label="Main navigation" inert={isNarrow && !drawer ? true : undefined}>

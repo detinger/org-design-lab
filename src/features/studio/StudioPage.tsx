@@ -6,10 +6,10 @@ import { Callout } from '@/components/ui/Callout';
 import { Dialog } from '@/components/ui/Dialog';
 import { CASE_BY_ID } from '@/data/cases';
 import { NODE_DEF, type GraphDoc } from '@/domain/studio/graph';
-import { newDoc, STARTER_BY_ID, STARTERS } from '@/domain/studio/starters';
+import { caseSeedGraph, newDoc, STARTER_BY_ID, STARTERS } from '@/domain/studio/starters';
 import { useGraphStudio } from './graphStore';
 import { CanvasEditor } from './canvas/CanvasEditor';
-import { exportJson, exportPdf, exportSvg } from './canvas/exports';
+import { exportJson, exportPdf, exportSvg, graphToSvg } from './canvas/exports';
 import '@/styles/pages.css';
 import './studio.css';
 
@@ -20,7 +20,7 @@ function openCaseDesign(caseId: string): string | null {
   const { docs, put } = useGraphStudio.getState();
   const existing = Object.values(docs).find(d => d.caseId === caseId);
   if (existing) return existing.id;
-  const doc = newDoc(c.title, STARTER_BY_ID.get('functional')!.build(), caseId);
+  const doc = newDoc(c.title, caseSeedGraph(caseId), { caseId, lens: 'generic' });
   put(doc);
   return doc.id;
 }
@@ -40,18 +40,17 @@ function StudioHome() {
   const remove = useGraphStudio(s => s.remove);
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<GraphDoc | 'all' | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
   const list = Object.values(docs).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-  const doDelete = () => {
-    if (confirm === 'all') list.forEach(d => remove(d.id));
-    else if (confirm) remove(confirm.id);
-    setConfirm(null);
+  const doClearAll = () => {
+    list.forEach(d => remove(d.id));
+    setConfirmAll(false);
   };
 
   const start = (starterId: string) => {
     const s = STARTER_BY_ID.get(starterId)!;
-    const doc = newDoc(starterId === 'blank' ? 'Untitled design' : `${s.label} design`, s.build());
+    const doc = newDoc(starterId === 'blank' ? 'Untitled design' : `${s.label} design`, s.build(), { lens: s.lens });
     put(doc);
     navigate(`/studio/${doc.id}`);
   };
@@ -73,7 +72,6 @@ function StudioHome() {
     <div className="page lrn-page tone-primary st-home">
       <section className="hero st-hero">
         <div>
-          <p className="eyebrow">Design any organisation · drag the primitives</p>
           <h1>Studio</h1>
           <p className="lede">
             A free canvas for org design. Drag in the building blocks — functional units, Team Topologies,
@@ -81,7 +79,7 @@ function StudioHome() {
             dependencies and interactions.
           </p>
           <div className="btn-row">
-            <button type="button" className="btn primary cta" onClick={() => start('functional')}><Plus size={18} aria-hidden="true" /> New design</button>
+            <button type="button" className="btn primary cta" onClick={() => start('blank')}><Plus size={18} aria-hidden="true" /> New design</button>
             <button type="button" className="btn cta" onClick={() => fileRef.current?.click()}><Upload size={18} aria-hidden="true" /> Import JSON</button>
           </div>
         </div>
@@ -93,32 +91,30 @@ function StudioHome() {
         <>
           <div className="section-title st-designs-head">
             <h2>Your designs</h2>
-            <Button size="sm" variant="ghost" onClick={() => setConfirm('all')} title="Delete every saved design"><Trash2 size={14} aria-hidden="true" /> Clear all</Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirmAll(true)} title="Delete every saved design"><Trash2 size={14} aria-hidden="true" /> Clear all</Button>
           </div>
           <ul className="st-designs">
             {list.map(d => (
-              <li key={d.id} className="st-design-item">
-                <Link to={`/studio/${d.id}`} className="st-design tone-primary">
-                  <span className="st-design-head">
-                    <span className="st-design-avatar" aria-hidden="true">{d.name.slice(0, 1).toUpperCase()}</span>
-                    <span className="st-design-title">
-                      <h3>{d.name}</h3>
-                      <p>updated {new Date(d.updatedAt).toLocaleDateString()}</p>
-                    </span>
+              <li key={d.id} className="st-design-item tone-primary">
+                <Link to={`/studio/${d.id}`} className="st-design">
+                  <span className="st-design-title">
+                    <h3>{d.name}</h3>
+                    <p>{d.graph.nodes.length} nodes · {d.graph.edges.length} links · updated {new Date(d.updatedAt).toLocaleDateString()}</p>
                   </span>
-                  <span className="st-design-stats">
-                    <span><b>{d.graph.nodes.length}</b>nodes</span>
-                    <span><b>{d.graph.edges.length}</b>links</span>
-                  </span>
-                  <span className="st-design-foot"><span>{d.caseId ? 'From a case' : 'Free design'}</span><span className="go"><FolderOpen size={13} aria-hidden="true" /> Open</span></span>
+                  {d.graph.nodes.length > 0
+                    ? <span className="st-design-preview" aria-hidden="true" dangerouslySetInnerHTML={{ __html: graphToSvg(d) }} />
+                    : <span className="st-design-preview is-empty" aria-hidden="true">Empty design</span>}
                 </Link>
-                <div className="st-design-tools" role="group" aria-label={`Actions for ${d.name}`}>
-                  <button type="button" className="st-design-tool" title="Download as SVG" onClick={() => exportSvg(d)}>SVG</button>
-                  <button type="button" className="st-design-tool" title="Download as PDF" onClick={() => { exportPdf(d).catch(() => {}); }}>PDF</button>
-                  <button type="button" className="st-design-tool" title="Download as JSON" onClick={() => exportJson(d)}>JSON</button>
-                  <button type="button" className="st-design-tool is-del" aria-label={`Delete ${d.name}`} title="Delete design" onClick={() => setConfirm(d)}>
-                    <Trash2 size={14} aria-hidden="true" />
-                  </button>
+                <div className="st-design-foot">
+                  <div className="st-design-tools" role="group" aria-label={`Actions for ${d.name}`}>
+                    <button type="button" className="st-design-tool" title="Download as SVG" onClick={() => exportSvg(d)}>SVG</button>
+                    <button type="button" className="st-design-tool" title="Download as PDF" onClick={() => { exportPdf(d).catch(() => {}); }}>PDF</button>
+                    <button type="button" className="st-design-tool" title="Download as JSON" onClick={() => exportJson(d)}>JSON</button>
+                    <button type="button" className="st-design-tool is-del" aria-label={`Delete ${d.name}`} title="Delete design" onClick={() => remove(d.id)}>
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <Link to={`/studio/${d.id}`} className="go"><FolderOpen size={13} aria-hidden="true" /> Open</Link>
                 </div>
               </li>
             ))}
@@ -141,13 +137,13 @@ function StudioHome() {
       </ul>
 
       <Dialog
-        open={!!confirm}
-        title={confirm === 'all' ? `Delete all ${list.length} designs?` : `Delete “${confirm ? confirm.name : ''}”?`}
-        onClose={() => setConfirm(null)}
-        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="danger" onClick={doDelete}>Delete</Button></>}
+        open={confirmAll}
+        title={`Delete all ${list.length} designs?`}
+        onClose={() => setConfirmAll(false)}
+        footer={<><Button variant="ghost" onClick={() => setConfirmAll(false)}>Cancel</Button><Button variant="danger" onClick={doClearAll}>Delete all</Button></>}
       >
         <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
-          This removes {confirm === 'all' ? 'every design' : 'the design'} from this browser and cannot be undone. Download the JSON first if you want to keep a copy.
+          This removes every design from this browser and cannot be undone. Download the JSON first if you want to keep a copy.
         </p>
       </Dialog>
     </div>

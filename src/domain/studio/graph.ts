@@ -8,7 +8,7 @@
  */
 
 import {
-  Building2, Boxes, Users, User, UserCog, Factory, Workflow, Server, LifeBuoy, Puzzle,
+  Building2, Boxes, Package, Users, User, UserCog, Factory, Workflow, Server, LifeBuoy, Puzzle,
   Anchor, Waypoints, Shield, Sparkles, MessageSquare, Compass, Grid3x3, FolderKanban,
   Rocket, Circle, Hexagon, GitBranch, type LucideIcon,
 } from 'lucide-react';
@@ -19,7 +19,7 @@ export type NodeFamily = 'generic' | 'topologies' | 'unfix' | 'patterns';
 
 export type OrgNodeType =
   // generic units
-  | 'enterprise' | 'division' | 'function' | 'team' | 'role' | 'person'
+  | 'enterprise' | 'division' | 'product' | 'function' | 'team' | 'role' | 'person'
   // Team Topologies
   | 'stream-aligned' | 'platform' | 'enabling' | 'complicated-subsystem'
   // unFIX
@@ -48,6 +48,7 @@ export const NODE_DEF: Record<OrgNodeType, NodeDef> = {
   // generic
   enterprise: { label: 'Enterprise', hint: 'The whole organisation', family: 'generic', icon: Building2, shape: 'box', tone: tone('--primary-strong', '--primary-soft') },
   division: { label: 'Division', hint: 'A business unit or P&L', family: 'generic', icon: Boxes, shape: 'box', tone: tone('--primary', '--primary-soft') },
+  product: { label: 'Product', hint: 'A product line with its own cross-functional team', family: 'generic', icon: Package, shape: 'box', tone: tone('--org-experience', '--org-experience-soft') },
   function: { label: 'Function', hint: 'A department or discipline (Eng, Sales…)', family: 'generic', icon: Factory, shape: 'box', tone: tone('--info', '--info-soft') },
   team: { label: 'Team', hint: 'A standing group that works together', family: 'generic', icon: Users, shape: 'round', tone: tone('--accent', '--accent-soft') },
   role: { label: 'Role', hint: 'A position someone holds', family: 'generic', icon: UserCog, shape: 'pill', tone: tone('--warning', '--warning-soft') },
@@ -92,11 +93,24 @@ export const NODE_TYPES_BY_FAMILY: Record<NodeFamily, OrgNodeType[]> = FAMILIES.
   return acc;
 }, {} as Record<NodeFamily, OrgNodeType[]>);
 
+/**
+ * The modeller's "lens": which methodology's primitives the palette shows. 'all' shows every family (for
+ * hybrid or exploratory models); a single family narrows the palette to one framework's vocabulary so the
+ * model (and the learning) stays coherent. The lens filters the palette only — any connector/primitive still
+ * works if present. Defaults are set from the archetype a design starts from.
+ */
+export type Lens = NodeFamily | 'all';
+export const LENS_OPTIONS: { id: Lens; label: string }[] = [
+  { id: 'all', label: 'All primitives' },
+  ...FAMILIES.map(f => ({ id: f.id, label: f.label })),
+];
+
 /** Longer guidance per primitive for the description card: what it is, when to reach for it, what it links to. */
 export interface NodeGuide { about: string; use: string; connects: string }
 export const NODE_GUIDE: Record<OrgNodeType, NodeGuide> = {
   enterprise: { about: 'The whole organisation — the single box at the very top of the chart.', use: 'Use as the one root of a functional or divisional structure.', connects: 'Divisions, functions or a top leadership role report up into it.' },
   division: { about: 'A semi-autonomous business unit with its own results, usually split by product, market or region.', use: 'Use when the org is carved into self-contained units that each own a P&L.', connects: 'Reports to the enterprise; contains its own functions, teams and roles.' },
+  product: { about: 'A product line or product unit — a self-contained group organised around one product, owning its outcome end-to-end.', use: 'Use for product-based (product-led) organisations where each product has its own cross-functional team and P&L.', connects: 'Reports to the enterprise or a division; contains its own teams and roles; often consumes a shared platform.' },
   function: { about: 'A department grouped by discipline — Engineering, Sales, Finance, HR.', use: 'The backbone of a functional org: group people by the skill they share.', connects: 'Reports to a division or the enterprise; contains teams and roles. In a matrix it also holds a dotted line to projects.' },
   team: { about: 'A standing group that works together on an ongoing remit.', use: 'Use for any durable working group that is not a formal department.', connects: 'Reports to a function or division; holds roles and people; depends on other teams.' },
   role: { about: 'A position a person holds — CTO, Product Manager, Tech Lead.', use: 'Use to show an individual seat, its reporting line and what it owns.', connects: 'Reports to a role or team above it; can own accountabilities.' },
@@ -172,7 +186,7 @@ export interface OrgNode {
  * swimlanes hold matrix cells, and Circles nest sub-circles. Everything else is a fixed-size leaf.
  */
 export const CONTAINER_TYPES = new Set<OrgNodeType>([
-  'enterprise', 'division', 'function', 'base', 'turf', 'platform', 'program', 'project', 'circle',
+  'enterprise', 'division', 'product', 'base', 'turf', 'platform', 'program', 'project', 'circle',
 ]);
 export const isContainer = (t: OrgNodeType): boolean => CONTAINER_TYPES.has(t);
 
@@ -182,9 +196,12 @@ export const CONTAINER_MIN_W = 160;
 export const CONTAINER_MIN_H = 110;
 export const NODE_MIN_W = 120;
 export const NODE_MIN_H = 54;
+/** A circle defaults to a square so it draws round (not a wide ellipse); big enough to nest a primitive inside. */
+export const CIRCLE_SIZE = 240;
 
 /** The drawn size of a node: its stored size, or the default for its kind. Every node can be resized. */
 export function nodeSize(n: OrgNode): { w: number; h: number } {
+  if (n.type === 'circle') return { w: n.w ?? CIRCLE_SIZE, h: n.h ?? CIRCLE_SIZE };
   if (isContainer(n.type)) return { w: n.w ?? CONTAINER_W, h: n.h ?? CONTAINER_H };
   return { w: n.w ?? NODE_W, h: n.h ?? NODE_H };
 }
@@ -229,6 +246,8 @@ export interface GraphDoc {
   createdAt: string;
   updatedAt: string;
   caseId?: string;
+  /** Which methodology's primitives the palette shows for this design. Defaults to 'all'. */
+  lens?: Lens;
   graph: OrgGraph;
 }
 
@@ -337,4 +356,23 @@ export function bendEdge(g: OrgGraph, id: string, offset: { x: number; y: number
 export function straightenEdge(g: OrgGraph, id: string): void {
   const e = g.edges.find(x => x.id === id);
   if (e) delete e.bend;
+}
+
+/** Whether `child`'s centre sits within `container` (a container node). Works for leaves and nested containers. */
+function nodeInsideContainer(child: OrgNode, container: OrgNode): boolean {
+  if (!isContainer(container.type)) return false;
+  const cs = nodeSize(container), ns = nodeSize(child);
+  const cx = child.x + ns.w / 2, cy = child.y + ns.h / 2;
+  return cx >= container.x && cx <= container.x + cs.w && cy >= container.y && cy <= container.y + cs.h;
+}
+
+/**
+ * An edge is "redundant with containment" when one of its endpoints is a container and the other sits inside it
+ * (a primitive in a container, or a container nested in another). Such edges are hidden — the nesting already
+ * shows the relationship — and reappear if the inner node is dragged back out.
+ */
+export function edgeRestatesContainment(g: OrgGraph, e: OrgEdge): boolean {
+  const a = g.nodes.find(n => n.id === e.from), b = g.nodes.find(n => n.id === e.to);
+  if (!a || !b) return false;
+  return nodeInsideContainer(a, b) || nodeInsideContainer(b, a);
 }

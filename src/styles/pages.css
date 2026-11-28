@@ -123,12 +123,12 @@
 /* ── Reference: horizontal, playful timeline ──────────────────────────────── */
 .ref-tl {
   max-width: 100%;
-  /* One fixed column per milestone, wide enough for the card + a clear gap,
-     so cards never touch — above OR below the line. */
-  --ref-tl-card-w: 220px;
-  --ref-tl-col-w: 248px;      /* card width + ~28px gap */
-  --ref-tl-offset: 30px;      /* clear gap between the axis and each card group */
-  --ref-tl-row-h: 220px;      /* vertical room reserved for one card+year on each side */
+  /* Cards are TIME-ANCHORED at their exact-year x on the ruler and stacked into 3
+     rows above + 3 below the line to resolve clusters (a greedy first-fit assignment
+     in JS, re-run on every zoom). Two cards sharing a (side,row) stay a full card
+     width + gap apart, so tiles never touch. Horizontal scale is × a zoom factor set
+     inline on the track. */
+  --ref-tl-card-w: 236px;     /* width of the concept tile (matches TILE_W) */
 }
 .ref-tl > .muted { max-width: 70ch; }
 
@@ -137,177 +137,197 @@
    and is a flex column that owns the full viewport height. The page breaks out
    of its centred max-width so the track spans the whole window, with the hero +
    tabs kept in a padded header and the track filling the remaining height. */
-.ref-page--timeline {
+/* The Reference page spans the whole window on both tabs. The hero and the Concepts/Timeline chooser share a
+   padded header row — hero on the left, chooser in the top-right — and each tab's content fills the height below. */
+.ref-page {
   max-width: none; margin: 0; width: 100%;
   flex: 1; min-height: 0; display: flex; flex-direction: column;
 }
-.ref-page--timeline .ref-page-head { flex: none; padding: 20px 32px 0; }
-.ref-page--timeline .lrn-hero { margin-bottom: 8px; }
-.ref-page--timeline .ref-tabs { margin-bottom: 0; }
+.ref-page .ref-page-head {
+  flex: none; display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px 24px; flex-wrap: wrap; padding: 20px 32px 0;
+}
+.ref-page .lrn-hero { margin-bottom: 8px; }
+.ref-page .ref-tabs { margin: 0; flex: none; }
+
+/* Concepts tab: the search, chips and tile grid fill the width and scroll under the fixed hero. */
+.ref-concepts { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 32px 32px; }
+
+/* Timeline tab: the band fills the whole content height. The axis is centred
+   vertically with generous concept tiles zig-zagging above and below it — there
+   is NO preview panel below. */
 .ref-page--timeline .ref-tl {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
-  /* The tall area lets the axis sit centred with cards further from it. */
-  --ref-tl-row-h: 300px;
 }
 .ref-page--timeline .ref-tl > .muted { padding: 10px 32px 0; margin: 0; }
-.ref-page--timeline .ref-tl > .ref-chips { padding: 8px 32px 6px; margin: 0; }
-.ref-page--timeline .ref-tl-viewport { flex: 1; min-height: 0; padding: 0 12px 10px; }
-.ref-page--timeline .ref-tl-scroll { height: 100%; display: flex; align-items: center; }
-/* The track grows to the full height of the scroll area so the axis centres in
-   the tall window and the zig-zag cards get room to breathe. */
-.ref-page--timeline .ref-tl-track {
-  min-height: 100%; display: flex; flex-direction: column; justify-content: center;
-}
+.ref-page--timeline .ref-tl-toolbar { padding: 8px 32px 6px; }
+/* The viewport stretches to fill the remaining height so the tiles can be large. */
+.ref-page--timeline .ref-tl-viewport { flex: 1; min-height: 0; padding: 0 12px 14px; }
+.ref-page--timeline .ref-tl-pane { height: 100%; }
 
-/* Viewport wraps the scroll area + the left/right arrow buttons */
-.ref-tl-viewport { position: relative; display: flex; align-items: center; gap: 6px; margin: 4px 0 0; }
-
-.ref-tl-arrow {
-  flex: none; z-index: 4;
-  width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center;
+/* Toolbar row: decade filter chips on the left, layout actions on the right. */
+.ref-tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ref-tl-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.ref-tl-act {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px; border-radius: 999px;
   background: var(--bg-elevated); color: var(--text);
   border: 1px solid var(--border-strong); box-shadow: var(--tile-shadow);
-  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
 }
-.ref-tl-arrow:hover:not(:disabled) { transform: scale(1.06); background: var(--bg-subtle); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--primary) 45%, transparent); }
-.ref-tl-arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.ref-tl-arrow:disabled { opacity: .35; cursor: default; pointer-events: none; }
+.ref-tl-act:hover { background: var(--bg-subtle); transform: translateY(-1px); }
+.ref-tl-act:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* Horizontally scrollable viewport */
-.ref-tl-scroll {
+/* Viewport wraps the pan/zoom canvas + the floating controls cluster. */
+.ref-tl-viewport { position: relative; margin: 4px 0 0; }
+
+/* The pan/zoom canvas: a fixed-size window that CLIPS its transformed content.
+   Dragging the background pans; the whole inner `.ref-tl-scale` is translated +
+   scaled in JS. Grab cursor signals the canvas affordance. */
+.ref-tl-pane {
   position: relative;
-  flex: 1 1 auto; min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px 4px 16px;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
+  width: 100%; min-width: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
 }
-.ref-tl-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius); }
-
-/* The track holds the decorative horizontal axis + the alternating nodes.
-   width:max-content makes it as wide as all the fixed columns, so it overflows
-   and the container scrolls both directions. */
-.ref-tl-track { position: relative; width: max-content; min-width: 100%; padding: calc(var(--ref-tl-offset) + var(--ref-tl-row-h)) 8px; }
-.ref-tl-track::before { /* the connecting line */
-  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%);
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    var(--fam-processes, var(--border-strong)),
-    var(--fam-uncertainty, var(--primary)),
-    var(--fam-emergence, var(--accent)),
-    var(--success, var(--primary)));
-  opacity: .55;
-}
-.ref-tl-track::after { /* soft glow under the line */
-  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 22px; transform: translateY(-50%);
-  background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%);
-  pointer-events: none;
+.ref-tl-pane[data-grabbing] { cursor: grabbing; }
+.ref-tl-pane:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ref-tl-scale {
+  position: absolute; top: 0; left: 0;
+  transform-origin: top left;
+  will-change: transform;
 }
 
-.ref-tl-rail {
-  position: relative; list-style: none; margin: 0; padding: 0;
-  display: flex; align-items: center; gap: 0;
+/* React Flow–style controls, pinned to the bottom-left of the canvas: a vertical
+   stack of square buttons (fit, −, %, +). */
+.ref-tl-controls {
+  position: absolute; left: 20px; bottom: 22px; z-index: 5;
+  display: flex; flex-direction: column;
+  border-radius: 10px; overflow: hidden;
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  border: 1px solid var(--border-strong); box-shadow: var(--tile-shadow);
+  backdrop-filter: blur(6px);
 }
+.ref-tl-ctl {
+  width: 36px; height: 34px;
+  display: grid; place-items: center;
+  background: transparent; color: var(--text); border: none;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  cursor: pointer; transition: background .15s ease, opacity .15s ease;
+}
+.ref-tl-ctl:last-child { border-bottom: none; }
+.ref-tl-ctl.is-pct { font-size: 11px; }
+.ref-tl-ctl:hover:not(:disabled) { background: var(--bg-subtle); }
+.ref-tl-ctl:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.ref-tl-ctl:disabled { opacity: .4; cursor: default; }
 
-/* A single milestone owns a fixed-width column so its card can never overlap
-   its neighbours (above OR below the axis). The dot sits centred on the axis. */
-.ref-tl-node {
-  position: relative; flex: none; width: var(--ref-tl-col-w); height: 0;
-  display: flex; justify-content: center; scroll-snap-align: center;
-}
-/* The link is a zero-height anchor centred on the axis. The dot sits exactly
-   on the axis; the year + card are stacked just above or below it. */
-.ref-tl-link {
-  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  text-decoration: none; color: inherit; cursor: pointer; outline: none;
-}
-.ref-tl-node.is-above .ref-tl-link { flex-direction: column; justify-content: flex-end; }
-.ref-tl-node.is-below .ref-tl-link { flex-direction: column-reverse; justify-content: flex-start; }
-
-/* The dot on the axis — absolutely centred on top:0 so neither row shifts it. */
-.ref-tl-dot {
-  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
-  width: 34px; height: 34px; border-radius: 50%;
-  display: grid; place-items: center; flex: none; z-index: 2;
-  background: var(--bg-elevated); color: var(--tone, var(--primary));
-  border: 2.5px solid var(--tone, var(--border-strong));
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone, var(--primary)) 14%, transparent), var(--tile-shadow);
-  transition: box-shadow .18s ease;
-  animation: ref-tl-pop .4s ease backwards;
-  animation-delay: calc(var(--i, 0) * 45ms);
-}
-.ref-tl-node.is-major .ref-tl-dot {
-  width: 40px; height: 40px; background: var(--tone, var(--primary)); color: var(--bg-elevated);
-}
-/* Card + year are grouped and pushed off the axis by the offset. */
-.ref-tl-year {
-  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
-  color: var(--tone-ink, var(--text)); letter-spacing: .01em;
-}
-.ref-tl-node.is-above .ref-tl-link { bottom: var(--ref-tl-offset); top: auto; }
-.ref-tl-node.is-below .ref-tl-link { top: var(--ref-tl-offset); }
-
-/* The floating card */
-.ref-tl-card {
-  width: var(--ref-tl-card-w); display: flex; flex-direction: column; gap: 4px;
-  padding: 11px 13px; border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, var(--tone-soft, var(--bg-subtle)), var(--bg-elevated) 72%);
-  border: 1px solid var(--border); border-top: 3px solid var(--tone, var(--primary));
-  box-shadow: var(--tile-shadow); color: var(--text); text-align: left;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+/* ── Fixed decade ruler ─────────────────────────────────────────────────────
+   Vertical structure (top → bottom): concept tiles (above) → arcs → the
+   horizontal ruler line → decade year labels (below). The SVG draws the line,
+   ticks, arcs + year-on-arc; the HTML tiles sit absolutely positioned above. */
+.ref-tl-ruler {
   position: relative;
 }
-.ref-tl-node.is-below .ref-tl-card { border-top: 1px solid var(--border); border-bottom: 3px solid var(--tone, var(--primary)); }
-/* little connector stub from card toward the axis */
-.ref-tl-card::after {
-  content: ''; position: absolute; left: 50%; width: 2px; height: 14px;
-  background: var(--tone, var(--border-strong)); opacity: .5; transform: translateX(-50%);
+.ref-tl-svg {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; /* clicks fall through to the tiles above */
+  overflow: visible;
 }
-.ref-tl-node.is-above .ref-tl-card::after { bottom: -14px; }
-.ref-tl-node.is-below .ref-tl-card::after { top: -14px; }
 
-.ref-tl-cat { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--tone-ink, var(--text-muted)); text-transform: uppercase; letter-spacing: .03em; }
-.ref-tl-title { font-size: 13.5px; font-weight: 650; line-height: 1.3; color: var(--text); }
-.ref-tl-desc {
-  font-size: 12px; line-height: 1.5; color: var(--text-muted);
+/* The fixed decade ruler line spanning the full track width. */
+.ref-tl-axis {
+  stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round;
+  opacity: .8;
+}
+/* Fixed decade ticks + the year label riding ON the line (a backing pill keeps
+   it readable where arcs cross, and clear of the below-row cards). */
+.ref-tl-tick line { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; opacity: .75; }
+.ref-tl-tick-bg {
+  fill: var(--bg-elevated); stroke: var(--border); stroke-width: 1; opacity: .96;
+}
+.ref-tl-tick-label {
+  fill: var(--text-muted); font-size: 13px; font-weight: 800;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+
+/* One arced leader line per concept, toned to its category. */
+.ref-tl-arc-path {
+  stroke: var(--tone, var(--primary)); stroke-width: 2.25; stroke-linecap: round;
+  opacity: .8; fill: none;
+}
+.ref-tl-arc-end { fill: var(--tone, var(--primary)); }
+/* The exact year riding the arc — a small pill + text. */
+.ref-tl-arc-pill {
+  fill: var(--bg-elevated);
+  stroke: var(--tone, var(--primary)); stroke-width: 1.25;
+}
+.ref-tl-arc-year {
+  fill: var(--tone-ink, var(--text)); font-size: 12px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Concept tiles: the Concepts-tab look, absolutely positioned at (near) their
+   exact-year x (time-anchored, left set inline) and stacked into rows above/below
+   the line. A plain Link that navigates to the concept's full page. */
+.ref-tl-tile {
+  position: absolute; z-index: 1;
+  transform: translateX(-50%);
+  min-height: 0;
+  gap: 6px; padding: 14px 16px;
+  background: linear-gradient(155deg, var(--tone-soft), var(--bg-elevated) 70%);
+}
+/* Keep the tile horizontally centred on its column on hover so the shared .tile
+   lift (translateY) doesn't shove it sideways. */
+.ref-tl-tile:hover, .ref-tl-tile:focus-visible { transform: translateX(-50%) translateY(-2px); z-index: 2; }
+.ref-tl-tile .tile-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--tone); color: var(--bg-elevated); flex: none; }
+/* A 2-line title (e.g. "McGregor's Theory X and Theory Y") must not steal the
+   text/meta rows, so cap it at 2 lines. */
+.ref-tl-tile .tile-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* The description is the ONLY flexible row: it fills the space between the title
+   and the meta and clips its own overflow. This guarantees the fixed rows (icon,
+   title, meta) always fit, so the meta is NEVER clipped — its bottom stays within
+   the card box at any content length. */
+.ref-tl-tile .tile-text {
+  flex: 1 1 auto; min-height: 0;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.ref-tl-go { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--tone, var(--primary)); }
+/* Meta is the last row; override the base .tile margin-top:auto (the flexible text
+   already pushes it down) and keep it fixed-height so it is never squeezed out. */
+.ref-tl-tile .tile-meta { gap: 6px; flex: none; margin-top: 0; }
+.ref-tl-tile.is-major { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone, var(--primary)) 45%, transparent), var(--tile-shadow); }
+.ref-tl-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* Cards are draggable on the canvas — signal it, and show the grabbing cursor while
+   the pane is being dragged so the whole surface feels like one canvas. */
+.ref-tl-tile { cursor: grab; }
+.ref-tl-pane[data-grabbing] .ref-tl-tile { cursor: grabbing; }
+.ref-tl-tile.is-moved { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 40%, transparent), var(--tile-shadow); }
 
-/* Hover / focus lift the whole node */
-.ref-tl-link:hover .ref-tl-dot,
-.ref-tl-link:focus-visible .ref-tl-dot { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 7px color-mix(in srgb, var(--tone, var(--primary)) 20%, transparent), var(--tile-shadow); }
-.ref-tl-link:hover .ref-tl-card,
-.ref-tl-link:focus-visible .ref-tl-card { transform: translateY(-3px); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--tone, var(--primary)) 55%, transparent); border-color: var(--tone, var(--primary)); }
-.ref-tl-node.is-below .ref-tl-link:hover .ref-tl-card,
-.ref-tl-node.is-below .ref-tl-link:focus-visible .ref-tl-card { transform: translateY(3px); }
-.ref-tl-link:focus-visible .ref-tl-card { outline: 2px solid var(--primary); outline-offset: 3px; }
-
-@keyframes ref-tl-pop { from { opacity: 0; } to { opacity: 1; } }
-
-/* Narrow screens: fall back to a vertical stack, still colourful */
+/* Narrow screens: fall back to a plain vertical stack (no canvas pan/zoom). */
 @media (max-width: 720px) {
-  .ref-tl-scroll { overflow-x: hidden; }
-  .ref-tl-track { min-width: 0; padding: 4px 0 4px 26px; }
-  .ref-tl-track::before { left: 10px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; transform: none; background: linear-gradient(180deg, var(--fam-processes, var(--border-strong)), var(--fam-uncertainty, var(--primary)), var(--fam-emergence, var(--accent)), var(--success, var(--primary))); }
-  .ref-tl-track::after { display: none; }
-  .ref-tl-rail { flex-direction: column; align-items: stretch; gap: 14px; }
-  .ref-tl-node, .ref-tl-node.is-above, .ref-tl-node.is-below { width: auto; height: auto; justify-content: flex-start; }
-  .ref-tl-link, .ref-tl-node.is-below .ref-tl-link { position: static; transform: none; flex-direction: row; align-items: flex-start; gap: 10px; }
-  .ref-tl-dot, .ref-tl-node.is-major .ref-tl-dot { order: 0; position: absolute; left: -26px; width: 26px; height: 26px; }
-  .ref-tl-node.is-major .ref-tl-dot { left: -29px; width: 30px; height: 30px; }
-  .ref-tl-year, .ref-tl-node.is-below .ref-tl-year { order: 0; min-width: 40px; padding-top: 2px; }
-  .ref-tl-card, .ref-tl-node.is-below .ref-tl-card { order: 0; width: auto; flex: 1; border-top: 1px solid var(--border); border-left: 3px solid var(--tone, var(--primary)); }
-  .ref-tl-card::after { display: none; }
-  .ref-tl-desc { -webkit-line-clamp: 4; }
+  .ref-tl-pane { overflow: auto; cursor: auto; touch-action: auto; height: auto !important; background: none; }
+  .ref-tl-controls { display: none; }
+  .ref-tl-scale {
+    position: static; transform: none !important;
+    width: 100% !important; height: auto !important;
+  }
+  .ref-tl-ruler { width: 100% !important; height: auto !important; min-height: 0; padding-left: 18px; }
+  .ref-tl-svg { display: none; }
+  .ref-tl-tile {
+    position: static; transform: none; cursor: pointer;
+    width: auto !important; max-width: none; height: auto !important; min-height: 0;
+    margin-bottom: 14px; left: auto !important; top: auto !important;
+  }
+  .ref-tl-tile:hover, .ref-tl-tile:focus-visible { transform: translateY(-2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ref-tl-dot { animation: none; }
-  .ref-tl-dot, .ref-tl-card { transition: none; }
+  .ref-tl-tile { transition: none; }
+  .ref-tl-act, .ref-tl-ctl { transition: none; }
 }
 
 /* ── Studio home ────────────────────────────────────── */
@@ -321,19 +341,22 @@
 .st-hero-art .sa-b { fill: var(--bg-elevated); stroke: var(--chart-2); stroke-width: 2.5; }
 .st-hero-art .sa-arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 3 6; stroke-linecap: round; }
 .st-hero-art text { font-family: var(--font-sans); font-size: 11px; font-weight: 700; fill: var(--text-muted); }
-.st-designs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
-.st-design { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 16px 18px; border-radius: var(--radius-xl); background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--tile-shadow); color: var(--text); text-decoration: none; }
-.st-design:hover { color: var(--text); text-decoration: none; border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft), var(--tile-shadow); }
+.st-designs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+.st-design-item { display: flex; flex-direction: column; height: 100%; padding: 16px 18px; border-radius: var(--radius-xl); background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--tile-shadow); }
+.st-design-item:hover { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft), var(--tile-shadow); }
+.st-design { display: flex; flex-direction: column; gap: 12px; flex: 1; color: var(--text); text-decoration: none; }
+.st-design:hover { color: var(--text); text-decoration: none; }
 .st-design-head { display: flex; gap: 12px; align-items: flex-start; }
 .st-design-avatar { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--tone-soft); color: var(--tone); font-size: 19px; font-weight: 750; }
 .st-design-title { min-width: 0; flex: 1; }
 .st-design-title h3 { margin: 0; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
 .st-design-title p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
-.st-design-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.st-design-stats span { border-radius: var(--radius); background: var(--bg-subtle); padding: 6px 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
-.st-design-stats b { display: block; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
-.st-design-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
-.st-design-foot .go { font-weight: 700; color: var(--tone); display: inline-flex; gap: 4px; align-items: center; }
+.st-design-preview { display: block; height: 180px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--canvas-bg, var(--bg-subtle)); overflow: hidden; }
+.st-design-preview svg { display: block; width: 100%; height: 100%; }
+.st-design-preview.is-empty { display: grid; place-items: center; color: var(--text-muted); font-size: 13px; }
+.st-design-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+.st-design-foot .go { font-weight: 700; color: var(--tone); display: inline-flex; gap: 4px; align-items: center; text-decoration: none; }
+.st-design-foot .go:hover { text-decoration: underline; }
 .st-start .tile.door { min-height: 0; }
 .st-start .tile.door .tile-icon { width: 46px; height: 46px; border-radius: 14px; }
 .st-start .tile.door .tile-title { font-size: 16px; }
