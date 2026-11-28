@@ -8,6 +8,7 @@ import { Glyph } from './CanvasNode';
 export interface InspectorActions {
   updateNode: (id: string, patch: Partial<OrgNode>) => void;
   updateEdge: (id: string, patch: Partial<OrgEdge>) => void;
+  straighten: (id: string) => void;
   removeSelected: () => void;
 }
 
@@ -115,6 +116,11 @@ function EdgePanel({ edge, graph, actions }: { edge: OrgEdge; graph: OrgGraph; a
         <input value={edge.label ?? ''} placeholder="Optional"
           onChange={e => actions.updateEdge(edge.id, { label: e.target.value || undefined })} />
       </label>
+
+      <p className="st-hint">Drag the arc's dot to stretch it; double-click the dot to straighten.</p>
+      {edge.bend && (
+        <Button size="sm" variant="ghost" onClick={() => actions.straighten(edge.id)}>Straighten arc</Button>
+      )}
 
       <div className="st-danger">
         <Button size="sm" variant="danger" onClick={actions.removeSelected}><Trash2 size={14} aria-hidden="true" /> Delete connector</Button>

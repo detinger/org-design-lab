@@ -9,14 +9,14 @@ import { ArrowLeft, Download, Grip, Maximize, Minus, PanelLeftClose, PanelLeftOp
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import {
-  autoKind, centreInside, connect, EDGE_DEF, EDGE_KINDS, FAMILIES, isContainer, moveNode, NODE_DEF, NODE_GUIDE,
-  NODE_H, NODE_W, newId, nodeSize, removeNodes, resizeNode, updateEdge, updateNode,
+  autoKind, bendEdge, centreInside, connect, EDGE_DEF, EDGE_KINDS, FAMILIES, isContainer, moveNode, NODE_DEF, NODE_GUIDE,
+  NODE_H, NODE_W, newId, nodeSize, removeNodes, resizeNode, straightenEdge, updateEdge, updateNode,
   type GraphDoc, type OrgEdgeKind, type OrgNodeType,
 } from '@/domain/studio/graph';
 import { useGraphStudio } from '../graphStore';
 import { nodeTypes, toneStyle, Glyph, type OrgFlowNode } from './CanvasNode';
 import { edgeTypes } from './floatingEdge';
-import { Palette, DND_TYPE } from './Palette';
+import { Palette, PaletteRail, DND_TYPE } from './Palette';
 import { CanvasInspector, type InspectorActions } from './CanvasInspector';
 import { exportJson, exportPdf, exportSvg } from './exports';
 import '../studio.css';
@@ -40,7 +40,7 @@ function Workspace({ doc }: { doc: GraphDoc }) {
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [paletteWidth, setPaletteWidth] = useState(236);
   const [sideOpen, setSideOpen] = useState(false);
-  const [sideWidth, setSideWidth] = useState(340);
+  const [sideWidth, setSideWidth] = useState(240);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -65,20 +65,23 @@ function Workspace({ doc }: { doc: GraphDoc }) {
   // back to the model on drag-stop (see commitDrag), which rebuilds and snaps to the saved position.
   // Containers carry an explicit size and sit behind leaves (lower z) so other nodes rest on top of them.
   const buildNodes = useCallback((): OrgFlowNode[] => graph.nodes.map(n => {
-    const container = isContainer(n.type);
     const size = nodeSize(n);
     return {
       id: n.id,
       type: 'org' as const,
       position: { x: n.x, y: n.y },
       selected: n.id === selNode,
-      zIndex: container ? 0 : 1,
-      ...(container ? { width: size.w, height: size.h } : {}),
+      zIndex: isContainer(n.type) ? 0 : 1,
+      width: size.w,
+      height: size.h,
       data: { node: n, editing: n.id === editingNode, onRename: renameNode, onDoneEditing: () => setEditingNode(null), onResize: resize },
     };
   }), [graph.nodes, selNode, editingNode, renameNode, resize]);
   const [nodes, setNodes] = useState<OrgFlowNode[]>(buildNodes);
   useEffect(() => setNodes(buildNodes()), [buildNodes]);
+
+  const bend = useCallback((id: string, o: { x: number; y: number }) => change(doc.id, g => bendEdge(g, id, o), `bend:${id}`), [change, doc.id]);
+  const straighten = useCallback((id: string) => change(doc.id, g => straightenEdge(g, id)), [change, doc.id]);
 
   const edges = useMemo<Edge[]>(() => {
     // Lane each edge within the set joining the same pair of nodes, so reciprocal/parallel links sit side by side.
@@ -98,13 +101,13 @@ function Workspace({ doc }: { doc: GraphDoc }) {
         target: e.to,
         type: 'floating',
         label: e.label || (on ? EDGE_DEF[e.kind].label : undefined),
-        data: { offset },
+        data: { offset, bend: e.bend, onBend: bend, onStraighten: straighten },
         style: { stroke: def.colour, strokeDasharray: def.dash || undefined, strokeWidth: on ? 3.5 : 2 },
         markerEnd: def.arrow ? { type: MarkerType.ArrowClosed, color: def.colour, width: 16, height: 16 } : undefined,
         selected: on,
       };
     });
-  }, [graph.edges, selEdge]);
+  }, [graph.edges, selEdge, bend, straighten]);
 
   const selectNode = useCallback((id: string | null) => { setSelNode(id); setSelEdge(null); if (id) setSideOpen(true); }, []);
   const selectEdge = useCallback((id: string | null) => { setSelEdge(id); setSelNode(null); if (id) setSideOpen(true); }, []);
@@ -139,8 +142,9 @@ function Workspace({ doc }: { doc: GraphDoc }) {
   const actions: InspectorActions = useMemo(() => ({
     updateNode: (id, patch) => change(doc.id, g => updateNode(g, id, patch), `node:${id}`),
     updateEdge: (id, patch) => change(doc.id, g => updateEdge(g, id, patch), `edge:${id}`),
+    straighten,
     removeSelected,
-  }), [change, doc.id, removeSelected]);
+  }), [change, doc.id, straighten, removeSelected]);
 
   // Dragging a container carries the leaves currently inside it (soft nesting): record them on drag start,
   // move them live on drag, and commit everything together on drag stop.
@@ -258,8 +262,9 @@ function Workspace({ doc }: { doc: GraphDoc }) {
             <div className="st-resizer" role="separator" aria-orientation="vertical" aria-label="Resize primitives" onPointerDown={makeResize('left', paletteWidth, setPaletteWidth, 180, 380)} />
           </>
         ) : (
-          <div className="st-rail st-rail-left">
+          <div className="st-rail st-rail-left st-rail-palette">
             <button type="button" className="st-rail-btn" onClick={() => setPaletteOpen(true)} title="Show primitives" aria-label="Show primitives"><PanelLeftOpen size={16} aria-hidden="true" /></button>
+            <PaletteRail onDescribe={setDescribe} active={describe} />
           </div>
         )}
 
@@ -336,7 +341,7 @@ function Workspace({ doc }: { doc: GraphDoc }) {
 
         {sideOpen ? (
           <>
-            <div className="st-resizer" role="separator" aria-orientation="vertical" aria-label="Resize panel" onPointerDown={makeResize('right', sideWidth, setSideWidth, 260, 560)} />
+            <div className="st-resizer" role="separator" aria-orientation="vertical" aria-label="Resize panel" onPointerDown={makeResize('right', sideWidth, setSideWidth, 240, 560)} />
             <aside className="st-side" aria-label="Inspector" style={{ width: sideWidth }}>
               <div className="st-side-head">
                 <span className="st-kind">{selNode ? 'Node' : selEdge ? 'Connector' : 'Inspector'}</span>

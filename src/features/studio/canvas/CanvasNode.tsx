@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, type CSSProperties } from 'react';
 import { Handle, NodeResizer, Position, type Node, type NodeProps } from '@xyflow/react';
-import { CONTAINER_MIN_H, CONTAINER_MIN_W, isContainer, LABEL_MAX, NODE_DEF, NODE_H, type OrgNode, type OrgNodeType } from '@/domain/studio/graph';
+import { isContainer, LABEL_MAX, NODE_DEF, nodeMinSize, type OrgNode, type OrgNodeType } from '@/domain/studio/graph';
 
 export interface NodeData extends Record<string, unknown> {
   node: OrgNode;
@@ -50,23 +50,22 @@ function OrgNodeCard({ id, data, selected }: NodeProps<OrgFlowNode>) {
   const { node, editing, onRename, onDoneEditing, onResize } = data;
   const def = NODE_DEF[node.type];
   const container = isContainer(node.type);
+  const min = nodeMinSize(node.type);
   const cls = `og-node shape-${def.shape}${container ? ' og-container' : ''}${selected ? ' is-selected' : ''}`;
   const name = editing
     ? <InlineEditor initial={node.label} onInput={v => onRename(node.id, v)} onDone={onDoneEditing} />
     : <strong className="og-node-name">{node.label.trim() || <span className="og-node-ph">Unnamed</span>}</strong>;
 
   return (
-    <div className={cls} style={{ width: '100%', height: container ? '100%' : undefined, minHeight: container ? undefined : NODE_H, ...toneStyle(node.type) }}>
-      {container && (
-        <NodeResizer
-          minWidth={CONTAINER_MIN_W}
-          minHeight={CONTAINER_MIN_H}
-          isVisible={selected}
-          lineClassName="og-resize-line"
-          handleClassName="og-resize-handle"
-          onResizeEnd={(_, p) => onResize(id, { w: p.width, h: p.height, x: p.x, y: p.y })}
-        />
-      )}
+    <div className={cls} style={{ width: '100%', height: '100%', ...toneStyle(node.type) }}>
+      <NodeResizer
+        minWidth={min.w}
+        minHeight={min.h}
+        isVisible={selected}
+        lineClassName="og-resize-line"
+        handleClassName="og-resize-handle"
+        onResizeEnd={(_, p) => onResize(id, { w: p.width, h: p.height, x: p.x, y: p.y })}
+      />
       {/* A knob on each side. With loose connection mode either end can start or receive a link, and the
           floating edge attaches to whichever side faces the other node — so links take the shortest route. */}
       <Handle type="source" position={Position.Top} id="top" className="og-port" />

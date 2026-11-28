@@ -31,10 +31,23 @@ const xml = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 const ellipsis = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 
 type Side = 'L' | 'R' | 'T' | 'B';
-/** Where the line from a node's centre toward a point crosses the node's border, and which side it crosses. */
-function border(cx: number, cy: number, hw: number, hh: number, tx: number, ty: number): { x: number; y: number; side: Side } {
+/** Which side a contact point leans toward, for the curve's end tangent. */
+function leanSide(cx: number, cy: number, hw: number, hh: number, px: number, py: number): Side {
+  const dx = (px - cx) / (hw || 1), dy = (py - cy) / (hh || 1);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'R' : 'L';
+  return dy >= 0 ? 'B' : 'T';
+}
+
+/** Where the line from a node's centre toward a point crosses the node's border, and which side it crosses.
+ *  `round` nodes (the circle primitive, person) meet the line on their ellipse so the arc touches the round edge. */
+function border(cx: number, cy: number, hw: number, hh: number, tx: number, ty: number, round = false): { x: number; y: number; side: Side } {
   const dx = tx - cx, dy = ty - cy;
   if (!dx && !dy) return { x: cx, y: cy, side: 'B' };
+  if (round) {
+    const t = 1 / Math.hypot(dx / hw, dy / hh);
+    const x = cx + dx * t, y = cy + dy * t;
+    return { x, y, side: leanSide(cx, cy, hw, hh, x, y) };
+  }
   const s = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
   const x = cx + dx * s, y = cy + dy * s;
   let side: Side = 'B';
@@ -105,11 +118,22 @@ export function graphToSvg(doc: GraphDoc): string {
       const sz = nodeSize(n), x = n.x + ox, y = n.y + oy, r = RADIUS[def.shape] ?? 8;
       const dashed = def.shape === 'dashed' || def.shape === 'frame' ? ' stroke-dasharray="6 4"' : '';
       const fill = containers ? soft : cBg, op = containers ? ' fill-opacity="0.5"' : '';
+      const round = def.shape === 'circle';
       parts.push(`<g>`);
-      parts.push(`<rect x="${x}" y="${y}" width="${sz.w}" height="${sz.h}" rx="${r}" fill="${fill}"${op} stroke="${line}" stroke-width="2"${dashed}/>`);
-      parts.push(`<rect x="${x + 11}" y="${y + 11}" width="12" height="12" rx="6" fill="${soft}"/>`);
-      parts.push(`<text x="${x + 30}" y="${y + 21}" fill="${line}" font-size="10" font-weight="700" letter-spacing="0.4">${xml(def.label.toUpperCase())}</text>`);
-      parts.push(`<text x="${x + 12}" y="${y + 40}" fill="${cText}" font-size="14" font-weight="650">${xml(ellipsis(n.label.trim() || 'Unnamed', 22))}</text>`);
+      if (round) {
+        // An ellipse, drawn to match the canvas so edges (which meet the ellipse) touch the border.
+        const cx = x + sz.w / 2, cy = y + sz.h / 2;
+        parts.push(`<ellipse cx="${cx}" cy="${cy}" rx="${sz.w / 2}" ry="${sz.h / 2}" fill="${fill}"${op} stroke="${line}" stroke-width="2"/>`);
+        // Badge + kind + name, centred inside the round shape.
+        parts.push(`<circle cx="${cx}" cy="${cy - 18}" r="6" fill="${soft}"/>`);
+        parts.push(`<text x="${cx}" y="${cy - 2}" fill="${line}" font-size="10" font-weight="700" letter-spacing="0.4" text-anchor="middle">${xml(def.label.toUpperCase())}</text>`);
+        parts.push(`<text x="${cx}" y="${cy + 16}" fill="${cText}" font-size="14" font-weight="650" text-anchor="middle">${xml(ellipsis(n.label.trim() || 'Unnamed', 18))}</text>`);
+      } else {
+        parts.push(`<rect x="${x}" y="${y}" width="${sz.w}" height="${sz.h}" rx="${r}" fill="${fill}"${op} stroke="${line}" stroke-width="2"${dashed}/>`);
+        parts.push(`<rect x="${x + 11}" y="${y + 11}" width="12" height="12" rx="6" fill="${soft}"/>`);
+        parts.push(`<text x="${x + 30}" y="${y + 21}" fill="${line}" font-size="10" font-weight="700" letter-spacing="0.4">${xml(def.label.toUpperCase())}</text>`);
+        parts.push(`<text x="${x + 12}" y="${y + 40}" fill="${cText}" font-size="14" font-weight="650">${xml(ellipsis(n.label.trim() || 'Unnamed', 22))}</text>`);
+      }
       parts.push(`</g>`);
     }
   };
@@ -124,16 +148,24 @@ export function graphToSvg(doc: GraphDoc): string {
     const as = nodeSize(a), bs = nodeSize(b);
     const acx = a.x + as.w / 2 + ox, acy = a.y + as.h / 2 + oy;
     const bcx = b.x + bs.w / 2 + ox, bcy = b.y + bs.h / 2 + oy;
-    const sp = border(acx, acy, as.w / 2, as.h / 2, bcx, bcy);
-    const tp = border(bcx, bcy, bs.w / 2, bs.h / 2, acx, acy);
+    const sp = border(acx, acy, as.w / 2, as.h / 2, bcx, bcy, NODE_DEF[a.type].shape === 'circle');
+    const tp = border(bcx, bcy, bs.w / 2, bs.h / 2, acx, acy, NODE_DEF[b.type].shape === 'circle');
     const k = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
     const n = total.get(k) ?? 1, i = seen.get(k) ?? 0; seen.set(k, i + 1);
     const offset = n > 1 ? i - (n - 1) / 2 : 0;
     const def = EDGE_DEF[e.kind];
     const col = colour(def.colour, '#5a6779');
     const dash = def.dash ? ` stroke-dasharray="${def.dash}"` : '';
-    const bz = bezierCurve(sp, tp, offset, e.from < e.to);
-    parts.push(`<path d="${pathD(bz)}" fill="none" stroke="${col}" stroke-width="2"${dash}/>`);
+    let bz: { s: Pt; c1: Pt; c2: Pt; t: Pt };
+    if (e.bend) {
+      // A manually stretched arc: a quadratic through the control point, like the canvas.
+      const ctrl: Pt = { x: (acx + bcx) / 2 + e.bend.x, y: (acy + bcy) / 2 + e.bend.y };
+      bz = { s: { x: sp.x, y: sp.y }, c1: ctrl, c2: ctrl, t: { x: tp.x, y: tp.y } };
+      parts.push(`<path d="M ${sp.x.toFixed(1)} ${sp.y.toFixed(1)} Q ${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${tp.x.toFixed(1)} ${tp.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"${dash}/>`);
+    } else {
+      bz = bezierCurve(sp, tp, offset, e.from < e.to);
+      parts.push(`<path d="${pathD(bz)}" fill="none" stroke="${col}" stroke-width="2"${dash}/>`);
+    }
     if (def.arrow) parts.push(arrowHead(bz, col));
     if (e.label) {
       parts.push(`<text x="${((bz.s.x + bz.t.x) / 2).toFixed(1)}" y="${((bz.s.y + bz.t.y) / 2).toFixed(1)}" fill="${cMuted}" font-size="11" text-anchor="middle" dy="-3">${xml(e.label)}</text>`);

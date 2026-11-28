@@ -46,7 +46,20 @@
 .og-node.shape-box { border-radius: 8px; }
 .og-node.shape-round { border-radius: 16px; }
 .og-node.shape-pill { border-radius: 999px; padding-left: 16px; padding-right: 16px; }
-.og-node.shape-circle { border-radius: 999px; padding-left: 18px; padding-right: 18px; text-align: left; }
+/* A true ellipse (border-radius 50%) so the floating-edge ellipse math meets the drawn border exactly at every
+   angle — a resized circle is an ellipse of the same half-width/half-height. */
+.og-node.shape-circle { border-radius: 50%; padding: 14px 18px; align-items: center; justify-content: center; text-align: center; }
+/* On a round node the kind badge + name read best as a centred stack (the corner chip looks wrong in a circle). */
+.og-node.shape-circle .og-node-hd { align-items: center; text-align: center; }
+.og-node.shape-circle .og-node-kind { justify-content: center; }
+/* Centre the content of a round container too, and drop the top-left floating chip treatment. */
+.og-node.og-container.shape-circle { padding: 14px; align-items: center; justify-content: center; }
+.og-node.og-container.shape-circle .og-node-hd { align-self: center; background: transparent; padding: 0; text-align: center; }
+/* Keep the four knobs on the round border: inset them to the ellipse's edge at top/right/bottom/left. */
+.og-node.shape-circle .react-flow__handle.og-port.react-flow__handle-top { top: 2%; }
+.og-node.shape-circle .react-flow__handle.og-port.react-flow__handle-bottom { bottom: 2%; }
+.og-node.shape-circle .react-flow__handle.og-port.react-flow__handle-left { left: 2%; }
+.og-node.shape-circle .react-flow__handle.og-port.react-flow__handle-right { right: 2%; }
 .og-node.shape-hex { border-radius: 3px; border-style: double; border-width: 4px; }
 .og-node.shape-dashed { border-radius: 12px; border-style: dashed; }
 .og-node.shape-folder { border-radius: 10px; box-shadow: inset 0 4px 0 color-mix(in srgb, var(--og-c) 55%, transparent), var(--shadow-sm); }
@@ -58,6 +71,16 @@
 .react-flow.connecting .og-port { opacity: 1; }
 
 .og-edge-label { position: absolute; padding: 0 4px; background: transparent; border: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); pointer-events: none; white-space: nowrap; }
+
+/* Keep edge labels/handles above the edges' SVG (React Flow lifts a selected edge to z-index 1000),
+   so the fat interaction path can't swallow the handle's pointer events. */
+.st-canvas .react-flow__edgelabel-renderer { z-index: 1001; }
+
+/* Drag-handle on a selected edge: grab to stretch the arc, double-click to straighten. */
+.og-edge-handle { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--bg-elevated); border: 2px solid var(--primary); box-shadow: var(--shadow-sm); cursor: grab; pointer-events: all; touch-action: none; z-index: 11; }
+.og-edge-handle:hover { background: var(--primary-soft); }
+.og-edge-handle:active { cursor: grabbing; }
+.og-edge-handle.is-bent { border-color: var(--accent); background: var(--accent-soft); }
 
 /* Primitive description card: shown on the canvas when a palette chip is clicked (it does not add).
    Wide and short — the two guidance columns keep the height down. */
@@ -105,6 +128,32 @@
 .st-rail-right { border-left: 1px solid var(--border); }
 .st-rail-btn { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-muted); cursor: pointer; }
 .st-rail-btn:hover { background: var(--bg-hover); border-color: var(--primary); color: var(--text); }
+
+/* The collapsed left rail widens a little and shows the primitive icons below the reopen button. The icon
+   column scrolls; each icon's hover label is a flyout that escapes the scroll clip (fixed) to the right. */
+.st-rail.st-rail-palette { width: 48px; min-height: 0; overflow: hidden; }
+.og-rail-palette { flex: 1; min-height: 0; width: 100%; margin-top: 8px; padding: 2px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow-y: auto; overflow-x: visible; }
+.og-rail-group { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; width: 100%; }
+.og-rail-group.has-divider { border-top: 1px solid var(--border); margin-top: 2px; }
+.og-rail-chip {
+  position: relative; width: 32px; height: 32px; flex: none; display: grid; place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--og-c) 45%, var(--border)); border-radius: 9px;
+  background: var(--bg-elevated); color: var(--og-c); cursor: grab; transition: background 140ms, border-color 140ms;
+}
+.og-rail-chip:hover { background: var(--og-s); border-color: var(--og-c); }
+.og-rail-chip.is-active { background: var(--og-s); border-color: var(--og-c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--og-c) 40%, transparent); }
+.og-rail-chip:active { cursor: grabbing; }
+.og-rail-chip:focus-visible { outline: 2px solid var(--focus-ring, var(--primary)); outline-offset: 2px; }
+.og-rail-ico { display: grid; place-items: center; pointer-events: none; }
+/* Hover/focus flyout: fixed so it is never clipped by the scrolling rail; anchored just right of the rail. */
+.og-rail-flyout {
+  position: fixed; left: 52px; transform: translateY(-50%); z-index: 60; display: none; flex-direction: column; gap: 1px;
+  padding: 6px 10px; border: 1px solid var(--border); border-left: 3px solid var(--og-c); border-radius: var(--radius-sm);
+  background: var(--bg-elevated); box-shadow: var(--shadow-lg); white-space: nowrap; pointer-events: none;
+}
+.og-rail-chip:hover .og-rail-flyout, .og-rail-chip:focus-visible .og-rail-flyout { display: flex; }
+.og-rail-flyout strong { font-size: 12.5px; font-weight: 650; color: var(--text); }
+.og-rail-fam { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--og-c); }
 
 /* The primitive guide at the bottom of the node inspector. */
 .st-guide { margin-top: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 6px; }

@@ -180,11 +180,18 @@ export const CONTAINER_W = 340;
 export const CONTAINER_H = 200;
 export const CONTAINER_MIN_W = 160;
 export const CONTAINER_MIN_H = 110;
+export const NODE_MIN_W = 120;
+export const NODE_MIN_H = 54;
 
-/** The drawn size of a node: a container's stored size (or its default), or the fixed leaf size. */
+/** The drawn size of a node: its stored size, or the default for its kind. Every node can be resized. */
 export function nodeSize(n: OrgNode): { w: number; h: number } {
   if (isContainer(n.type)) return { w: n.w ?? CONTAINER_W, h: n.h ?? CONTAINER_H };
-  return { w: NODE_W, h: NODE_H };
+  return { w: n.w ?? NODE_W, h: n.h ?? NODE_H };
+}
+
+/** The smallest a node of this type may be resized to. */
+export function nodeMinSize(type: OrgNodeType): { w: number; h: number } {
+  return isContainer(type) ? { w: CONTAINER_MIN_W, h: CONTAINER_MIN_H } : { w: NODE_MIN_W, h: NODE_MIN_H };
 }
 
 /** Whether a leaf node's centre falls within a container's rectangle. */
@@ -207,6 +214,8 @@ export interface OrgEdge {
   to: string;
   kind: OrgEdgeKind;
   label?: string;
+  /** Manual arc shape: a control-point offset from the midpoint of the two node centres. Drag to stretch. */
+  bend?: { x: number; y: number };
 }
 
 export interface OrgGraph {
@@ -316,4 +325,16 @@ export function updateNode(g: OrgGraph, id: string, patch: Partial<OrgNode>): vo
 export function updateEdge(g: OrgGraph, id: string, patch: Partial<OrgEdge>): void {
   const e = g.edges.find(x => x.id === id);
   if (e) Object.assign(e, patch);
+}
+
+/** Stretch an edge: store the control-point offset (from the node-centre midpoint). */
+export function bendEdge(g: OrgGraph, id: string, offset: { x: number; y: number }): void {
+  const e = g.edges.find(x => x.id === id);
+  if (e) e.bend = { x: Math.round(offset.x), y: Math.round(offset.y) };
+}
+
+/** Reset an edge back to its automatic shape. */
+export function straightenEdge(g: OrgGraph, id: string): void {
+  const e = g.edges.find(x => x.id === id);
+  if (e) delete e.bend;
 }
