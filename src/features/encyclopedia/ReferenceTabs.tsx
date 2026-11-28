@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
 import type { ConceptArticle, ConceptCategory, ConceptKind } from '@/domain/encyclopedia/schema';
 import { CATEGORY, KIND_LABEL } from './categories';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';
@@ -289,8 +289,8 @@ function arrangeByYear(markers: TimelineMarker[]): Placed[] {
   return cards.map((m, i) => ({ ...slotOfLane(lane[i]!), x: Math.round(cur.x[i]!), marker: m }));
 }
 
-/** The saved arrangement (src/data/encyclopedia/timelineLayout.json, the same shape as an
- *  Export JSON file, so an export can replace it), keyed by card id. */
+/** The saved arrangement (src/data/encyclopedia/timelineLayout.json: { cards: [{ id, x, y }] },
+ *  x the card's centre and y its top, at zoom 1), keyed by card id. */
 const SAVED_POS = new Map<string, CardPos>(SAVED_LAYOUT.cards.map(c => [c.id, { x: c.x, y: c.y }]));
 
 /** The default layout: cards at their saved positions, each in the row nearest its saved y.
@@ -704,26 +704,6 @@ export function TimelineTab() {
     return () => el.removeEventListener('wheel', onWheel);
   }, [clampPan, zoomAtPoint]);
 
-  // Export the current arrangement (auto + hand-dragged) as JSON for download.
-  const exportJson = useCallback(() => {
-    const cards = placed.map(p => {
-      const pos = overrides[p.marker.id] ?? autoCardPos(p.above, p.row, p.x);
-      return {
-        id: p.marker.id, conceptId: p.marker.conceptId, title: p.marker.title,
-        year: p.marker.year, category: p.marker.category,
-        x: Math.round(pos.x), y: Math.round(pos.y), moved: !!overrides[p.marker.id],
-      };
-    });
-    const payload = { kind: 'org-design-lab/timeline', version: 1, cards };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'timeline-arrangement.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-  }, [placed, overrides]);
-
   return (
     <div className="ref-tl">
       {UNDATED_COUNT > 0 && (
@@ -731,16 +711,13 @@ export function TimelineTab() {
       )}
       <div className="ref-tl-toolbar">
         <TimelineScrubber placed={placed} overrides={overrides} viewLeft={-pan.x / zoom} viewSpan={viewW / zoom} onScrub={scrubTo} />
-        <div className="ref-tl-acts">
-          {hasOverrides && (
+        {hasOverrides && (
+          <div className="ref-tl-acts">
             <button type="button" className="ref-tl-act" onClick={resetLayout} title="Put every card back in its default position">
               <RotateCcw size={14} aria-hidden="true" /> Reset layout
             </button>
-          )}
-          <button type="button" className="ref-tl-act" onClick={exportJson} title="Download this arrangement as JSON">
-            <Download size={14} aria-hidden="true" /> Export JSON
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="ref-tl-viewport">
