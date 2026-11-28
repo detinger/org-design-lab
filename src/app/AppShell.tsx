@@ -150,12 +150,9 @@ export function AppShell() {
   // individual concept pages (/encyclopedia/:id) keep the normal padded layout.
   const onReference = location.pathname === '/encyclopedia';
   const bleed = /^\/studio\/.+/.test(location.pathname) || onReference;
-  // The Studio home and the concept pages keep their padded layout but drop the redundant top toolbar (the sidebar
-  // already names the section; concept pages have the Reference chooser instead).
-  const noTopbar = location.pathname === '/studio' || /^\/encyclopedia\/.+/.test(location.pathname);
 
   return (
-    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}${bleed ? ' bleed' : ''}${noTopbar ? ' no-topbar' : ''}`}>
+    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}${bleed ? ' bleed' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="drawer-backdrop" onClick={closeDrawer} aria-hidden="true" />
       <nav id="main-navigation" className="sidebar" aria-label="Main navigation" inert={isNarrow && !drawer ? true : undefined}>

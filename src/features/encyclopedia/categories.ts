@@ -20,6 +20,20 @@ export const CATEGORY: Record<ConceptCategory, { label: string; tone: string; ic
 
 export const CATEGORY_ORDER = Object.keys(CATEGORY) as ConceptCategory[];
 
+/**
+ * The five streams of thought the Reference is organised into — the timeline map's tracks and the Concepts tab's
+ * filters. Each groups related categories; a stream's chip takes the tone of its first category.
+ */
+export interface Stream { id: string; label: string; categories: ConceptCategory[] }
+export const STREAMS: Stream[] = [
+  { id: 'structure', label: 'Structure & governance', categories: ['classic', 'governance'] },
+  { id: 'people', label: 'People & culture', categories: ['human', 'culture'] },
+  { id: 'systems', label: 'Systems & measurement', categories: ['systems', 'measurement'] },
+  { id: 'design', label: 'Organisation design & strategy', categories: ['org-design', 'strategy'] },
+  { id: 'agile', label: 'Agile, DevOps & AI', categories: ['agile', 'it-operations', 'ai'] },
+];
+export const streamTone = (s: Stream) => CATEGORY[s.categories[0]!].tone;
+
 export const KIND_LABEL: Record<ConceptKind, string> = {
   framework: 'Framework', principle: 'Principle', model: 'Model', theory: 'Theory',
   metric: 'Metric', method: 'Method', person: 'Person', pattern: 'Pattern',

@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import type { ConceptArticle, ConceptCategory } from '@/domain/encyclopedia/schema';
+import type { ConceptArticle } from '@/domain/encyclopedia/schema';
 import { ALL_ARTICLES, searchArticles } from '@/data/encyclopedia/index';
 import { TimelineTab } from './ReferenceTabs';
 import { ReferenceChooser, type ReferenceView } from './ReferenceChooser';
-import { CATEGORY, CATEGORY_ORDER, KIND_LABEL } from './categories';
+import { CATEGORY, KIND_LABEL, STREAMS, streamTone, type Stream } from './categories';
 import '@/styles/pages.css';
 
 function CoreTile({ article }: { article: ConceptArticle }) {
@@ -22,19 +22,18 @@ function CoreTile({ article }: { article: ConceptArticle }) {
   );
 }
 
+const inStream = (s: Stream, a: ConceptArticle) => s.categories.includes(a.category);
+
 function ArticlesTab() {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<ConceptCategory | null>(null);
+  // Filter by stream — the same five the timeline map is drawn in.
+  const [stream, setStream] = useState<Stream | null>(null);
 
-  const availableCategories = useMemo(() => {
-    const cats = new Set(ALL_ARTICLES.map(a => a.category));
-    return CATEGORY_ORDER.filter(c => cats.has(c));
-  }, []);
   const articles = useMemo(() => {
     let results = searchArticles(query);
-    if (category) results = results.filter(a => a.category === category);
+    if (stream) results = results.filter(a => inStream(stream, a));
     return results;
-  }, [query, category]);
+  }, [query, stream]);
 
   return (
     <div className="ref-concepts">
@@ -42,13 +41,14 @@ function ArticlesTab() {
         <Search size={16} aria-hidden="true" />
         <input type="search" placeholder="Search concepts, theories, thinkers…" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search encyclopedia" />
       </div>
-      <div className="ref-chips" role="group" aria-label="Filter by category">
-        <button type="button" className="lrn-chip tone-teal" aria-pressed={category === null} onClick={() => setCategory(null)}>All ({ALL_ARTICLES.length})</button>
-        {availableCategories.map(cat => {
-          const count = ALL_ARTICLES.filter(a => a.category === cat).length;
+      <div className="ref-chips" role="group" aria-label="Filter by stream">
+        <button type="button" className="lrn-chip tone-teal" aria-pressed={stream === null} onClick={() => setStream(null)}>All ({ALL_ARTICLES.length})</button>
+        {STREAMS.map(s => {
+          const count = ALL_ARTICLES.filter(a => inStream(s, a)).length;
+          if (!count) return null;
           return (
-            <button key={cat} type="button" className={`lrn-chip ${CATEGORY[cat].tone}`} aria-pressed={category === cat} onClick={() => setCategory(cat === category ? null : cat)}>
-              {CATEGORY[cat].label} ({count})
+            <button key={s.id} type="button" className={`lrn-chip ${streamTone(s)}`} aria-pressed={stream?.id === s.id} onClick={() => setStream(stream?.id === s.id ? null : s)}>
+              {s.label} ({count})
             </button>
           );
         })}
@@ -56,7 +56,7 @@ function ArticlesTab() {
       <ul className="ref-core">{articles.map(a => <CoreTile key={a.id} article={a} />)}</ul>
       {articles.length === 0 && (
         <div className="ref-empty">
-          No articles matching <strong>“{query}”</strong>{category && <> in <strong>{CATEGORY[category].label}</strong></>}
+          No articles matching <strong>“{query}”</strong>{stream && <> in <strong>{stream.label}</strong></>}
         </div>
       )}
     </div>
@@ -88,7 +88,7 @@ export default function EncyclopediaPage() {
         </div>
       )}
       {activeTab === 'articles' && <ArticlesTab />}
-      {activeTab === 'timeline' && <TimelineTab chooser={chooser} />}
+      {activeTab === 'timeline' && <TimelineTab chooser={chooser} focus={searchParams.get('focus')} />}
     </div>
   );
 }

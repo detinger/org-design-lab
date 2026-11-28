@@ -16,5 +16,6 @@ export function ReferenceChooser({ active, onChange }: { active: ReferenceView; 
   );
 }
 
-/** Where each view lives. */
-export const referenceHref = (view: ReferenceView) => (view === 'timeline' ? '/encyclopedia?tab=timeline' : '/encyclopedia');
+/** Where each view lives. The timeline can open centred on one concept (`focus`, a concept id). */
+export const referenceHref = (view: ReferenceView, focus?: string) =>
+  view === 'timeline' ? `/encyclopedia?tab=timeline${focus ? `&focus=${encodeURIComponent(focus)}` : ''}` : '/encyclopedia';

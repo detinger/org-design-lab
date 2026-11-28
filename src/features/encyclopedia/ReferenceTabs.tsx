@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Link } from 'react-router-dom';
 import { Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
 import type { ConceptArticle, ConceptCategory } from '@/domain/encyclopedia/schema';
-import { CATEGORY } from './categories';
+import { CATEGORY, STREAMS } from './categories';
 import { ALL_ARTICLES, TIMELINE_EVENTS } from '@/data/encyclopedia/index';
 import { deriveOriginYear } from '@/domain/encyclopedia/originYear';
 
@@ -128,14 +128,7 @@ const UNDATED_COUNT = ALL_ARTICLES.length - CONCEPTS.length;
 
 // ─── Streams (the horizontal tracks) ─────────────────────────────────────────
 
-interface Stream { id: string; label: string; categories: ConceptCategory[] }
-const STREAMS: Stream[] = [
-  { id: 'structure', label: 'Structure & governance', categories: ['classic', 'governance'] },
-  { id: 'people', label: 'People & culture', categories: ['human', 'culture'] },
-  { id: 'systems', label: 'Systems & measurement', categories: ['systems', 'measurement'] },
-  { id: 'design', label: 'Organisation design & strategy', categories: ['org-design', 'strategy'] },
-  { id: 'agile', label: 'Agile, DevOps & AI', categories: ['agile', 'it-operations', 'ai'] },
-];
+// The streams (shared with the Concepts tab's filters) and which one each category belongs to.
 const STREAM_OF = new Map<ConceptCategory, number>(STREAMS.flatMap((s, i) => s.categories.map(c => [c, i] as const)));
 
 // ─── Geometry (world px at zoom 1) ───────────────────────────────────────────
@@ -483,11 +476,12 @@ const heightZoom = (vh: number) => clampZoom(vh / CONTENT_H || 1);
 // ─── Drawing ──────────────────────────────────────────────────────────────────
 
 /** The map itself, at zoom 1: frame, title, decade columns, stream tracks, lineage lines and bubbles. */
-function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }: {
+function ConceptMap({ bubbles, lines, labels, dragging, spot, onHover, onBubbleDown }: {
   bubbles: Bubble[];
   lines: Array<[string, string]>;
   labels: Label[];
   dragging: string | null;
+  spot: string | null;
   onHover: (b: Bubble | null) => void;
   onBubbleDown: (b: Bubble, e: React.PointerEvent) => void;
 }) {
@@ -534,7 +528,7 @@ function ConceptMap({ bubbles, lines, labels, dragging, onHover, onBubbleDown }:
           key={b.c.id}
           to={`/encyclopedia/${b.c.id}`}
           draggable={false}
-          className={`ref-map-bubble ${CATEGORY[b.c.category].tone}${b.c.major ? ' is-major' : ''}${dragging === b.c.id ? ' is-dragging' : ''}`}
+          className={`ref-map-bubble ${CATEGORY[b.c.category].tone}${b.c.major ? ' is-major' : ''}${dragging === b.c.id ? ' is-dragging' : ''}${spot === b.c.id ? ' is-spot' : ''}`}
           style={{ left: b.x - b.r, top: b.y - b.r, width: b.r * 2, height: b.r * 2, fontSize: b.fontSize }}
           aria-label={`${b.c.year}: ${b.c.title}${b.c.people ? `, ${b.c.people}` : ''}. ${CATEGORY[b.c.category].label}.`}
           onPointerDown={e => onBubbleDown(b, e)}
@@ -557,7 +551,10 @@ const NO_MOVES: Moves = {};
 /** The map's geometry, as a key: what hand-moved positions are measured against. */
 const GEOMETRY = `${EDGE_PAD}/${TRACK_W}/${CONTENT_H}/${TRACK_GAP}`;
 
-export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
+/** The Timeline tab: the map fills the height; the page's Concepts/Timeline chooser (`chooser`) floats over its
+ *  top-right corner, with Reset layout beside it once a bubble has been moved. Given a concept id (`focus`, e.g.
+ *  when coming from that concept's page), the map opens centred on its bubble and rings it for a moment. */
+export function TimelineTab({ chooser, focus }: { chooser?: React.ReactNode; focus?: string | null }) {
   const base = useMemo(getMap, []);
   const lines = base.lines;
   // Bubbles moved by hand (centres, map coords), by concept id; empty = the default arrangement.
@@ -567,6 +564,13 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
   const moved = movedState.geometry === GEOMETRY ? movedState.at : NO_MOVES;
   const setMoved = useCallback((next: (m: Moves) => Moves) => setMovedState(s => ({ geometry: GEOMETRY, at: next(s.geometry === GEOMETRY ? s.at : NO_MOVES) })), []);
   const [dragging, setDragging] = useState<string | null>(null);
+  // The concept the map opened on, ringed for a few seconds so it is easy to spot.
+  const [spot, setSpot] = useState<string | null>(focus && base.bubbles.some(b => b.c.id === focus) ? focus : null);
+  useEffect(() => {
+    if (!spot) return;
+    const t = window.setTimeout(() => setSpot(null), 4200);
+    return () => window.clearTimeout(t);
+  }, [spot]);
   const bubbles = useMemo(
     () => base.bubbles.map(b => (moved[b.c.id] ? { ...b, ...moved[b.c.id] } : b)),
     [base, moved],
@@ -700,15 +704,20 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
 
   // The map always fills the window's height: it opens fitted, and re-fits whenever the height changes (keeping
   // the same part of the map at the left edge).
+  // On the first fit, a focused concept is brought to the middle of the view.
   const didFit = useRef(false);
   useEffect(() => {
     if (!trackHeight) return;
     const z = heightZoom(trackHeight);
-    const worldLeft = didFit.current ? -panRef.current.x / zoomRef.current : 0;
+    let worldLeft = didFit.current ? -panRef.current.x / zoomRef.current : 0;
+    if (!didFit.current && focus) {
+      const b = base.bubbles.find(x => x.c.id === focus);
+      if (b) worldLeft = b.x - (viewportRef.current?.clientWidth ?? 0) / z / 2;
+    }
     didFit.current = true;
     setZoom(z);
     setPan(clampPan(-worldLeft * z, 0, z));
-  }, [trackHeight, clampPan]);
+  }, [trackHeight, clampPan, focus, base]);
 
   // Keep the pan valid when the band resizes or the zoom changes elsewhere.
   useEffect(() => { setPan(p => clampPan(p.x, p.y, zoomRef.current)); }, [trackHeight, zoom, clampPan]);
@@ -775,7 +784,7 @@ export function TimelineTab({ chooser }: { chooser?: React.ReactNode }) {
             className="ref-tl-scale"
             style={{ width: TRACK_W, height: CONTENT_H, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: 'top left' }}
           >
-            <ConceptMap bubbles={bubbles} lines={lines} labels={labels} dragging={dragging} onHover={b => { if (!drag.current) setHover(b); }} onBubbleDown={onBubbleDown} />
+            <ConceptMap bubbles={bubbles} lines={lines} labels={labels} dragging={dragging} spot={spot} onHover={b => { if (!drag.current) setHover(b); }} onBubbleDown={onBubbleDown} />
           </div>
           {hover && tip && (
             <div className={`ref-map-tip${tip.below ? ' is-below' : ''}`} style={{ left: tip.left, top: tip.below ? tip.bottom : tip.top }} role="tooltip">

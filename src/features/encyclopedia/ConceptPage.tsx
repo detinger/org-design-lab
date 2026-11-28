@@ -35,9 +35,10 @@ export default function ConceptPage() {
   const { conceptId } = useParams<{ conceptId: string }>();
   const navigate = useNavigate();
   // The Concepts / Timeline chooser at the top right, as on the Reference page itself (a concept belongs to Concepts).
+  // Timeline opens the map centred on this concept.
   const chooser = (
     <div className="ref-chooser-row">
-      <ReferenceChooser active="articles" onChange={view => navigate(referenceHref(view))} />
+      <ReferenceChooser active="articles" onChange={view => navigate(referenceHref(view, article ? article.id : undefined))} />
     </div>
   );
   const article = conceptId ? getArticle(conceptId) : undefined;

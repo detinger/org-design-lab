@@ -292,7 +292,8 @@ function Workspace({ doc }: { doc: GraphDoc }) {
             onNodesChange={c => setNodes(ns => c.applyTo(ns))}
             onNodeClick={(_, n) => selectNode(n.id)}
             onEdgeClick={(_, e) => selectEdge(e.id)}
-            onPaneClick={() => { setSelNode(null); setSelEdge(null); setDescribe(null); }}
+            // A click on empty canvas clears the selection and closes the inspector (selecting something reopens it).
+            onPaneClick={() => { setSelNode(null); setSelEdge(null); setDescribe(null); setSideOpen(false); }}
             onNodeDragStart={(_, n) => onDragStart(n)}
             onNodeDrag={(_, n) => onDrag(n)}
             onNodeDragStop={(_, __, dragged) => commitDrag(dragged)}

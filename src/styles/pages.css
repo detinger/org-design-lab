@@ -264,6 +264,15 @@
 }
 .ref-map-bubble:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .ref-tl-pane[data-grabbing] .ref-map-bubble { cursor: grabbing; }
+/* The concept the map opened on (from its page): a ring in its tone pulses a few times. */
+.ref-map-bubble.is-spot { z-index: 3; animation: ref-map-spot 1.4s ease-out 3; }
+@keyframes ref-map-spot {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 70%, transparent), var(--shadow); }
+  100% { box-shadow: 0 0 0 26px color-mix(in srgb, var(--tone) 0%, transparent), var(--shadow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref-map-bubble.is-spot { animation: none; box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 55%, transparent); }
+}
 .ref-map-bubble.is-dragging { z-index: 4; transform: scale(1.08); box-shadow: var(--shadow-lg); transition: none; }
 
 /* Author labels beside the bubbles: the people in bold, their key work in italics beneath. */
