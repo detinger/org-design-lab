@@ -101,6 +101,14 @@
 .mobile-only { display: none !important; }
 
 main.content { padding: 28px 32px 48px; min-width: 0; flex: 1; }
+/* Full-bleed mode: the Studio editor owns the whole content area with no page padding. */
+main.content.content--bleed { padding: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+/* On the desktop editor the sidebar is always visible, so the top toolbar (section title) is redundant:
+   hide it and give its height back to the canvas. Below this the toolbar stays — it holds the drawer's Menu button. */
+@media (min-width: 1001px) {
+  .shell.bleed .toolbar { display: none; }
+  .shell.bleed .st-editor { height: 100vh; }
+}
 .page { max-width: 1080px; margin: 0 auto; }
 .page.wide { max-width: none; }
 .page-head { margin-bottom: 20px; }

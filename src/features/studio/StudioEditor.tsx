@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ReactFlowProvider } from '@xyflow/react';
-import { ArrowLeft, Copy, Download, Eye, EyeOff, ListTree, Network, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Copy, Download, Eye, EyeOff, ListTree, Network, PanelRightClose, PanelRightOpen, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import type { StudioDoc } from '@/domain/studio/model';
@@ -37,6 +37,8 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
   const [activeFinding, setActiveFinding] = useState<Finding | null>(null);
   const [showDependencies, setShowDependencies] = useState(true);
   const [outline, setOutline] = useState(false);
+  const [sideOpen, setSideOpen] = useState(false);
+  const [sideWidth, setSideWidth] = useState(340);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [compare, setCompare] = useState({ a: doc.scenarios[0]!.id, b: doc.scenarios[1]?.id ?? doc.scenarios[0]!.id });
@@ -75,6 +77,24 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
 
   const change = useCallback((fn: Parameters<typeof edit>[2]) => edit(doc.id, scenario.id, fn), [edit, doc.id, scenario.id]);
 
+  // Drag the divider to resize the inspector (it sits on the right, so dragging left widens it).
+  const startResize = useCallback((e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = sideWidth;
+    const onMove = (ev: PointerEvent) => setSideWidth(Math.min(560, Math.max(260, startW + (startX - ev.clientX))));
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  }, [sideWidth]);
+
   const actions: InspectorActions = useMemo(() => ({
     updateUnit: (id, patch) => change(s => ops.updateUnit(s, id, patch)),
     moveUnit: (id, parentId) => {
@@ -95,7 +115,7 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
     },
     updateDependency: (id, patch) => change(s => ops.updateDependency(s, id, patch)),
     removeDependency: id => change(s => ops.removeDependency(s, id)),
-    select: s => { setSelection(s); setPanel('selected'); },
+    select: s => { setSelection(s); setPanel('selected'); if (s) setSideOpen(true); },
   }), [change, scenario]);
 
   const duplicate = () => {
@@ -179,6 +199,9 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
                 <li><span className="st-legend-line kind-service" />uses as a service</li>
                 <li><span className="st-legend-line kind-collaboration" />collaborates</li>
               </ul>
+              <Button size="sm" variant={sideOpen ? 'selected' : 'ghost'} aria-pressed={sideOpen} onClick={() => setSideOpen(v => !v)} title={sideOpen ? 'Hide panel' : 'Show panel'}>
+                {sideOpen ? <PanelRightClose size={14} aria-hidden="true" /> : <PanelRightOpen size={14} aria-hidden="true" />}Panel
+              </Button>
             </div>
             {outline ? (
               <div className="st-outline-wrap"><Outline scenario={scenario} selection={selection} onSelect={actions.select} /></div>
@@ -187,7 +210,7 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
                 <OrgChart
                   scenario={scenario}
                   selection={selection}
-                  onSelect={s => { setSelection(s); if (s) setPanel('selected'); }}
+                  onSelect={s => { setSelection(s); if (s) { setPanel('selected'); setSideOpen(true); } }}
                   onMove={actions.moveUnit}
                   onConnect={(from, to) => actions.addDependency(from, to, 'waits-for')}
                   onRefuse={setNotice}
@@ -198,15 +221,23 @@ export function StudioEditor({ doc }: { doc: StudioDoc }) {
               </ReactFlowProvider>
             )}
           </div>
-          <aside className="st-side" aria-label="Inspector">
-            <div className="dgm-view-toggle st-side-tabs" role="group" aria-label="Panel">
-              <button type="button" aria-pressed={panel === 'selected'} onClick={() => setPanel('selected')}>Selected</button>
-              <button type="button" aria-pressed={panel === 'insights'} onClick={() => setPanel('insights')}>Insights{list.length ? ` (${list.length})` : ''}</button>
-            </div>
-            {panel === 'selected'
-              ? <Inspector scenario={scenario} selection={selection} actions={actions} />
-              : <InsightsPanel findings={list} active={activeFinding?.id ?? null} onActivate={setActiveFinding} />}
-          </aside>
+          {sideOpen && (
+            <>
+              <div className="st-resizer" role="separator" aria-orientation="vertical" aria-label="Resize panel" onPointerDown={startResize} />
+              <aside className="st-side" aria-label="Inspector" style={{ width: sideWidth }}>
+                <div className="st-side-head">
+                  <div className="dgm-view-toggle st-side-tabs" role="group" aria-label="Panel">
+                    <button type="button" aria-pressed={panel === 'selected'} onClick={() => setPanel('selected')}>Selected</button>
+                    <button type="button" aria-pressed={panel === 'insights'} onClick={() => setPanel('insights')}>Insights{list.length ? ` (${list.length})` : ''}</button>
+                  </div>
+                  <Button size="sm" variant="ghost" aria-label="Hide panel" title="Hide panel" onClick={() => setSideOpen(false)}><PanelRightClose size={15} aria-hidden="true" /></Button>
+                </div>
+                {panel === 'selected'
+                  ? <Inspector scenario={scenario} selection={selection} actions={actions} />
+                  : <InsightsPanel findings={list} active={activeFinding?.id ?? null} onActivate={setActiveFinding} />}
+              </aside>
+            </>
+          )}
         </div>
       )}
 

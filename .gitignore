@@ -9,6 +9,9 @@ coverage/
 
 /TEMP
 
+# Reference-only source (used to pull files/logic, not part of this project)
+/ModSimCompass
+
 # Playwright
 /test-results
 /playwright-report

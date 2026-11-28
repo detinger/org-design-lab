@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Columns3, ExternalLink, Play, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Play, Trophy } from 'lucide-react';
 import { Callout } from '@/components/ui/Callout';
 import { getArticle, getRelatedArticles } from '@/data/encyclopedia/index';
 import { getPathForLesson, getQuizLessonsForConcept, LESSON_BY_ID } from '@/data/learning/paths';
@@ -55,7 +55,6 @@ export default function ConceptPage() {
     .filter(l => l !== undefined)
     .map(lesson => ({ lesson, path: getPathForLesson(lesson.id) }))
     .filter(x => x.path !== undefined);
-  const compareIds = [article.id, ...related.slice(0, 2).map(r => r.id)];
   const challenges = CHALLENGES.filter(c => c.expectedConceptIds.includes(article.id));
 
   return (
@@ -89,9 +88,6 @@ export default function ConceptPage() {
             {quizLessons.map(({ lesson, path }) => (
               <TryIt key={lesson.id} to={`/learn/${path!.id}/${lesson.id}`} label={`Lesson & quiz · ${lesson.durationMinutes} min`} title={`Lesson & quiz: ${lesson.title}`} icon={BookOpen} tone="tone-blue" />
             ))}
-            {related.length > 0 && (
-              <TryIt to={`/encyclopedia?tab=compare&ids=${compareIds.join(',')}`} label={[article, ...related.slice(0, 2)].map(a => a.title).join(' · ')} title="Compare with related concepts" icon={Columns3} tone="tone-teal" />
-            )}
             {challenges.map(c => (
               <TryIt key={c.id} to={`/challenges/${c.id}`} label={`Practice · ${c.difficulty}`} title={`Challenge ${c.code}: ${c.title}`} icon={Trophy} tone="tone-orange" />
             ))}

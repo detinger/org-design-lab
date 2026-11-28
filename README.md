@@ -4,8 +4,8 @@ Org Design Lab is a local-first learning application about how IT organisations 
 
 - **Learn** — four learning paths (Foundations, Modern toolkits, Systems/Culture/Change, Flow/Governance/AI), 22 hand-written lessons with checked quizzes and locally saved progress. Lessons embed interactive figures inline: span of control, structure gallery, Schein iceberg, Westrum comparison, a deterministic Bottleneck Explorer (Theory of Constraints and AI bottleneck migration), and two step-by-step diagrams — how one change travels through component teams versus a stream-aligned team, and the Team Topologies team types and interaction modes. Every figure has an “As text” equivalent.
 - **Cases** — six fictional IT organisations as read-and-decide studies: a brief with the current organisation as a table, 3–4 decisions where every option gets a verdict (strong / defensible / weak) and reasoned feedback, and a debrief that states what the analysis cannot tell you.
-- **Studio** — model today's organisation and one or more proposals (groups, teams, roles, accountabilities, dependencies). Drag a unit onto another to change who it reports to; drag between units to record who waits for whom. An accountability matrix shows gaps and overlaps, findings update as you edit and link to the concept behind them, and the compare view charts the structural measures and produces a change plan (Markdown). Any case opens in Studio as “today”; designs can be downloaded and imported as JSON.
-- **Reference** — 82 encyclopedia entries with primary sources, limits and misconceptions; 12 core concepts surfaced first; historical timeline; concept graph; side-by-side comparison.
+- **Studio** — a free-form canvas for organisation design. Drag primitives from a palette grouped into four families — generic units (Enterprise, Division, Function, Team, Role, Person), Team Topologies, unFIX (bases, crews, turfs, roles) and matrix/project/flat patterns — onto a React Flow canvas and connect them. A rule system picks the most sensible connector for each link (reporting line, dotted/matrix line, X-as-a-Service, facilitating, collaboration, value flow), tweakable in the inspector; connectors float to the shortest path and lane apart when a pair is joined both ways. Container primitives (Base, Division, Platform, Circle, swimlanes…) are resizable zones that carry the nodes inside them. Every primitive explains, in the canvas and the inspector, what it is, when to use it and what to connect to. Start from a blank canvas or an archetype (functional, matrix, Team Topologies, unFIX, flat); designs are saved in the browser and download as SVG, PDF or JSON.
+- **Reference** — 82 encyclopedia entries with primary sources, limits and misconceptions; 12 core concepts surfaced first; and a horizontal, full-window historical timeline.
 
 Fourteen practice exercises (scenario, matching and reflection) are linked from Learn. The application is static and works without an account, backend, API key or AI service; progress, Studio designs and exercise attempts are stored in the browser.
 
@@ -17,7 +17,7 @@ See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for status 
 
 - React 19, TypeScript, Vite, and React Router
 - Zustand (persisted progress and Studio designs) and IndexedDB (`idb`) for exercise attempts
-- React Flow for the Studio canvas; elkjs (build time only) for figure layouts; Cytoscape for the Reference concept graph
+- React Flow for the Studio canvas; elkjs (build time only) for figure layouts
 - MiniSearch for encyclopedia search
 - Vitest and Playwright for unit and browser coverage
 
@@ -83,7 +83,7 @@ The smoke script checks health and that deep links into each section (a lesson p
 
 ## Project map
 
-- `src/domain/` — encyclopedia, case and exercise contracts and graders; `studio/` holds the Studio model, edits, insights, scenario diff and layout (pure, tested)
+- `src/domain/` — encyclopedia, case and exercise contracts and graders; `studio/` holds the Studio graph model, primitive taxonomy, connection rules and archetype starters (pure, tested)
 - `src/data/` — lessons, encyclopedia entries, cases, exercises and the figure registry
 - `src/features/` — route-level UI for home, learning, cases, studio, reference (encyclopedia), exercises and visualizations
 - `src/ui/figure/` — figure card, walkthrough, charts and build-time graph layouts (ported from ModSimCompass)

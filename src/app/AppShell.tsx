@@ -44,8 +44,6 @@ const SECTIONS: Section[] = [
     links: [
       { to: '/encyclopedia', label: 'Articles' },
       { to: '/encyclopedia?tab=timeline', label: 'Timeline' },
-      { to: '/encyclopedia?tab=graph', label: 'Concept graph' },
-      { to: '/encyclopedia?tab=compare', label: 'Compare' },
     ],
   },
 ];
@@ -157,9 +155,14 @@ export function AppShell() {
   });
   const closeDrawer = () => { if (drawer) { setDrawer(false); menuBtn.current?.focus(); } };
   const title = location.pathname === '/' ? 'Home' : TITLES.find(([p]) => under(location.pathname, p))?.[1] ?? 'Org Design Lab';
+  // The Studio editor (a single design) fills the viewport edge-to-edge; its home keeps the padded layout.
+  // The Reference Timeline also goes full-bleed so its horizontal track can span the whole window.
+  const onTimeline = location.pathname === '/encyclopedia'
+    && new URLSearchParams(location.search).get('tab') === 'timeline';
+  const bleed = /^\/studio\/.+/.test(location.pathname) || onTimeline;
 
   return (
-    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
+    <div className={`shell${collapsed && !isNarrow ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}${bleed ? ' bleed' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="drawer-backdrop" onClick={closeDrawer} aria-hidden="true" />
       <nav id="main-navigation" className="sidebar" aria-label="Main navigation" inert={isNarrow && !drawer ? true : undefined}>
@@ -200,7 +203,7 @@ export function AppShell() {
           <span className="toolbar-title">{title}</span>
           <span className="spacer" />
         </header>
-        <main id="main-content" className="content" tabIndex={-1}>
+        <main id="main-content" className={`content${bleed ? ' content--bleed' : ''}`} tabIndex={-1}>
           <Outlet />
         </main>
       </div>

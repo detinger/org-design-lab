@@ -1,0 +1,127 @@
+/* Org Studio canvas — palette, nodes and canvas chrome. Layout classes (st-editor, st-workspace, st-canvas,
+   st-side, st-resizer) are shared with studio.css; this file owns the free-graph primitives. */
+
+/* ── Palette (in the left pane: stacked groups, chips wrap) ─ */
+.og-palette { display: flex; flex-direction: column; gap: 14px; padding: 8px 12px 16px; }
+.og-pal-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.og-pal-title { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.og-pal-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.og-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 4px; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--og-c) 45%, var(--border)); background: var(--bg-elevated); color: var(--text);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: grab; white-space: nowrap; transition: background 140ms, border-color 140ms;
+}
+.og-chip:hover { background: var(--og-s); border-color: var(--og-c); }
+.og-chip.is-active { background: var(--og-s); border-color: var(--og-c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--og-c) 40%, transparent); }
+.og-chip:active { cursor: grabbing; }
+.og-chip:focus-visible { outline: 2px solid var(--focus-ring, var(--primary)); outline-offset: 2px; }
+.og-chip-badge { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--og-s); color: var(--og-c); }
+
+/* ── Nodes ───────────────────────────────────────── */
+.og-node {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 8px 12px;
+  border: 2px solid var(--og-c); border-radius: 10px; background: var(--bg-elevated); color: var(--text);
+  box-shadow: var(--shadow-sm); transition: box-shadow .15s, border-color .15s;
+}
+.og-node.is-selected { box-shadow: 0 0 0 3px color-mix(in srgb, var(--og-c) 45%, transparent); }
+.og-node-hd { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+/* Container primitives: large translucent zones that leaves sit on top of. The label floats in a small chip
+   at the top-left so it stays readable over whatever is dropped inside. */
+.og-node.og-container { padding: 8px; background: color-mix(in srgb, var(--og-s) 50%, transparent); box-shadow: none; align-items: flex-start; justify-content: flex-start; }
+.og-node.og-container .og-node-hd { align-self: flex-start; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--bg-elevated) 86%, transparent); }
+.og-node.og-container.is-selected { box-shadow: 0 0 0 2px color-mix(in srgb, var(--og-c) 50%, transparent); }
+
+/* NodeResizer handles, in the container's tone. */
+.og-resize-line { border-color: color-mix(in srgb, var(--og-c) 55%, transparent) !important; }
+.og-resize-handle { width: 9px !important; height: 9px !important; border-radius: 2px !important; background: var(--bg-elevated) !important; border: 2px solid var(--og-c) !important; }
+.og-node-kind { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--og-c); }
+.og-node-badge { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--og-s); color: var(--og-c); }
+.og-node-name { font-size: 14px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.og-node-ph { color: var(--text-muted); font-weight: 500; }
+.og-node-edit { width: 100%; resize: none; overflow: hidden; font: inherit; font-size: 14px; font-weight: 650; line-height: 1.2; color: var(--text); background: var(--bg-subtle); border: 1px solid var(--og-c); border-radius: var(--radius-sm); padding: 2px 4px; }
+.og-node-edit:focus { outline: none; }
+
+/* Shapes: kept rectangular so the connection handles stay on the edges. */
+.og-node.shape-box { border-radius: 8px; }
+.og-node.shape-round { border-radius: 16px; }
+.og-node.shape-pill { border-radius: 999px; padding-left: 16px; padding-right: 16px; }
+.og-node.shape-circle { border-radius: 999px; padding-left: 18px; padding-right: 18px; text-align: left; }
+.og-node.shape-hex { border-radius: 3px; border-style: double; border-width: 4px; }
+.og-node.shape-dashed { border-radius: 12px; border-style: dashed; }
+.og-node.shape-folder { border-radius: 10px; box-shadow: inset 0 4px 0 color-mix(in srgb, var(--og-c) 55%, transparent), var(--shadow-sm); }
+.og-node.shape-frame { border-radius: 14px; border-style: dashed; background: color-mix(in srgb, var(--og-s) 60%, var(--bg-elevated)); min-height: 84px; }
+
+/* Connection knobs on all four sides; shown on hover or when selected. Drag from any one to link. */
+.og-port { width: 10px !important; height: 10px !important; background: var(--bg-elevated) !important; border: 2px solid var(--og-c) !important; opacity: 0; transition: opacity .15s; }
+.og-node:hover .og-port, .og-node.is-selected .og-port, .react-flow__node:focus-visible .og-port { opacity: 1; }
+.react-flow.connecting .og-port { opacity: 1; }
+
+.og-edge-label { position: absolute; padding: 0 4px; background: transparent; border: 0; font-size: 11px; font-weight: 600; color: var(--text-muted); pointer-events: none; white-space: nowrap; }
+
+/* Primitive description card: shown on the canvas when a palette chip is clicked (it does not add).
+   Wide and short — the two guidance columns keep the height down. */
+.og-describe { position: relative; width: min(620px, 72vw); max-height: 60vh; overflow: auto; padding: 14px 16px; border: 1px solid var(--border); border-top: 3px solid var(--og-c); border-radius: var(--radius); background: var(--bg-elevated); box-shadow: var(--shadow-lg); }
+.og-describe-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; padding: 2px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.og-describe-x:hover { background: var(--bg-hover); color: var(--text); }
+.og-describe-head { display: flex; align-items: center; gap: 10px; padding-right: 24px; }
+.og-describe-badge { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--og-s); color: var(--og-c); }
+.og-describe-title { display: flex; flex-direction: column; min-width: 0; }
+.og-describe-title strong { font-size: 16px; font-weight: 650; }
+.og-describe-fam { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--og-c); }
+.og-describe-about { margin: 8px 0 0; font-size: 13.5px; color: var(--text); line-height: 1.5; }
+.og-describe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 10px; }
+.og-describe-grid p { margin: 2px 0 0; font-size: 12.5px; color: var(--text); line-height: 1.45; }
+.og-describe-k { font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--og-c); }
+.og-describe-tip { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+@media (max-width: 720px) { .og-describe-grid { grid-template-columns: 1fr; } }
+
+/* ── Canvas chrome ───────────────────────────────── */
+.st-canvas .react-flow { flex: 1; }
+.st-canvas .react-flow__background { background: var(--canvas-bg, var(--bg-subtle)); }
+.st-canvas .react-flow__background pattern circle { fill: var(--border-strong); }
+.react-flow__edge-textbg { fill: var(--bg-elevated); }
+.react-flow__edge-text { fill: var(--text-muted); font-size: 11px; }
+
+.og-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--bg-elevated); border: 1.5px dashed var(--border-strong); color: var(--text-muted); font-size: 14px; white-space: nowrap; box-shadow: var(--shadow-sm); }
+
+.og-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; max-width: calc(100% - 90px); padding: 6px 12px; background: color-mix(in srgb, var(--bg-elevated) 92%, transparent); border: 1px solid var(--border); border-radius: 999px; font-size: 10.5px; color: var(--text-muted); box-shadow: var(--shadow-sm); }
+.og-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.og-legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; } /* colour from inline style */
+
+.og-link-kind { display: flex; align-items: center; background: color-mix(in srgb, var(--bg-elevated) 92%, transparent); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
+.og-link-kind label { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.og-link-kind select { font: inherit; font-size: 12px; color: var(--text); background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px 6px; }
+
+.og-zoom { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
+.og-zoom button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text); cursor: pointer; }
+.og-zoom button + button { border-top: 1px solid var(--border); }
+.og-zoom button:hover { background: var(--bg-hover); }
+.og-zoom button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); }
+
+/* A collapsed pane is a thin full-height rail with its reopen button at the top. */
+.st-rail { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; padding-top: 8px; background: var(--bg-elevated); border-top: 1px solid var(--border); }
+.st-rail-left { border-right: 1px solid var(--border); }
+.st-rail-right { border-left: 1px solid var(--border); }
+.st-rail-btn { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-muted); cursor: pointer; }
+.st-rail-btn:hover { background: var(--bg-hover); border-color: var(--primary); color: var(--text); }
+
+/* The primitive guide at the bottom of the node inspector. */
+.st-guide { margin-top: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 6px; }
+.st-guide-h { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text); }
+.st-guide-about { margin: 0; font-size: 12.5px; color: var(--text); line-height: 1.5; }
+.st-guide-k { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.st-guide p { margin: 1px 0 0; font-size: 12px; color: var(--text); line-height: 1.45; }
+
+/* The SVG/PDF/JSON export group in the editor header. */
+.st-export { display: inline-flex; align-items: center; gap: 1px; padding-left: 4px; color: var(--text-muted); }
+.st-export button { padding-left: 7px; padding-right: 7px; }
+
+/* The connection-rule hint in the inspector. */
+.st-suggest { display: flex; gap: 6px; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--radius-sm); background: var(--primary-soft); font-size: 12px; color: var(--text); line-height: 1.45; }
+.st-suggest svg { flex: none; margin-top: 2px; color: var(--primary); }
+
+@media (max-width: 1000px) {
+  .og-palette { overflow-x: auto; }
+  .og-link-kind, .og-legend { display: none; }
+}

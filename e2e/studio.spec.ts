@@ -1,114 +1,85 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const SHOTS = process.env.STUDIO_SHOTS;
 
-test('studio: template → edit a proposal → accountabilities → compare with a change plan', async ({ page }) => {
+/** Drag a palette chip onto the canvas (native HTML5 drag-and-drop), the only way to add a node. */
+async function dragPrimitive(page: Page, chipName: string) {
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByRole('button', { name: chipName, exact: true }).first().dispatchEvent('dragstart', { dataTransfer: dt });
+  const canvas = page.locator('.st-canvas');
+  const box = (await canvas.boundingBox())!;
+  const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  await canvas.dispatchEvent('dragover', { dataTransfer: dt, ...at });
+  await canvas.dispatchEvent('drop', { dataTransfer: dt, ...at });
+}
+
+test('studio: start an archetype, add a primitive from the palette, edit and delete it', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto('/studio');
   await expect(page.getByRole('heading', { level: 1, name: 'Studio' })).toBeVisible();
-  await page.getByRole('button', { name: /Functional IT department/ }).click();
+
+  // Open the Team Topologies worked example
+  await page.getByRole('button', { name: /Team Topologies/ }).first().click();
   await expect(page).toHaveURL(/\/studio\/design-/);
+  await expect(page.locator('.og-node')).toHaveCount(6);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-canvas.png` });
 
-  // Opens on the proposal, with the chart drawn and findings counted
-  await expect(page.getByRole('tab', { name: 'Proposed' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.react-flow__node')).toHaveCount(12);
-  await expect(page.getByRole('button', { name: /Insights \(\d+\)/ })).toBeVisible();
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-chart.png` });
+  // The palette carries all four families of primitives
+  await expect(page.locator('.og-pal-group')).toHaveCount(4);
+  await expect(page.locator('.og-chip')).toHaveCount(27);
 
-  // A finding highlights its units
-  await page.getByRole('button', { name: /Insights/ }).click();
-  await page.getByRole('button', { name: /Work can queue 4 times in a row/ }).click();
-  await expect(page.locator('.st-node.is-hi')).toHaveCount(5);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-insight.png` });
+  // Clicking a chip describes it — it does NOT add a node
+  await page.getByRole('button', { name: 'Capability Crew', exact: true }).first().click();
+  await expect(page.locator('.og-describe')).toContainText('Capability Crew');
+  await expect(page.locator('.og-node')).toHaveCount(6);
 
-  // Edit through the outline + inspector (the keyboard path)
-  await page.getByRole('button', { name: 'Outline' }).click();
-  await page.getByRole('button', { name: /^Development/ }).click();
-  await page.getByLabel('Team type (optional)').selectOption('stream-aligned');
-  await page.getByLabel('Name', { exact: true }).fill('Product Team');
-  await page.getByLabel('Name', { exact: true }).press('Enter');
-  await expect(page.getByRole('button', { name: /^Product Team/ })).toBeVisible();
+  // Dragging a chip onto the canvas adds it; the inspector opens on it
+  await dragPrimitive(page, 'Capability Crew');
+  await expect(page.locator('.og-node')).toHaveCount(7);
+  await expect(page.getByRole('complementary', { name: 'Inspector' })).toBeVisible();
 
-  // Remove the wait for Testing and move Testing into Infrastructure
-  await page.getByRole('button', { name: /Waits for Testing/ }).click();
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
-  await page.getByRole('button', { name: /^Testing/ }).click();
-  await page.getByLabel('Reports to').selectOption({ label: 'Infrastructure & Operations' });
+  // Name it through the inspector
+  await page.getByLabel('Name', { exact: true }).fill('Insights crew');
+  await expect(page.getByText('Insights crew').first()).toBeVisible();
 
-  // Undo and redo work on the last edit
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByLabel('Reports to')).toHaveValue('apps');
-  await page.getByRole('button', { name: 'Redo' }).click();
-  await expect(page.getByLabel('Reports to')).toHaveValue('infra');
+  // Delete it; back to six nodes
+  await page.getByRole('button', { name: /Delete node/ }).click();
+  await expect(page.locator('.og-node')).toHaveCount(6);
 
-  // Accountabilities: close a gap
-  await page.getByRole('button', { name: 'Accountabilities' }).click();
-  await expect(page.getByText('No owner').first()).toBeVisible();
-  await page.getByLabel('Service Desk is accountable for User satisfaction with IT').check();
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-accountabilities.png` });
-
-  // Compare: measures, findings and the change plan reflect exactly those edits
-  await page.getByRole('button', { name: 'Compare' }).click();
-  const plan = page.locator('.st-compare');
-  await expect(plan).toContainText('“Product Team”: renamed from “Development”; type none → Stream-aligned.');
-  await expect(plan).toContainText('“Testing” moves from Applications to Infrastructure & Operations.');
-  await expect(plan).toContainText('“User satisfaction with IT”: nobody → Service Desk.');
-  await expect(plan).toContainText('Product Team no longer waits for Testing.');
-  await expect(page.getByRole('img', { name: /Structural measures, Current versus Proposed/ })).toBeVisible();
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/studio-compare.png`, fullPage: true });
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Change plan/ }).click();
-  expect((await download).suggestedFilename()).toBe('functional-it-department-change-plan.md');
-
-  // Survives a reload (saved locally)
-  await page.reload();
-  await page.getByRole('button', { name: 'Compare' }).click();
-  await expect(page.locator('.st-compare')).toContainText('Product Team no longer waits for Testing.');
   expect(errors).toEqual([]);
 });
 
-test('studio: drag a unit onto another to change its reporting line; drag between units to add a dependency', async ({ page }) => {
+test('studio: undo and redo, and the design survives a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/studio');
-  await page.getByRole('button', { name: /Founder-led start-up/ }).click();
-  const node = (name: string) => page.locator('.react-flow__node', { hasText: name });
-  await expect(node('Customer Support')).toBeVisible();
+  await page.getByRole('button', { name: /Functional/ }).first().click();
+  await expect(page).toHaveURL(/\/studio\/design-/);
+  const before = await page.locator('.og-node').count();
 
-  // Customer Support moves under the CTO by dropping it on the CTO card
-  const from = await node('Customer Support').boundingBox();
-  const to = await node('CTO (founder)').boundingBox();
-  await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, { steps: 12 });
-  await page.mouse.up();
-  await node('Customer Support').click();
-  await expect(page.getByLabel('Reports to')).toHaveValue('cto');
+  await dragPrimitive(page, 'Person');
+  await expect(page.locator('.og-node')).toHaveCount(before + 1);
 
-  // Dragging from the knob on Frontend to Customer Support records a wait
-  await node('Frontend').hover();
-  const knob = node('Frontend').locator('.st-knob');
-  const kb = await knob.boundingBox();
-  const target = await node('Customer Support').boundingBox();
-  await page.mouse.move(kb!.x + kb!.width / 2, kb!.y + kb!.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(target!.x + 20, target!.y + target!.height / 2, { steps: 12 });
-  await page.mouse.up();
-  await node('Frontend').click();
-  await expect(page.getByRole('button', { name: /Waits for Customer Support/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.og-node')).toHaveCount(before);
+  await page.getByRole('button', { name: 'Redo' }).click();
+  await expect(page.locator('.og-node')).toHaveCount(before + 1);
+
+  // Saved locally: the extra node is still there after a reload
+  await page.reload();
+  await expect(page.locator('.og-node')).toHaveCount(before + 1);
 });
 
-test('studio: a case opens as today’s organisation with its waits', async ({ page }) => {
+test('studio: a case opens as a seeded design, reused on a second visit', async ({ page }) => {
   await page.goto('/cases/campus-it');
   await page.getByRole('link', { name: 'Open this organisation in Studio' }).click();
   await expect(page).toHaveURL(/\/studio\/design-/);
-  await expect(page.getByRole('link', { name: /Case: Campus IT Service Desk/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Outline' }).click();
-  await expect(page.getByRole('button', { name: /^Tier 1 Service Desk.*waits for Tier 2 Application Support/ })).toBeVisible();
-  // Opening the same case again reuses the design instead of making a copy
+  await expect(page.locator('.og-node').first()).toBeVisible();
   const url = page.url();
+
+  // Opening the same case again reuses the design instead of making a copy
   await page.goto('/studio?case=campus-it');
   await expect(page).toHaveURL(url);
 });

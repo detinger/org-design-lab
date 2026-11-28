@@ -5,8 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { TabList } from '@/components/ui/TabList';
 import type { ConceptArticle, ConceptCategory } from '@/domain/encyclopedia/schema';
 import { ALL_ARTICLES, searchArticles } from '@/data/encyclopedia/index';
-import ConceptGraph from './ConceptGraph';
-import { CompareTab, TimelineTab } from './ReferenceTabs';
+import { TimelineTab } from './ReferenceTabs';
 import { CATEGORY, CATEGORY_ORDER, EVIDENCE, KIND_LABEL } from './categories';
 import '@/styles/pages.css';
 
@@ -20,8 +19,6 @@ const CORE_CONCEPT_IDS = [
 const TABS = [
   { id: 'articles', label: 'Articles' },
   { id: 'timeline', label: 'Timeline' },
-  { id: 'graph', label: 'Concept graph' },
-  { id: 'compare', label: 'Compare' },
 ];
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -114,23 +111,23 @@ export default function EncyclopediaPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab') ?? 'articles';
   const activeTab = TABS.some(tab => tab.id === requestedTab) ? requestedTab : 'articles';
-  const initialIds = (searchParams.get('ids') ?? '').split(',').filter(Boolean);
-  const focusId = searchParams.get('focus') ?? undefined;
   const setActiveTab = (tab: string) => setSearchParams(tab === 'articles' ? {} : { tab }, { replace: true });
 
+  const onTimeline = activeTab === 'timeline';
+
   return (
-    <div className="page lrn-page tone-teal">
-      <header className="lrn-hero">
-        <h1>Reference</h1>
-        <p>Theories, frameworks and models behind the cases — with sources, limits and working examples.</p>
-      </header>
-      <div className="ref-tabs">
-        <TabList tabs={TABS} activeTab={activeTab} onTabChange={setActiveTab} aria-label="Reference sections" />
+    <div className={`page lrn-page tone-teal${onTimeline ? ' ref-page--timeline' : ''}`}>
+      <div className="ref-page-head">
+        <header className="lrn-hero">
+          <h1>Reference</h1>
+          <p>Theories, frameworks and models behind the cases — with sources, limits and working examples.</p>
+        </header>
+        <div className="ref-tabs">
+          <TabList tabs={TABS} activeTab={activeTab} onTabChange={setActiveTab} aria-label="Reference sections" />
+        </div>
       </div>
       {activeTab === 'articles' && <ArticlesTab />}
       {activeTab === 'timeline' && <TimelineTab />}
-      {activeTab === 'graph' && <ConceptGraph focusId={focusId} />}
-      {activeTab === 'compare' && <CompareTab initialIds={initialIds} />}
     </div>
   );
 }

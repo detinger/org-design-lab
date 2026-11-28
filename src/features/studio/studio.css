@@ -2,6 +2,15 @@
 
 /* ── Home ─────────────────────────────────────────── */
 .st-home { max-width: 1040px; }
+.st-designs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.st-designs-head button { gap: 4px; }
+.st-design-item { position: relative; }
+.st-design-tools { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.st-design-item:hover .st-design-tools, .st-design-tools:focus-within { opacity: 1; }
+@media (hover: none) { .st-design-tools { opacity: 1; } }
+.st-design-tool { display: grid; place-items: center; height: 26px; min-width: 26px; padding: 0 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-muted); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.st-design-tool:hover { border-color: var(--primary); color: var(--primary); }
+.st-design-tool.is-del:hover { border-color: var(--error); color: var(--error); background: var(--error-soft); }
 .st-lead { color: var(--text-muted); max-width: 70ch; margin: 0 0 8px; line-height: 1.6; }
 .st-home-section { margin-top: 28px; }
 .st-home-section h2 { font-size: 16px; font-weight: 650; margin: 0 0 10px; }
@@ -14,8 +23,9 @@
 .st-card-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 
 /* ── Editor frame ─────────────────────────────────── */
-.st-editor { display: flex; flex-direction: column; gap: 10px; height: calc(100vh - var(--header-height, 56px) - 76px); min-height: 560px; }
-.st-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Full-bleed: the editor owns the content area; only the chrome rows are padded, the canvas runs edge-to-edge. */
+.st-editor { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - var(--header-height, 56px)); min-height: 0; }
+.st-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px 0; }
 .st-back { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--text-muted); }
 .st-back:hover { background: var(--bg-hover); color: var(--text); }
 .st-docname { flex: 1 1 220px; min-width: 0; max-width: 440px; font: inherit; font-size: 20px; font-weight: 650; color: var(--text); background: none; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 2px 6px; }
@@ -24,7 +34,7 @@
 .st-header-tools { display: flex; gap: 2px; margin-left: auto; }
 .st-header-tools button { gap: 4px; }
 
-.st-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.st-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding: 0 16px 8px; }
 .st-scenarios { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .st-scenarios button { gap: 4px; }
 .st-scenario { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -32,12 +42,12 @@
 .st-scenario-tag { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted); }
 .st-scenario-input { height: 32px; width: 160px; font: inherit; font-size: 13px; padding: 0 8px; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text); }
 .st-views button:disabled { opacity: .45; cursor: not-allowed; }
-.st-notice { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--warning-soft); border: 1px solid var(--warning); font-size: 13px; color: var(--text); }
-.st-current-note { margin: 0; font-size: 13px; color: var(--text-muted); }
+.st-notice { margin: 0 16px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--warning-soft); border: 1px solid var(--warning); font-size: 13px; color: var(--text); }
+.st-current-note { margin: 0 16px; font-size: 13px; color: var(--text-muted); }
 
 /* ── Workspace: canvas + side panel ───────────────── */
-.st-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
-.st-canvas { position: relative; min-height: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas-bg, var(--bg-subtle)); overflow: hidden; display: flex; flex-direction: column; }
+.st-workspace { flex: 1; min-height: 0; display: flex; align-items: stretch; }
+.st-canvas { position: relative; flex: 1; min-width: 0; min-height: 0; border-top: 1px solid var(--border); background: var(--canvas-bg, var(--bg-subtle)); overflow: hidden; display: flex; flex-direction: column; }
 .st-canvas-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--bg-elevated); }
 .st-canvas-tools button { gap: 5px; }
 .st-canvas > .react-flow { flex: 1; }
@@ -48,8 +58,11 @@
 .st-legend-line.kind-service { border-color: var(--success); }
 .st-legend-line.kind-collaboration { border-color: var(--org-enabling); border-top-style: dotted; }
 
-.st-side { min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); display: flex; flex-direction: column; }
-.st-side-tabs { margin: 10px 10px 0; align-self: flex-start; }
+.st-resizer { flex: none; width: 6px; cursor: col-resize; background: var(--border); border-left: 1px solid var(--border); touch-action: none; }
+.st-resizer:hover, .st-resizer:active { background: var(--primary); }
+.st-side { flex: none; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); background: var(--bg-elevated); display: flex; flex-direction: column; }
+.st-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0; }
+.st-side-tabs { align-self: flex-start; }
 .st-panel-body { padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .st-panel-title { display: flex; flex-direction: column; gap: 2px; }
 .st-h3 { font-size: 15px; font-weight: 650; margin: 0; }
@@ -144,7 +157,7 @@
 @keyframes st-march { to { stroke-dashoffset: -24; } }
 
 /* ── Accountability matrix ───────────────────────── */
-.st-matrix-wrap { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.st-matrix-wrap { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 0 16px 16px; }
 .st-matrix-scroll { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
 .st-matrix { border-collapse: separate; border-spacing: 0; font-size: 13px; }
 .st-matrix th, .st-matrix td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: center; }
@@ -159,7 +172,7 @@
 .st-add-acc button { gap: 4px; }
 
 /* ── Compare ─────────────────────────────────────── */
-.st-compare { display: flex; flex-direction: column; gap: 16px; overflow: auto; padding-bottom: 12px; }
+.st-compare { display: flex; flex-direction: column; gap: 16px; overflow: auto; padding: 0 16px 16px; }
 .st-compare-pick { flex: 0 1 220px !important; }
 .st-compare-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 .st-compare-findings { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--bg-elevated); }
@@ -176,7 +189,9 @@
 
 @media (max-width: 1000px) {
   .st-editor { height: auto; }
-  .st-workspace { grid-template-columns: 1fr; }
-  .st-canvas { height: 520px; }
+  .st-workspace { flex-direction: column; }
+  .st-resizer { display: none; }
+  .st-canvas { height: 520px; flex: none; }
+  .st-side { width: auto !important; border-left: 0; }
   .st-compare-grid { grid-template-columns: 1fr; }
 }

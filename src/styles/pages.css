@@ -120,12 +120,195 @@
 .ref-about { margin-top: 28px; font-size: 12px; color: var(--text-muted); }
 .ref-about summary { font-size: 12px; color: var(--text-muted); }
 
-/* Reference tabs: timeline and compare */
-.ref-timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 28px; }
-.ref-timeline::before { content: ''; position: absolute; left: 10px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
-.ref-timeline li { position: relative; margin-bottom: 16px; }
-.ref-timeline li::before { content: ''; position: absolute; left: -23px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-elevated); border: 2px solid var(--tone, var(--border-strong)); }
-.ref-timeline li.is-major::before { background: var(--tone, var(--primary)); }
+/* ── Reference: horizontal, playful timeline ──────────────────────────────── */
+.ref-tl {
+  max-width: 100%;
+  /* One fixed column per milestone, wide enough for the card + a clear gap,
+     so cards never touch — above OR below the line. */
+  --ref-tl-card-w: 220px;
+  --ref-tl-col-w: 248px;      /* card width + ~28px gap */
+  --ref-tl-offset: 30px;      /* clear gap between the axis and each card group */
+  --ref-tl-row-h: 220px;      /* vertical room reserved for one card+year on each side */
+}
+.ref-tl > .muted { max-width: 70ch; }
+
+/* ── Full-bleed timeline ──────────────────────────────────────────────────
+   On the Timeline tab the shell is in `bleed` mode: main.content has no padding
+   and is a flex column that owns the full viewport height. The page breaks out
+   of its centred max-width so the track spans the whole window, with the hero +
+   tabs kept in a padded header and the track filling the remaining height. */
+.ref-page--timeline {
+  max-width: none; margin: 0; width: 100%;
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+}
+.ref-page--timeline .ref-page-head { flex: none; padding: 20px 32px 0; }
+.ref-page--timeline .lrn-hero { margin-bottom: 8px; }
+.ref-page--timeline .ref-tabs { margin-bottom: 0; }
+.ref-page--timeline .ref-tl {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  /* The tall area lets the axis sit centred with cards further from it. */
+  --ref-tl-row-h: 300px;
+}
+.ref-page--timeline .ref-tl > .muted { padding: 10px 32px 0; margin: 0; }
+.ref-page--timeline .ref-tl > .ref-chips { padding: 8px 32px 6px; margin: 0; }
+.ref-page--timeline .ref-tl-viewport { flex: 1; min-height: 0; padding: 0 12px 10px; }
+.ref-page--timeline .ref-tl-scroll { height: 100%; display: flex; align-items: center; }
+/* The track grows to the full height of the scroll area so the axis centres in
+   the tall window and the zig-zag cards get room to breathe. */
+.ref-page--timeline .ref-tl-track {
+  min-height: 100%; display: flex; flex-direction: column; justify-content: center;
+}
+
+/* Viewport wraps the scroll area + the left/right arrow buttons */
+.ref-tl-viewport { position: relative; display: flex; align-items: center; gap: 6px; margin: 4px 0 0; }
+
+.ref-tl-arrow {
+  flex: none; z-index: 4;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg-elevated); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--tile-shadow);
+  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+}
+.ref-tl-arrow:hover:not(:disabled) { transform: scale(1.06); background: var(--bg-subtle); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--primary) 45%, transparent); }
+.ref-tl-arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ref-tl-arrow:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+/* Horizontally scrollable viewport */
+.ref-tl-scroll {
+  position: relative;
+  flex: 1 1 auto; min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 4px 16px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.ref-tl-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius); }
+
+/* The track holds the decorative horizontal axis + the alternating nodes.
+   width:max-content makes it as wide as all the fixed columns, so it overflows
+   and the container scrolls both directions. */
+.ref-tl-track { position: relative; width: max-content; min-width: 100%; padding: calc(var(--ref-tl-offset) + var(--ref-tl-row-h)) 8px; }
+.ref-tl-track::before { /* the connecting line */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--fam-processes, var(--border-strong)),
+    var(--fam-uncertainty, var(--primary)),
+    var(--fam-emergence, var(--accent)),
+    var(--success, var(--primary)));
+  opacity: .55;
+}
+.ref-tl-track::after { /* soft glow under the line */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 22px; transform: translateY(-50%);
+  background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.ref-tl-rail {
+  position: relative; list-style: none; margin: 0; padding: 0;
+  display: flex; align-items: center; gap: 0;
+}
+
+/* A single milestone owns a fixed-width column so its card can never overlap
+   its neighbours (above OR below the axis). The dot sits centred on the axis. */
+.ref-tl-node {
+  position: relative; flex: none; width: var(--ref-tl-col-w); height: 0;
+  display: flex; justify-content: center; scroll-snap-align: center;
+}
+/* The link is a zero-height anchor centred on the axis. The dot sits exactly
+   on the axis; the year + card are stacked just above or below it. */
+.ref-tl-link {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-decoration: none; color: inherit; cursor: pointer; outline: none;
+}
+.ref-tl-node.is-above .ref-tl-link { flex-direction: column; justify-content: flex-end; }
+.ref-tl-node.is-below .ref-tl-link { flex-direction: column-reverse; justify-content: flex-start; }
+
+/* The dot on the axis — absolutely centred on top:0 so neither row shifts it. */
+.ref-tl-dot {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; flex: none; z-index: 2;
+  background: var(--bg-elevated); color: var(--tone, var(--primary));
+  border: 2.5px solid var(--tone, var(--border-strong));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone, var(--primary)) 14%, transparent), var(--tile-shadow);
+  transition: box-shadow .18s ease;
+  animation: ref-tl-pop .4s ease backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.ref-tl-node.is-major .ref-tl-dot {
+  width: 40px; height: 40px; background: var(--tone, var(--primary)); color: var(--bg-elevated);
+}
+/* Card + year are grouped and pushed off the axis by the offset. */
+.ref-tl-year {
+  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--tone-ink, var(--text)); letter-spacing: .01em;
+}
+.ref-tl-node.is-above .ref-tl-link { bottom: var(--ref-tl-offset); top: auto; }
+.ref-tl-node.is-below .ref-tl-link { top: var(--ref-tl-offset); }
+
+/* The floating card */
+.ref-tl-card {
+  width: var(--ref-tl-card-w); display: flex; flex-direction: column; gap: 4px;
+  padding: 11px 13px; border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--tone-soft, var(--bg-subtle)), var(--bg-elevated) 72%);
+  border: 1px solid var(--border); border-top: 3px solid var(--tone, var(--primary));
+  box-shadow: var(--tile-shadow); color: var(--text); text-align: left;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  position: relative;
+}
+.ref-tl-node.is-below .ref-tl-card { border-top: 1px solid var(--border); border-bottom: 3px solid var(--tone, var(--primary)); }
+/* little connector stub from card toward the axis */
+.ref-tl-card::after {
+  content: ''; position: absolute; left: 50%; width: 2px; height: 14px;
+  background: var(--tone, var(--border-strong)); opacity: .5; transform: translateX(-50%);
+}
+.ref-tl-node.is-above .ref-tl-card::after { bottom: -14px; }
+.ref-tl-node.is-below .ref-tl-card::after { top: -14px; }
+
+.ref-tl-cat { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--tone-ink, var(--text-muted)); text-transform: uppercase; letter-spacing: .03em; }
+.ref-tl-title { font-size: 13.5px; font-weight: 650; line-height: 1.3; color: var(--text); }
+.ref-tl-desc {
+  font-size: 12px; line-height: 1.5; color: var(--text-muted);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ref-tl-go { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--tone, var(--primary)); }
+
+/* Hover / focus lift the whole node */
+.ref-tl-link:hover .ref-tl-dot,
+.ref-tl-link:focus-visible .ref-tl-dot { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 7px color-mix(in srgb, var(--tone, var(--primary)) 20%, transparent), var(--tile-shadow); }
+.ref-tl-link:hover .ref-tl-card,
+.ref-tl-link:focus-visible .ref-tl-card { transform: translateY(-3px); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--tone, var(--primary)) 55%, transparent); border-color: var(--tone, var(--primary)); }
+.ref-tl-node.is-below .ref-tl-link:hover .ref-tl-card,
+.ref-tl-node.is-below .ref-tl-link:focus-visible .ref-tl-card { transform: translateY(3px); }
+.ref-tl-link:focus-visible .ref-tl-card { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+@keyframes ref-tl-pop { from { opacity: 0; } to { opacity: 1; } }
+
+/* Narrow screens: fall back to a vertical stack, still colourful */
+@media (max-width: 720px) {
+  .ref-tl-scroll { overflow-x: hidden; }
+  .ref-tl-track { min-width: 0; padding: 4px 0 4px 26px; }
+  .ref-tl-track::before { left: 10px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; transform: none; background: linear-gradient(180deg, var(--fam-processes, var(--border-strong)), var(--fam-uncertainty, var(--primary)), var(--fam-emergence, var(--accent)), var(--success, var(--primary))); }
+  .ref-tl-track::after { display: none; }
+  .ref-tl-rail { flex-direction: column; align-items: stretch; gap: 14px; }
+  .ref-tl-node, .ref-tl-node.is-above, .ref-tl-node.is-below { width: auto; height: auto; justify-content: flex-start; }
+  .ref-tl-link, .ref-tl-node.is-below .ref-tl-link { position: static; transform: none; flex-direction: row; align-items: flex-start; gap: 10px; }
+  .ref-tl-dot, .ref-tl-node.is-major .ref-tl-dot { order: 0; position: absolute; left: -26px; width: 26px; height: 26px; }
+  .ref-tl-node.is-major .ref-tl-dot { left: -29px; width: 30px; height: 30px; }
+  .ref-tl-year, .ref-tl-node.is-below .ref-tl-year { order: 0; min-width: 40px; padding-top: 2px; }
+  .ref-tl-card, .ref-tl-node.is-below .ref-tl-card { order: 0; width: auto; flex: 1; border-top: 1px solid var(--border); border-left: 3px solid var(--tone, var(--primary)); }
+  .ref-tl-card::after { display: none; }
+  .ref-tl-desc { -webkit-line-clamp: 4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-tl-dot { animation: none; }
+  .ref-tl-dot, .ref-tl-card { transition: none; }
+}
 
 /* ── Studio home ────────────────────────────────────── */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center; padding: 32px 36px 30px; }
