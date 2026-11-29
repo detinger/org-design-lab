@@ -1,7 +1,7 @@
 import { BookOpen, Boxes, Landmark, RefreshCcw, Workflow, type LucideIcon } from 'lucide-react';
 import { ALL_PATHS } from '@/data/learning/paths';
 
-/** One tone and icon per learning path, used the same way on every Learn page (ModSimCompass convention). */
+/** One tone and icon per learning path, used consistently across every Learn page. */
 const BY_PATH: Record<string, { tone: string; icon: LucideIcon }> = {
   foundations: { tone: 'tone-blue', icon: Landmark },
   'modern-toolkits': { tone: 'tone-teal', icon: Boxes },

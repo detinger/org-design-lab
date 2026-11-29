@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Resolves CSS custom properties to concrete values (SVG presentation attributes, e.g. Recharts
- * `fill`, cannot use `var()`), and re-resolves them when the theme changes.
+ * Resolves CSS custom properties to concrete values for use in SVG presentation attributes
+ * (which cannot use `var()`), and re-resolves them when the theme changes.
  */
 export function useCssTokens<T extends string>(names: readonly T[]): Record<T, string> {
   const read = () => {

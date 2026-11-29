@@ -1,4 +1,4 @@
-/* ModSimCompass .callout (app.css): token fill and border, body text in --text, icon in the variant colour. */
+/* .callout: token fill and border, body text in --text, icon in the variant colour. */
 .callout { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--info-soft); color: var(--text); font-size: 14px; line-height: 1.5; }
 .callout > svg { flex: none; margin-top: 1px; color: var(--info); }
 .body { flex: 1; min-width: 0; }

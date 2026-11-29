@@ -1,4 +1,4 @@
-/* Figure system (ported from ModSimCompass). Colours come from tokens only; one colour, one meaning:
+/* Figure system. Colours come from tokens only; one colour, one meaning:
      team types = the --org-* tokens · baseline / alternative = --chart-1 / --chart-2 · current step = accent ·
      a problem (queue, wait, gap) = warning · a fix = success.
    No text is smaller than 12px, and diagrams are laid out at 1:1 for the card width, never scaled. */

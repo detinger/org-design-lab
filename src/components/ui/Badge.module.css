@@ -1,4 +1,4 @@
-/* ModSimCompass .badge (app.css): soft fill, token border, readable text. */
+/* .badge: soft fill, token border, readable text. */
 .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
 .default { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
 .primary { background: var(--primary-soft); color: var(--primary-strong); border-color: transparent; }
@@ -8,7 +8,7 @@
 .info { background: var(--recommendation-soft); color: var(--text); border-color: var(--recommendation); }
 .accent { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 
-/* Chip: the ModSimCompass .chip (playful.css) — a pressable pill. */
+/* .chip — a pressable pill. */
 .chip { height: auto; min-height: 30px; padding: 4px 12px; font-size: 13px; font-weight: 500; border: 2px solid var(--border-strong); background: var(--bg-elevated); color: var(--text); cursor: pointer; transition: background 140ms, border-color 140ms; }
 .chip:hover { background: var(--bg-hover); }
 .chip.selected { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }

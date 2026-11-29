@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@xyflow/react": "^13.0.3",
-    "cytoscape": "^3.30.2",
     "idb": "^8.0.0",
     "lucide-react": "^0.446.0",
     "minisearch": "^7.1.0",
@@ -41,7 +40,6 @@
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.9.0",
     "@playwright/test": "^1.46.0",
-    "@types/cytoscape": "^3.21.7",
     "@types/node": "^22.5.4",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

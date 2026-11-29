@@ -11,10 +11,6 @@ Org Design Lab is a local-first learning application about how IT organisations 
 
 The application is static and works without an account, backend, API key or AI service; progress, Studio designs and exercise attempts are stored in the browser (the Settings page at `/settings` switches the theme and deletes that local data).
 
-The visual design follows the ModSimCompass design language (shared tokens from `STYLE.md`, plus its shell, tiles, section banners and figure system). Each section has one tone: Learn purple, Cases orange, Studio blue, Reference teal, Practice green. On a desktop the sidebar names the section and lists Learn's paths, with the light/dark/system theme switch at its foot, so pages have no separate top bar; on narrow screens a top bar with a Menu button opens the sidebar as a drawer.
-
-See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for status and [`docs/IMPROVEMENT_PLAN.md`](docs/IMPROVEMENT_PLAN.md) for why the app is shaped this way.
-
 ## Technology
 
 - React 19, TypeScript, Vite, and React Router
@@ -81,15 +77,15 @@ The first Netlify rewrite preserves `/health`; the final `200` rewrite sends all
 
 Railway's legacy `railway.toml`/`railway.json` Config as Code is deprecated for new services, so the portable Dockerfile remains the source-controlled deployment contract while the health path is set in the service or its current Infrastructure as Code configuration.
 
-The smoke script checks health and that deep links into each section (a lesson path, a case, Studio opened from a case, a Reference entry, a figure) fall back to the app. Complete the manual browser journey in [`docs/PHASE9_PRODUCTION_READINESS.md`](docs/PHASE9_PRODUCTION_READINESS.md) on both deployed origins before tagging a release.
+The smoke script checks health and that deep links into each section (a lesson path, a case, Studio opened from a case, a Reference entry, a figure) fall back to the app. Complete the manual browser journey in [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) on both deployed origins before tagging a release.
 
 ## Project map
 
 - `src/domain/` — encyclopedia, case and exercise contracts and graders; `studio/` holds the Studio graph model, primitive taxonomy, connection rules and archetype starters (pure, tested)
 - `src/data/` — lessons, encyclopedia entries, cases, exercises and the figure registry
 - `src/features/` — route-level UI for home, learning, cases, studio, reference (encyclopedia, including the timeline map in `encyclopedia/ReferenceTabs.tsx`), exercises and visualizations
-- `src/ui/figure/` — figure card, walkthrough, charts and build-time graph layouts (ported from ModSimCompass)
-- `src/styles/` — tokens, global styles, and the ModSimCompass design layers (`msc.css`, `learn-pages.css`, `pages.css`)
+- `src/ui/figure/` — figure card, walkthrough, charts and build-time graph layouts
+- `src/styles/` — tokens, global styles, and design layers (`msc.css`, `learn-pages.css`, `pages.css`)
 - `src/lib/persistence/` — IndexedDB exercise attempts and localStorage learner progress
 - `scripts/` — content/scenario validators, the figure layout generator, plus license, provenance, bundle, and hosted-smoke audits
 - `e2e/` — Playwright exit-gate journeys

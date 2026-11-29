@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Determinate progress bar (ModSimCompass `.progress`); colour follows the surrounding tone. */
+/** Determinate progress bar (`.progress`); colour follows the surrounding tone. */
 export function ProgressBar({ fraction, label, className }: { fraction: number; label: string; className?: string }) {
   const pct = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
   return (

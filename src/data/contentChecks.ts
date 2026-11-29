@@ -5,7 +5,7 @@ import { CHALLENGES } from './challenges';
 import { FIGURE_IDS } from '@/features/visualizations/ids';
 
 /** Sections that no longer exist; content must not link into them. */
-const REMOVED_ROUTES = ['/studio', '/simulation', '/work', '/explore'];
+const REMOVED_ROUTES = ['/simulation', '/work', '/explore'];
 
 /** Shared by the unit test and `npm run validate:content`. Returns human-readable issues. */
 export function checkContent(): string[] {

@@ -1,334 +1,372 @@
-# BPMN Studio design language
+# STYLE.md — Org Design Lab design language
 
-This guide captures the app's implemented visual language so it can be transferred to another product. Preserve the typography, color roles, density, surface hierarchy, and interaction patterns; replace the product name, navigation, illustrations, and domain-specific content.
+This file is the source of truth for tokens, layout, components, and conventions. All token values live in `src/styles/tokens.css`; patterns and classes live in `src/styles/msc.css`, `learn-pages.css`, and `pages.css`.
 
-Values below come from the source styles and components. Sections marked **Transfer recommendation** describe guidance for the receiving app rather than behavior already guaranteed by BPMN Studio.
+---
 
-## 1. Character and principles
+## 1. Character
 
-The interface is a calm, compact workspace for learning and analytical work. Cool gray backgrounds, bordered white or dark slate surfaces, blue actions, small outline icons, and restrained orange highlights give it its identity.
+Calm, compact workspace for learning and analytical work. Cool-grey backgrounds, bordered elevated surfaces, blue actions, small outline icons, restrained orange accent. The work (diagrams, text, decisions) is always prominent; navigation and chrome provide a quiet frame.
 
-- **Keep the work prominent.** Diagrams, explanations, forms, and results occupy most of the screen. Navigation and controls provide a quiet frame.
-- **Use density with structure.** Compact controls sit in clearly grouped toolbars; larger gaps separate sections. Borders and spacing establish hierarchy before shadows do.
-- **Give color a job.** Blue identifies actions and selection; orange highlights special activity or milestones; semantic colors explain outcomes.
-- **Explain alongside action.** Place hints, validation, empty states, and next steps near the relevant task.
-- **Treat both themes as complete designs.** Surfaces, controls, charts, and embedded workspaces all change together.
+**Avoid:** oversized marketing headings, decorative gradients, glass-morphism, heavy shadows on every surface, pill-shaped primary buttons. Pills belong to badges, chips, filter rows, and step indicators.
 
-To retain this character, avoid oversized marketing headings, decorative gradients, glass effects, heavy shadows on every surface, or pill-shaped primary controls. Pills belong to badges, filters, and step indicators.
+---
 
 ## 2. Color tokens
 
-Use semantic CSS variables throughout components. Keep palette values in a central theme layer. A token's role stays the same when its value changes between themes.
+All values are CSS custom properties. Source of truth: `src/styles/tokens.css`.
 
 ### Surfaces and text
 
 | Token | Light | Dark | Role |
-| --- | --- | --- | --- |
-| `--bg` | `#f4f6f9` | `#0f141b` | Application background |
-| `--bg-elevated` | `#ffffff` | `#171e27` | Navigation, cards, controls, dialogs |
-| `--bg-subtle` | `#eef1f5` | `#1c2430` | Quiet grouping, table headers, neutral fills |
-| `--bg-sunken` | `#e6eaf0` | `#121821` | Recessed tracks, such as progress bars |
+|---|---|---|---|
+| `--bg` | `#f4f6f9` | `#0f141b` | App background |
+| `--bg-elevated` | `#ffffff` | `#171e27` | Sidebar, cards, controls, dialogs |
+| `--bg-subtle` | `#eef1f5` | `#1c2430` | Table headers, quiet grouping, neutral fills |
+| `--bg-sunken` | `#e6eaf0` | `#121821` | Recessed tracks (progress bars) |
 | `--bg-hover` | `#e9eef5` | `#233042` | Hovered rows and controls |
-| `--border` | `#d6dce5` | `#2b3645` | Default 1px dividers and outlines |
-| `--border-strong` | `#b7c1cf` | `#3b4a5e` | Stronger outlines and hover borders |
+| `--border` | `#d6dce5` | `#2b3645` | Default 1 px dividers and outlines |
+| `--border-strong` | `#b7c1cf` | `#3b4a5e` | Stronger outlines, hover borders |
 | `--text` | `#17202c` | `#e6ebf1` | Main content and headings |
-| `--text-muted` | `#4b5867` | `#b2bdcb` | Descriptions, labels, inactive navigation |
-| `--text-subtle` | `#6b7787` | `#8a97a8` | Metadata, hints, secondary annotations |
-| `--text-on-primary` | `#ffffff` | `#0b1520` | Text and icons on solid primary fills |
+| `--text-muted` | `#4b5867` | `#b2bdcb` | Descriptions, labels, inactive nav |
+| `--text-subtle` | `#5f6b79` | `#8a97a8` | Metadata, hints, secondary annotations |
+| `--text-on-primary` | `#ffffff` | `#0b1520` | Text on solid primary fills |
 
 ### Brand and interaction
 
 | Token | Light | Dark | Role |
-| --- | --- | --- | --- |
-| `--primary` | `#1f5f8b` | `#5aa7d8` | Main actions, links, focus borders, selection |
+|---|---|---|---|
+| `--primary` | `#1f5f8b` | `#5aa7d8` | Actions, links, focus rings, selection |
 | `--primary-hover` | `#184d72` | `#7ab9e3` | Solid primary button hover |
-| `--primary-soft` | `#e3eef7` | `#16314a` | Selected navigation, controls, explanatory panels |
-| `--primary-strong` | `#123b59` | `#a8d3ef` | Emphasized text within primary-tinted content |
-| `--accent` | `#d9822b` | `#f0a457` | Special actions, active simulation, achievements |
-| `--accent-soft` | `#fbeedd` | `#3a2a17` | Soft accent badges |
-
-Solid accent buttons and simulation banners use dark text `#1d1205` in both themes. Do not assume every saturated background takes white text.
+| `--primary-soft` | `#e3eef7` | `#16314a` | Selected nav, tinted panels |
+| `--primary-strong` | `#123b59` | `#a8d3ef` | Emphasised text within primary-tinted content |
+| `--accent` | `#d9822b` | `#f0a457` | Cases tone; active/milestone highlights |
+| `--accent-soft` | `#fbeedd` | `#3a2a17` | Soft accent backgrounds |
+| `--accent-text` | `#8a4a0f` | `#f0a457` | Text in accent-tinted areas |
 
 ### Semantic feedback
 
-| Role | Foreground light / dark | Soft background light / dark | Use |
-| --- | --- | --- | --- |
-| Error | `#c0392b` / `#f2776a` | `#fbe9e7` / `#3b1d1a` | Failure, invalid input, destructive action |
-| Warning | `#b7791f` / `#e8b45a` | `#fdf3dc` / `#3a2d14` | Caution, incomplete state, potential problem |
-| Recommendation | `#2b6cb0` / `#79b2ec` | `#e6f0fa` / `#172a40` | Advice, explanation, suggested improvement |
-| Info | `#5a6779` / `#a3afbf` | `#eef1f5` / `#1f2833` | Neutral information and metadata |
-| Success | `#2f855a` / `#6fcf97` | `#e3f4ea` / `#16301f` | Completion, correct answers, improved outcomes |
+| Role | Tokens | Use |
+|---|---|---|
+| Error | `--error` / `--error-soft` | Failure, invalid input, destructive action |
+| Warning | `--warning` / `--warning-soft` / `--warning-text` | Caution, Limits sections in Reference |
+| Recommendation | `--recommendation` / `--recommendation-soft` | Advice, suggested improvement |
+| Info | `--info` / `--info-soft` | Neutral information |
+| Success | `--success` / `--success-soft` / `--success-text` | Completion, correct answers |
 
-Tokens follow `--error` / `--error-soft`, `--warning` / `--warning-soft`, and the same pattern for the other roles. Informational **callouts** deliberately use the blue recommendation palette; neutral information **badges** use the gray info palette.
+### Status scale (severity indicators)
 
-Pair semantic colors with readable labels or recognizable icons. Improvement and deterioration depend on the metric: a lower duration may be good, while a lower completion count may be bad.
-
-## 3. Typography
-
-```css
---font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system,
-  'Segoe UI', Roboto, sans-serif;
---font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace,
-  SFMono-Regular, Menlo, monospace;
+```
+--status-good:     #0ca30c
+--status-warning:  #fab219
+--status-serious:  #ec835a
+--status-critical: #d03b3b
 ```
 
-The app declares these stacks without loading custom sans or monospace font files. The displayed font therefore depends on local availability. **Transfer recommendation:** self-host Inter and the desired monospace font if matching typography across machines is important; include the weights used below.
+Same in both themes.
 
-| Element | Size | Weight | Other properties |
-| --- | --- | --- | --- |
-| Body | 14px | 400 | Line height 1.5 |
-| Home hero heading | 32px | 650 | Tracking `-0.02em` |
-| Page heading / h1 | 26px | 650 | Tracking `-0.01em` |
-| Section heading / h2 | 20px | 650 | Tracking `-0.01em` |
-| Card heading / h3 | 16px | 650 | Tracking `-0.01em` |
-| Subheading / h4 | 14px | 650 | Tracking `-0.01em` |
-| Dialog heading | 17px | 650 | No bottom margin |
-| Hero description | 15px | 400 | Muted text |
-| Compact content / table body | 13px | 400 | Also used in side panels |
-| Field label / table heading | 12px | 600 | Muted text |
-| Hint | 12px | 400 | Subtle text |
-| Small metadata / badge | 11px | 400 / 650 | Keep secondary |
-| KPI value | 22px | 700 | Tracking `-0.02em`, tabular numerals |
-| Eyebrow | 12px | 600 | Uppercase, tracking `0.08em`, primary color |
-| Navigation group label | 11px | 400 | Uppercase, tracking `0.06em` |
+### Charts
 
-Headings use line height 1.25 and bottom margin `0.5em`. Paragraphs use bottom margin `0.75em`. Body text remains sentence case; uppercase is reserved for short group labels and eyebrows.
+`--chart-1` (blue), `--chart-2` (orange), `--chart-3` (green) are the three series colours. `--chart-grid`, `--chart-axis`, `--chart-muted`, `--chart-surface` complete the chart palette.
 
-Use monospace for code, identifiers, traces, and keyboard shortcuts. Inline `code` and `kbd` are `0.92em`. Use `font-variant-numeric: tabular-nums` for metrics, numeric table columns, zoom values, and comparisons. Explanatory prose is limited to `76ch`; page-header descriptions to `72ch`.
+---
 
-## 4. Spacing, shape, and elevation
+## 3. Section tones
 
-Spacing is currently expressed as literal CSS values, not a named spacing-token system. These recurring values form the practical scale:
+Each section has a single tone that colours its navigation item, doors, chips, pager, and progress bars. Tones use a `--tone` / `--tone-soft` pair, resolved via utility classes:
 
-| Spacing | Typical use |
-| --- | --- |
-| 2–4px | Tight internal grouping, badge gaps, adjacent toolbar controls |
-| 6px | Icon-to-label gaps, compact list gaps |
-| 8px | Standard row gaps, small control padding |
-| 10–12px | Form grids, compact surface padding, field separation |
-| 14–16px | Panel padding, standard stacks and card-grid gaps |
-| 18px | Default card and dialog-body padding |
-| 20–24px | Page-header separation, larger layout gaps |
-| 28–32px | Desktop page inset and hero spacing |
-| 40–48px | Page bottom breathing room |
+| Section | Utility class | Resolved from |
+|---|---|---|
+| Learn | `.tone-purple` | `--fam-emergence` / `--fam-emergence-soft` |
+| Cases | `.tone-orange` | `--accent` / `--accent-soft` |
+| Studio | `.tone-primary` or `.tone-blue` | `--primary` / `--primary-soft` |
+| Reference | `.tone-teal` | `--fam-uncertainty` / `--fam-uncertainty-soft` |
+| Practice | `.tone-green` | `--success` / `--success-soft` |
 
-**Transfer recommendation:** expose these values as spacing tokens in the receiving system while keeping the original proportions. Do not force every dimension onto a new scale if visual fidelity is the goal.
+The `--fam-*` family tokens (also used in figure family pickers):
 
-| Token / shape | Value | Use |
-| --- | --- | --- |
-| `--radius-sm` | 6px | Buttons, inputs, tabs' surrounding surfaces, callouts, menus |
-| `--radius` | 10px | Cards, KPI tiles, grouped content |
-| `--radius-lg` | 14px | Dialogs |
-| Small local radius | 4px | Keyboard keys, focus outline shape, chart bar ends |
-| Pill radius | 999px | Badges, chips, progress tracks, lesson steps |
+```css
+--fam-relationships:   #3b6fe0  (blue)
+--fam-uncertainty:     #2e8f7a  (teal)
+--fam-processes:       #a65a2e  (brown)
+--fam-emergence:       #7c4ddb  (purple)
+```
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--shadow-sm` | `0 1px 2px rgba(16, 24, 40, 0.06)` | Same as light |
-| `--shadow` | `0 2px 8px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06)` | `0 2px 10px rgba(0, 0, 0, 0.45)` |
-| `--shadow-lg` | `0 12px 32px rgba(16, 24, 40, 0.16)` | `0 16px 40px rgba(0, 0, 0, 0.6)` |
-| `--focus-ring` | `0 0 0 3px rgba(31, 95, 139, 0.35)` | `0 0 0 3px rgba(90, 167, 216, 0.45)` |
+Tone-coloured small text uses `--tone-ink` (computed as `color-mix(in srgb, var(--tone) 62%, var(--text))`) to maintain contrast on light surfaces.
 
-Use a 1px border for most surface separation. Cards have the smallest shadow; hovered linked cards and toasts use the medium shadow; menus and dialogs use the large shadow.
+### Org-domain categorical colours
 
-## 5. Layout and responsive behavior
+For stream and category colouring in encyclopedia tiles and the timeline map:
 
-### Application shell
+```css
+--org-stream-aligned, --org-stream-aligned-soft
+--org-platform,       --org-platform-soft
+--org-enabling,       --org-enabling-soft
+--org-complicated-subsystem, --org-complicated-subsystem-soft
+--org-governance,     --org-governance-soft
+--org-experience,     --org-experience-soft
+--org-partnership,    --org-partnership-soft
+--org-proposed,       --org-proposed-soft
+```
 
-- Full-height shell with a left navigation column and a flexible main region.
-- Expanded navigation is `232px`; collapsed navigation is `64px`.
-- Brand row and workspace toolbar share a `56px` height token. The toolbar can grow when controls wrap.
-- Navigation uses an elevated background and a right border. Group headings organize related tasks; utility actions sit at the bottom.
-- Navigation links use `8px 10px` padding, a `10px` icon gap, and a `6px` radius. Selection uses primary text on a primary-soft background.
-- Standard pages scroll inside the main region, with `28px 32px 48px` padding. Narrow pages are centered with a maximum width of `1080px`.
-- Page headers place a title and description on the left and actions on the right, with wrapping and a `16px` gap.
+Both themes are defined. All values are in `tokens.css`.
 
-### Page compositions
+---
 
-| Composition | Structure |
-| --- | --- |
-| Overview | Header → action or workflow cards → recent work / progress |
-| Card collection | Auto-fill columns, minimum `260px`, `16px` gaps |
-| Editor | Toolbar → flexible canvas + `420px` inspector |
-| Configuration and results | `380px` configuration column + flexible results, `20px` gap |
-| Reference content | `280px` sticky index + flexible article, `24px` gap |
-| Dashboard | KPI grid → chart cards → detailed tables |
+## 4. Typography
 
-Use `minmax(0, 1fr)`, `min-width: 0`, and `min-height: 0` in flexible workspaces so wide content and nested scrolling do not force the shell to expand.
+```css
+--font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+--font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+```
 
-### Existing breakpoints
+No font files are bundled; Inter and JetBrains Mono are served from Google Fonts via the HTML `<head>`. Add self-hosted variants if matching across machines is important.
 
-| Maximum viewport width | Adaptation |
-| --- | --- |
-| 1100px | Inspector narrows to `340px`; configuration/results layout becomes one column |
-| 960px | Two-column home hero becomes one column |
-| 900px | Two- and three-column utility grids become one column; reference index moves above content |
-| 820px | Sidebar becomes a horizontal, scrollable navigation row; labels and group headings are hidden; page padding becomes `18px 16px 40px`; inspector moves below the canvas |
+| Element | Size | Weight | Notes |
+|---|---|---|---|
+| Body | 14 px | 400 | Line-height 1.5 |
+| Lesson/article body | 15 px | 400 | Line-height 1.7 |
+| Reference summary | 16 px | 400 | `.ref-summary` |
+| Home hero h1 | 42 px | 700 | Tracking `−0.02em` |
+| Section first heading | 32 px | 700 | `.first-heading` |
+| Page heading | 26–32 px | 700 | varies by context |
+| Tile title | 16 px | 650 | `.tile-title` |
+| Label / eyebrow | 12 px | 600 | `.eyebrow`, sentence-case (not uppercase) |
+| Small metadata | 11–12 px | 600 | badges, nav numbers |
+| Monospace | 12.5 px | 400 | `.formula`, code blocks |
 
-At the smallest editor breakpoint, canvas and inspector rows are defined as `minmax(320px, 1fr)` and `minmax(280px, 45vh)`. This is a dense workspace layout. **Transfer recommendation:** check the receiving app's smallest supported screen and scrolling behavior instead of assuming these minimum heights fit every phone.
+Figures, tiles, and navigation use `font-weight: 650` where available (variable font interpolation); fall back to 700.
 
-## 6. Component recipes
+---
 
-### Buttons and inputs
+## 5. Shape and elevation
 
-| Component | Geometry and treatment |
-| --- | --- |
-| Default button | `34px` high, `0 12px` padding, `6px` gap and radius, 1px border, elevated fill, weight 550 |
-| Small button | `28px` high, `0 8px` padding, 13px text |
-| Icon button | Square `34px`; small version `28px` |
-| Primary button | Primary fill and border, text-on-primary foreground |
-| Secondary button | Default bordered button; hover uses bg-hover and border-strong |
-| Ghost button | Transparent fill and border; bg-hover on hover |
-| Danger button | Error-colored text with the base button treatment |
-| Selected button | Primary-soft fill, primary text and border |
-| Input / select | `34px` high, `0 10px` padding, 6px radius, elevated fill, 1px border |
-| Small input / select | `28px` high, `0 6px` padding, 13px text |
-| Textarea | Auto height, `8px 10px` padding, vertical resize |
+```css
+--radius-sm:  6px   /* buttons, table cells */
+--radius:    10px   /* cards, callouts */
+--radius-lg: 14px   /* lesson cards, pager links */
+--radius-xl: 18px   /* tiles, doors, hero, settings cards */
+```
 
-Disabled buttons use 50% opacity and a not-allowed cursor. Focused inputs use a primary border and the focus-ring shadow. Form fields stack label, control, and hint with a `4px` gap and `12px` separation between fields. Responsive field rows have `10px` gaps and minimum `120px` columns.
+Shadows:
 
-**Transfer recommendation:** give each task group one visually dominant action. Use labels with concrete verbs, such as “Run simulation,” “Import file,” or “Save changes.” Give accent and danger variants explicit hover styles if using them in the receiving app; the current stylesheet lets them inherit the base button hover.
+```css
+--shadow-sm:  0 1px 2px rgba(16,24,40,.06)
+--shadow:     0 2px 8px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.06)
+--shadow-lg:  0 12px 32px rgba(16,24,40,.16)
+--tile-shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 18px rgba(16,24,40,.06)
+--focus-ring: 0 0 0 3px rgba(31,95,139,.35)
+```
 
-### Cards, lists, and selection
+Tiles and doors use `--tile-shadow`; interactive overlays use `--shadow-lg`. The focus ring uses `--primary` with 35 % opacity (45 % in dark theme).
 
-- Standard card: elevated background, 1px border, 10px radius, 18px padding, smallest shadow.
-- Card title row: aligned title and utility action, 8px gap, 12px bottom spacing.
-- Linked card hover: primary border and medium shadow. No actual translation or scaling is applied.
-- Compact rows: small outline icon, label, optional metadata or trailing action; bg-hover signals interaction.
-- Selected rows and options: primary-soft background with a primary outline where appropriate.
-- Collection preview cards: `140px` preview region separated by a bottom border, followed by `12px 14px` body padding.
+---
 
-### Tabs, chips, and badges
+## 6. Shell and layout
 
-- Tabs sit above a 1px bottom divider. Each tab has `9px 12px` padding, a `6px` icon gap, and weight 550. Selection uses primary text and a 2px bottom border.
-- Tab strips scroll horizontally when needed. Inspector tabs are denser: 13px text and `10px 8px` padding.
-- Filter chips use `3px 9px` padding, 12px text, a pill radius, and a 1px border. Selection adds primary-soft fill, primary border, and primary text.
-- Status badges are `20px` high with `0 7px` padding, 11px text, weight 650, and a pill radius. Semantic variants use matching foreground/soft pairs and transparent borders.
+### Sidebar
 
-### Feedback and progress
+```css
+--nav-width:           232px   /* desktop expanded */
+--nav-width-collapsed:  64px   /* icon-only */
+--header-height:        56px   /* mobile toolbar */
+```
 
-- Callouts use `10px 12px` padding, a 6px radius, an 18px leading icon, and a `10px` content gap. Semantic borders mix the role color with transparency: 30% for informational callouts and 35% for warning, error, and success.
-- Validation rows use a 3px inset severity stripe, a severity icon, a short title, and expandable explanatory content. Explanations connect the problem to its consequence and a possible fix.
-- Empty states are centered with `36px 16px` padding, a muted icon, a short heading, and helpful next-step content.
-- Progress tracks are `8px` high, pill-shaped, and sunken; fills use primary color.
-- Toasts stack at the bottom right, `16px` from the edges, with an `8px` gap. Each has `10px 14px` padding, 6px radius, medium shadow, and a 4px primary or semantic left border. Current widths are `260–420px`.
+The `.shell` grid is `232px minmax(0,1fr)`. The sidebar is `position: sticky; top:0; height:100vh`. On desktop (≥ 1001 px) the top toolbar is hidden — the sidebar names the section. Below 820 px the shell is single-column and the sidebar becomes a fixed drawer.
 
-### Tables and metrics
+The sidebar bottom row contains the theme switch (three-way: light/dark/system) and the collapse button.
 
-- Wrap tables in a horizontally scrollable container with a 1px border and 6px radius.
-- Body text is 13px; sticky header text is 12px, weight 600, muted, on bg-subtle.
-- Cells use `7px 10px` padding and horizontal separators. Hover highlights the entire row.
-- Right-align numeric columns and use tabular numerals. Keep units visible and number formatting consistent.
-- KPI grids use minimum `170px` columns and `12px` gaps. Tiles use `12px 14px` padding, 10px radius, and a 1px border.
-- KPI hierarchy: 12px muted label → 22px bold value → 11px subtle supporting detail. Outcome deltas use semantic colors and weight 650.
+### Sections with sub-pages (Learn)
 
-### Dialogs and menus
+```
+.nav-sections > li.nav-item       — section heading (e.g. "Learn")
+  .nav-sub > .nav-sub-item        — path or lesson links
+```
 
-- Dialog backdrop: `rgba(10, 16, 24, 0.5)`, centered layout, `24px` viewport padding.
-- Dialog: elevated fill, 1px border, 14px radius, large shadow, width `min(960px, 100%)`, maximum height `calc(100vh - 48px)`.
-- Header: `14px 18px` padding and bottom divider. Body: 18px padding and vertical scrolling. Footer: `12px 18px` padding, top divider, actions aligned right with an 8px gap.
-- Menus: minimum `230px` width, 6px radius, large shadow, 4px outer padding, 4px below their trigger. Items use `7px 10px` padding.
-- Existing layer order: watermark 10, canvas controls 15, canvas overlay 20, menus 30, dialogs 50, toasts 60, skip link 100.
+`.nav-item.within` highlights the active section; `.nav-sub-item[aria-current="page"]` highlights the active sub-page.
 
-## 7. Icons and brand treatment
+### Content area
 
-Use Lucide outline icons for application actions and navigation. Common sizes are 16px in buttons, 18px in navigation and callouts, and 13–14px in small inline actions. Keep icons aligned to text and usually inherit the surrounding foreground color.
+```
+main.content { padding: 28px 32px 48px; }
+.page { max-width: 1080px; margin: 0 auto; }
+.page.wide { max-width: none; }
+```
 
-The navigation brand uses a `30px` primary-colored square with an `8px` radius, containing a `20px` monochrome mark. The wordmark is 15px and its supporting line is 11px. The BPMN mark uses simple connected geometric forms with 2px strokes.
+Full-bleed mode (Timeline tab, Studio editor): `main.content.content--bleed { padding:0; display:flex; flex-direction:column; }`.
 
-When transferring the language, retain the compact mark/wordmark proportions and outline-icon treatment while replacing the BPMN symbol with a mark appropriate to the new product. Domain notation icons belong inside domain content, separate from navigation icons.
+### Layout utilities
 
-## 8. Data visualization
+| Class | Columns | Use |
+|---|---|---|
+| `.grid.two` | 2 equal | Narrow paired content |
+| `.grid.three` | 3 equal | Stat rows, three-up cards |
+| `.grid.cards` | auto-fill ≥ 260 px | Generic card grid |
+| `.split` | 2 equal | Before/after comparisons |
+| `.workspace` | 380 px + flex-1 | Sidebar + canvas |
+| `.workspace.inspector` | flex-1 + 340 px | Canvas + inspector |
+| `.with-index` | 220 px + flex-1 | Sticky left nav + main |
+| `.side-by-side` | 1fr 1fr | Inline comparisons |
+| `.lab-layout` | 320 px + flex-1 | Config panel + results |
+| `.tiles` | auto-fill ≥ 220 px | Tile grid |
+| `.tiles.wide` | auto-fill ≥ 280 px | Wider tile grid |
 
-Charts have a separate categorical palette. Do not use category colors to imply success, warning, or failure.
+---
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--chart-1` | `#2a78d6` | `#3987e5` |
-| `--chart-2` | `#eb6834` | `#d95926` |
-| `--chart-3` | `#1baf7a` | `#199e70` |
-| `--chart-grid` | `#e1e0d9` | `#2c2c2a` |
-| `--chart-axis` | `#c3c2b7` | `#383835` |
-| `--chart-muted` | `#898781` | `#898781` |
-| `--chart-surface` | `#ffffff` | `#171e27` |
+## 7. Core components
 
-Additional status-scale tokens stay the same in both themes: `--status-good: #0ca30c`, `--status-warning: #fab219`, `--status-serious: #ec835a`, and `--status-critical: #d03b3b`.
+### Buttons (`.btn`)
 
-- Place charts in bordered cards with a title, concise subtitle including units, and a legend for multiple series.
-- Use one value axis per chart, light grid lines, no tick marks, and 11px axis text; categorical labels commonly use 12px.
-- Use horizontal bars for named categories. Bars generally have a maximum thickness of 24px; paired bars use 18px. Round exposed ends by 4px.
-- Use 2px lines. Area fills use 10% opacity. Step curves represent discrete changes; continuous trends may use smooth lines.
-- Tooltips match the card palette with a 6px radius, `8px 10px` padding, 12px text, and medium shadow.
-- Present a table view alongside chart-based analysis. Labels, units, legends, and numeric values carry meaning as well as color.
-- Resolve chart colors from theme tokens and refresh them when the theme changes. Keep a series' identity consistent across related views.
+Height 34 px, `border-radius: var(--radius-sm)`. Variants: `.primary`, `.ghost`, `.danger`. Size modifier: `.small` (28 px). CTA size: `.cta` (min-height 46 px, 15 px text).
 
-## 9. Embedded workspace surfaces
+Icon-only buttons use `.icon-btn` (36 × 36 px, radius 10 px). Tooltips via `data-tip` attribute.
 
-These tokens are specific to the diagram workspace but can inform an editor, map, or other visual tool in the receiving app:
+### Cards (`.card`)
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--canvas-bg` | `#ffffff` | `#141a22` |
-| `--bpmn-stroke` | `#22242a` | `#d7dee8` |
-| `--bpmn-fill` | `#ffffff` | `#1b232d` |
-| `--bpmn-label` | `#22242a` | `#e6ebf1` |
+Background `--bg-elevated`, 1 px border, `--radius`, `--shadow-sm`. Modifier `.card.subtle` (no shadow, `--bg-subtle`). Adjacent cards stack with `margin-top: 16px`; inside a grid they have no margin.
 
-Keep the canvas visually quiet and place dense explanations in the adjacent inspector. Use orange outlines to draw attention to a selected explanation or issue location. Compact embedded viewers have a 1px border, 6px radius, and a typical height of 260px, or 360px for the tall variant.
+### Badges (`.badge`)
 
-BPMN Studio themes default diagram colors while preserving user-assigned colors. Its third-party controls receive matching surface, text, border, and focus values. Transfer this principle to embedded tools instead of recoloring every element indiscriminately. The BPMN-specific selectors and renderer color sentinels are implementation details, not required parts of the general design language.
+Height 20 px, pill shape. Variants: `.primary`, `.accent`, `.warning`, `.success`, `.error`, `.evidence`.
 
-## 10. Theme, motion, and accessibility
+### Callouts (`.callout`)
 
-The theme model supports `light`, `dark`, and `system`. The resolved theme is applied as `data-theme="light"` or `data-theme="dark"` on the root element. CSS also supplies a system-dark fallback when an explicit light theme is absent. The visible toggle switches between light and dark; the theme layer stores the preference and observes system changes.
+Flex row with icon. Default uses `--info-soft`. Variants: `.warning`, `.error`, `.success`, `.evidence`, `.recommendation`.
 
-Motion is brief and functional:
+### Progress bar (`.progress`)
 
-| Interaction | Existing timing |
-| --- | --- |
-| Button background and border | 120ms |
-| Linked-card border and shadow | 120ms |
-| Toast appearance | 180ms ease-out, fading in from 8px below |
-| Progress width | 250ms |
-| Loading spinner | 1s linear, repeating |
+Height 8 px, `--bg-sunken` track, `--primary` fill. Smaller variant (6 px) used in lesson cards, case doors, and path pages — set `height: 6px` inline.
 
-The app includes a visible keyboard focus treatment, a skip-to-content link, semantic navigation, labeled dialog and progress primitives, and selected-state attributes on tabs. Dialogs focus themselves when opened, close on Escape, and restore previous focus when closed.
+### Stepper (`.stepper`)
 
-**Transfer recommendations:** preserve these foundations and complete interaction behavior in the receiving app. The existing shared dialog does not implement focus trapping, tabs do not implement arrow-key navigation, and the styles do not include a reduced-motion override. Add those behaviors where applicable. Give every icon-only control an accessible name, including when responsive styles hide its text. Review text contrast, touch hit areas, toast widths, zoom/reflow, and both themes in the destination layout; this guide is a visual specification, not an accessibility certification.
+Horizontal pill list of step buttons. `[aria-current="step"]` gets an `--accent` inset bottom border. On narrow screens (< 820 px) the stepper is hidden and replaced by `.stepper-compact` (a single text line).
 
-## 11. Content and voice
+### Tables (`.table-wrap > table.data`)
 
-Use direct, instructional language. Prefer a clear action and an explanation of what happens next. Keep headings short, descriptions informative, and implementation terminology out of ordinary task flows.
+`border-collapse: collapse`, 13 px, sticky `thead`. `.td.num` right-aligned tabular-nums. Row states: `.selected` (primary-soft), `.flag` (error-soft).
 
-- Actions: “Open the modeler,” “Continue learning,” “Run simulation.”
-- Empty states: state what is missing, then give a useful next step.
-- Errors: identify the problem, explain the consequence, and offer a fix.
-- Results: show the value, its unit, and relevant context or uncertainty.
-- Learning feedback: make progress and correctness understandable through words and icons as well as color.
+### Segmented controls (`.seg`)
 
-Transfer the tone and hierarchy while replacing BPMN-specific labels with the receiving product's vocabulary.
+Inline-flex, 1 px border, 32 px height. `[aria-pressed="true"]` gets `--primary-soft` background and `--primary` text.
 
-## 12. Transfer checklist and source map
+---
 
-1. Establish the light/dark tokens, font stacks, border treatment, radii, and shadows before styling individual pages.
-2. Rebuild the shell and one representative content page at the original density.
-3. Implement shared buttons, inputs, cards, tabs, badges, callouts, tables, dialogs, and feedback states.
-4. Apply the same tokens to charts and embedded tools. Verify normal, hover, selected, focused, disabled, empty, loading, success, and error states.
-5. Check desktop, the documented breakpoints, and the smallest supported viewport in both themes, using realistic content lengths.
-6. Replace product-specific branding, routes, storage keys, examples, and domain content. Keep reusable visual rules independent of BPMN dependencies.
+## 8. Tiles and doors
 
-The guide is usable on its own. For a direct port from this repository, the following files provide the implementation reference:
+### Tiles (`.tile`)
 
-| Source | Responsibility |
-| --- | --- |
-| [src/styles/global.css](src/styles/global.css) | Complete theme tokens, reset, shell, shared controls and surfaces |
-| [src/styles/features.css](src/styles/features.css) | Workspace, learning, collection, and analysis compositions |
-| [src/styles/bpmn-theme.css](src/styles/bpmn-theme.css) | Embedded diagram and third-party control theming |
-| [src/components/ui.tsx](src/components/ui.tsx) | Shared dialog, tab, callout, empty-state, and progress markup |
-| [src/app/AppShell.tsx](src/app/AppShell.tsx) | Navigation grouping, collapse behavior, brand placement |
-| [src/app/theme.tsx](src/app/theme.tsx) | Theme resolution and persistence |
-| [src/components/BrandMark.tsx](src/components/BrandMark.tsx) | Product-specific mark |
-| [src/features/analytics/charts.tsx](src/features/analytics/charts.tsx) | Chart composition, legends, axes, and tooltips |
-| [src/features/analytics/chartTheme.ts](src/features/analytics/chartTheme.ts) | Chart color resolution |
-| [src/main.tsx](src/main.tsx) | Stylesheet order: vendor CSS, global styles, BPMN theme, feature styles |
+`border-radius: var(--radius-xl)`, `--tile-shadow`, min-height 150 px. Interior elements: `.tile-icon` (44 × 44, radius 12), `.tile-title` (16 px 650), `.tile-text` (13 px muted), `.tile-meta` (auto margin-top, 11 px), `.tile-num` (absolute top-right, 40 px 800 in `--tone-soft`).
 
-For a new implementation brief: **Build a compact analytical workspace with cool neutral surfaces, thin borders, restrained shadows, 14px sans-serif body text, 6px controls, 10px cards, blue primary actions, sparse orange accents, outline icons, readable data displays, and complete light/dark themes. Preserve clear grouping and contextual explanation throughout.**
+Hover: `translateY(−3 px)` (reduced-motion respects `prefers-reduced-motion`).
+
+### Doors
+
+Section entry points on the home page and Learn index. `.tile.door` adds a `linear-gradient(155deg, --tone-soft, --bg-elevated 72%)` background, a 52 × 52 tone-coloured icon, and an auto-margin "Open" footer. On narrow screens (< 620 px) doors reflow to a horizontal grid-row layout.
+
+`.lrn-door` (Learn doors) are taller cards with an art panel at the top (`--tone-soft` background), body with icon + number, and a footer with progress bar and go arrow.
+
+---
+
+## 9. Learn-specific components
+
+### Section header (`.lrn-head`)
+
+Gradient left-to-right from `--tone-soft` to `--bg-elevated`. Contains: back link (`.lrn-back`), tone icon (56 × 56, radius 18), h1, lede, and an optional aside (button row).
+
+### Pager (`.lrn-pager`)
+
+Two-column grid. Each link (`.lrn-pager-link`) is a bordered card, min-height 72 px. `.is-next` has a right-aligned gradient in `--tone-soft`.
+
+### Chips (`.lrn-chip`)
+
+Pill, 32 px min-height, `--tone` border and soft background. Chip number uses a filled circle in `--tone`.
+
+### Lesson article (`.lesson-article`)
+
+max-width 76ch, 15 px body, 1.7 line-height. Headings: h2 20 px, h3 16 px. Callouts, quotes (`.lesson-quote`), and try-it blocks (`.lesson-try`) have tone-coloured left borders.
+
+### Quiz
+
+Rendered at lesson end. Wrapper `.quiz` has a gradient heading with a tone icon. Each question `.quiz-q` shows options as full-width buttons. After submission: `.is-right` (success colours), `.is-wrong` (error colours), `.quiz-feedback` with an inline explanation.
+
+---
+
+## 10. Case components
+
+`.cs-step` — pill step buttons with a numbered circle. `[aria-current="step"]` gets a 2 px tone border and soft background.
+
+`.cs-option` — full-width decision buttons. After selection: `.verdict-strong` (success border), `.verdict-weak` (error border). Feedback appears as `.cs-feedback` below the option text.
+
+`.cs-body` — max-width 820 px, `.cs-lead` at 15.5 px.
+
+---
+
+## 11. Reference components
+
+`.ref-card` — tile in the concepts grid, left accent border in `--tone`, clamp-2 summary.
+
+`.ref-core .tile` — gradient core-concept tile, 38 × 38 tone icon.
+
+`.ref-search` — pill search input with leading SVG icon.
+
+`.ref-chips` — stream filter chips. Inactive chips use `--border-strong` / `--bg-elevated`.
+
+**Timeline map** — full-bleed (`.ref-page`, `.content--bleed`). The pan/zoom canvas is `.ref-tl-pane` (overflow hidden, grab cursor). Bubbles are `.ref-map-bubble` (absolute positioned, circle, `--tone-soft` fill, `--tone` border). `.is-major` has a 3 px border. Labels are `.ref-map-label` (pointer-events none). The floating action bar `.ref-map-bar` sits top-right of the pane. Zoom controls `.ref-tl-controls` are bottom-right, stacked vertically, backdrop-blurred.
+
+---
+
+## 12. Studio components (`.st-*`)
+
+`.st-designs` — grid of saved design cards, auto-fill ≥ 440 px. Each `.st-design-item` is an elevated card with a 180 px preview thumbnail (`.st-design-preview`).
+
+`.st-hero` — two-column hero with h1, lede, CTA buttons, and an SVG illustration (`.st-hero-art`).
+
+Studio editor itself is a full-bleed React Flow canvas; styles are in `src/features/studio/studio.css`.
+
+---
+
+## 13. Figure system
+
+Figures render through `src/ui/figure/FigureCard.tsx`. All cards use `border-radius: var(--radius-lg)` and `--tile-shadow` (`.figure-card`). The walkthrough bar (Play / Step / Reset) respects `prefers-reduced-motion`. Charts use `--chart-*` tokens; every chart has a data table alternative.
+
+Graph figures (node–edge diagrams) are pre-laid-out at build time by elkjs and stored in `layouts.generated.json`. After changing `graphDefs.ts`, run `npm run gen:layouts`.
+
+---
+
+## 14. Responsive breakpoints
+
+| Breakpoint | Change |
+|---|---|
+| ≥ 1001 px | Top toolbar hidden; sidebar always visible |
+| ≤ 1240 px | Learn doors: 4 → 2 columns; case doors: 3 → 2 |
+| ≤ 1100 px | `.workspace` becomes single-column; `.grid.three` → 2 columns; `.tiles.four` → 2 |
+| ≤ 960 px | `.split` stacks; `.workspace.inspector` stacks; Learn doors → 1 column |
+| ≤ 900 px | `.with-index` stacks; `.grid.two`/`.three` → 1 column; `.lab-layout` stacks |
+| ≤ 820 px | Shell → single column; sidebar becomes a fixed drawer; toolbar visible; `.stepper` hidden; mobile-only elements shown |
+| ≤ 760 px | Lesson cards: lesson-go chevron hidden; `.lrn-quick-fams` stacks |
+| ≤ 720 px | Timeline map pane hidden; replaced by `.ref-map-list` |
+| ≤ 620 px | Doors reflow to horizontal rows |
+| ≤ 520 px | Journey bubbles smaller; `.tiles.three` → 2 columns; `.fit-row` stacks |
+| 390 px | Minimum supported width; Playwright tests this explicitly |
+
+---
+
+## 15. Accessibility
+
+- Minimum contrast: 4.5:1 for body text; 3:1 for large text. `--text-subtle` at small sizes should be avoided — use `--text-muted` instead (`.subtle-text` class has a comment explaining this).
+- Focus ring: `var(--focus-ring)` applied via `:focus-visible`. Never remove `:focus-visible` outlines.
+- All interactive figures have an "As text" table alternative.
+- Charts have data tables via `<details>` or adjacent `<table>`.
+- The drawer Menu button moves focus into the sidebar; Escape closes it and returns focus.
+- Dialogs trap focus. `aria-current="page"` marks active nav links; `aria-current="step"` marks the active step in steppers.
+- axe coverage runs on all core routes in both themes in the Playwright suite.
+
+---
+
+## 16. Theming
+
+Three modes: **light** (`[data-theme="light"]`), **dark** (`[data-theme="dark"]`), and **system** (follows `prefers-color-scheme`). The choice is saved to localStorage as `"theme"`. The `ThemeProvider` applies `data-theme` to `<html>`.
+
+The theme switch in the sidebar bottom row cycles light → dark → system. On mobile (< 820 px) a single icon button cycles through the three modes instead.
+
+The playful-layer dark tokens also target `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` so the system-theme case inherits dark family tokens without a `data-theme` attribute.

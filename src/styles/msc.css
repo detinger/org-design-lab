@@ -1,11 +1,10 @@
-/* Design language ported from ModSimCompass (app.css, playful.css, learn.css, tools.css), Nov 2026.
-   Same base tokens as this app (STYLE.md); this file adds the shell, controls, surfaces and the "playful" layer:
-   tone families, hero, tiles/doors, section banners, chips, pager, stat tiles. Colours only via tokens.
+/* Shell, controls, surfaces and the "playful" layer: tone families, hero, tiles/doors, section banners,
+   chips, pager, stat tiles. Colours only via tokens.
    Left out on purpose: global input element rules (Studio styles its own inputs), chart rules (src/ui/figure),
    and the image-figure rules (figures use src/ui/figure/figure.css). */
 
 
-/* ModSimCompass semantic aliases (tokens.css §2.1 there) */
+/* Semantic aliases */
 :root {
   --ms-selection: var(--primary);
   --ms-selection-soft: var(--primary-soft);
@@ -22,7 +21,7 @@
   --ms-panel: var(--bg-elevated);
 }
 
-/* ── Eyebrow (ModSimCompass: sentence case, not uppercase) ── */
+/* ── Eyebrow (sentence case, not uppercase) ── */
 .eyebrow { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
 
 
@@ -299,8 +298,7 @@ details[open] > summary { margin-bottom: 6px; }
 }
 
 /* ── Playful layer (playful.css) ── */
-/* ModSimCompass — playful layer (owner direction, 20 Nov 2026: visual, uncluttered, playful).
-   Builds only on central tokens plus four family accents taken from the course family guide. */
+/* ── Playful layer: tone families and family accents ── */
 :root {
   --fam-relationships: #3b6fe0; --fam-relationships-soft: #e7eefc;
   --fam-uncertainty: #2e8f7a;   --fam-uncertainty-soft: #e2f3ef;
@@ -618,7 +616,7 @@ h2 svg.thumb { width: 64px; height: 28px; }
 }
 @media (max-width: 620px) { .lrn-pager { grid-template-columns: minmax(0, 1fr); } }
 
-/* Figures share the tile look (ModSimCompass figure cards: large radius, soft shadow). */
+/* Figures share the tile look: large radius, soft shadow. */
 .figure-card { border-radius: var(--radius-lg); box-shadow: var(--tile-shadow); }
 
 /* Toolbar title (this app has no project chip; it shows where you are). */

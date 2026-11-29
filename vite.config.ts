@@ -15,7 +15,7 @@ export default defineConfig({
     // Libraries used only by lazily loaded pages are pre-bundled at dev-server start. Otherwise Vite discovers them
     // on first visit and re-optimizes mid-session, which can leave a tab with two React instances
     // ("Invalid hook call" / "useMemoCache of null" in the Studio editor).
-    include: ['@xyflow/react', 'react-compiler-runtime', 'cytoscape', 'minisearch', 'idb', 'zustand', 'zustand/middleware'],
+    include: ['@xyflow/react', 'react-compiler-runtime', 'minisearch', 'idb', 'zustand', 'zustand/middleware'],
   },
   test: {
     environment: 'jsdom',

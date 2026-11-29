@@ -7,8 +7,8 @@ import { useTheme, type ThemePreference } from './theme';
 import { ALL_PATHS } from '@/data/learning/paths';
 
 /**
- * App shell in the ModSimCompass design language: a sidebar of sections, each with its pages always in view on a
- * desktop, a three-way theme switch at the bottom, and a drawer on narrow screens.
+ * App shell: a sidebar of sections, each with its pages always in view on a desktop,
+ * a three-way theme switch at the bottom, and a drawer on narrow screens.
  */
 
 /** The app's mark: a ring with a small organisation tree, the top node in the accent colour. */
