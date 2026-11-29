@@ -21,7 +21,7 @@ The application is static and works without an account, backend, API key or AI s
 
 ## Local development
 
-Prerequisite: Node.js 22.12 or newer (see `.nvmrc`) and npm.
+Prerequisite: Node.js 24 or newer (see `.nvmrc`) and npm.
 
 ```bash
 npm install
@@ -62,7 +62,7 @@ The static output is written to `dist/`. The two hosting targets use that same o
 ### Netlify
 
 1. Import the GitHub repository into Netlify.
-2. Keep the repository root as the base directory. `netlify.toml` pins Node 22.12, runs `npm run build`, and publishes `dist`.
+2. Keep the repository root as the base directory. `netlify.toml` pins Node 24, runs `npm run build`, and publishes `dist`.
 3. Deploy without adding environment variables. In particular, never place a secret in a `VITE_*` variable because Vite intentionally embeds those values in browser code.
 4. Verify `GET /health` returns `ok`, then run `BASE_URL=https://your-site.netlify.app npm run smoke:host`.
 
@@ -71,7 +71,7 @@ The first Netlify rewrite preserves `/health`; the final `200` rewrite sends all
 ### Railway
 
 1. Create a Railway service from the GitHub repository and let Railway detect the root `Dockerfile`.
-2. Generate a public domain. The image builds with Node 22.12 and serves `dist` with Caddy on Railway's injected `PORT` (falling back to 3000 locally).
+2. Generate a public domain. The image builds with Node 24 and serves `dist` with Caddy on Railway's injected `PORT` (falling back to 3000 locally).
 3. In the service settings, set the health-check path to `/health`. No application variables are required.
 4. Run `BASE_URL=https://your-service.up.railway.app npm run smoke:host`.
 

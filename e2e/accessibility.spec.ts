@@ -37,8 +37,8 @@ test('keyboard navigation exposes skip link, tabs, and dismissible mobile naviga
   const timeline = page.getByRole('tab', { name: 'Timeline' });
   await timeline.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Concept graph' })).toBeFocused();
-  await expect(page.getByRole('tab', { name: 'Concept graph' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Concepts' })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Concepts' })).toHaveAttribute('aria-selected', 'true');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

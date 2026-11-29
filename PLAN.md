@@ -211,9 +211,9 @@ docs/               — DECISIONS.md, CONTENT_GUIDELINES.md, FRAMEWORK_CROSSWALK
 
 Both targets serve the same `dist/` output. No runtime variables or secrets. Never put a secret in a `VITE_*` variable.
 
-**Netlify** — `netlify.toml`: Node 22.12, `npm run build`, publishes `dist`. First rewrite preserves `/health`; final `200` rewrite sends all unknown paths to `index.html`.
+**Netlify** — `netlify.toml`: Node 24, `npm run build`, publishes `dist`. First rewrite preserves `/health`; final `200` rewrite sends all unknown paths to `index.html`.
 
-**Railway** — root `Dockerfile`: Node 22.12 build stage + Caddy serving `dist` on `PORT` (default 3000). Health path `/health`. No application variables required.
+**Railway** — root `Dockerfile`: Node 24 build stage + Caddy serving `dist` on `PORT` (default 3000). Health path `/health`. No application variables required.
 
 Smoke test after deploy: `BASE_URL=https://your-host npm run smoke:host`.  
 Full manual journey in `docs/RELEASE_CHECKLIST.md` before tagging a release.

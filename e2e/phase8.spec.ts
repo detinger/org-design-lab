@@ -39,25 +39,25 @@ test('cases are read-and-decide studies with local progress, export and reset', 
   await expect(page.getByText('0 of 4 done')).toBeVisible();
 });
 
-test('Reference tabs: core concepts, concept graph, and search-driven compare', async ({ page }) => {
+test('Reference tabs: concepts view, timeline map, and search', async ({ page }) => {
   await page.goto('/encyclopedia');
   await expect(page.getByRole('heading', { name: 'Core concepts' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Team Topologies/ }).first()).toBeVisible();
 
-  await page.getByRole('tab', { name: 'Concept graph' }).click();
-  await expect(page.getByRole('img', { name: /Concept graph with \d+ concepts/ })).toBeVisible();
+  // Switch to Timeline tab
+  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await expect(page).toHaveURL(/tab=timeline/);
+  await expect(page.getByRole('region', { name: /Map of organisation design/ })).toBeVisible();
 
-  await page.getByRole('tab', { name: 'Compare' }).click();
-  const add = page.getByLabel('Add a concept to compare');
-  await add.fill('COBIT');
-  await page.getByRole('option').filter({ hasText: 'COBIT 2019' }).getByRole('button').click();
-  await add.fill('38500');
-  await page.getByRole('option').filter({ hasText: 'ISO/IEC 38500' }).getByRole('button').click();
-  await expect(page.getByRole('rowheader', { name: 'When not to use' })).toBeVisible();
-  await page.getByRole('button', { name: 'Remove COBIT 2019 from comparison' }).click();
-  await expect(page.getByText('Add at least 2 concepts')).toBeVisible();
+  // Switch back to Concepts
+  await page.getByRole('tab', { name: 'Concepts' }).click();
+  await expect(page).not.toHaveURL(/tab=timeline/);
 
-  // Old Explore deep links land on the matching Reference tab
+  // Search works
+  await page.getByLabel('Search encyclopedia').fill('COBIT');
+  await expect(page.getByRole('link', { name: /COBIT 2019/ })).toBeVisible();
+
+  // Old Explore deep links redirect to Reference, preserving query params
   await page.goto('/explore?tab=compare&ids=cobit,iso-38500');
   await expect(page).toHaveURL(/\/encyclopedia\?tab=compare&ids=cobit,iso-38500/);
 });
