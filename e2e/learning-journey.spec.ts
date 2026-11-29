@@ -5,7 +5,7 @@ import { getLesson } from '../src/data/learning/paths';
  * Phase 3 exit gate: start on the home dashboard, learn Weber/Conway/Team Topologies,
  * compare them, open a working diagram, finish a quiz and see accurate feedback.
  */
-test('learner journey: home → articles → compare → diagram → quiz', async ({ page }) => {
+test('learner journey: home → articles → timeline → diagram → quiz', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
 
@@ -26,10 +26,10 @@ test('learner journey: home → articles → compare → diagram → quiz', asyn
     await expect(page.getByRole('heading', { name: 'Try it' })).toBeVisible();
   }
 
-  // Compare desk opens pre-filled from the article
-  await page.getByRole('link', { name: /Compare with related concepts/ }).click();
-  await expect(page).toHaveURL(/tab=compare&ids=team-topologies/);
-  await expect(page.getByRole('table')).toContainText('Team Topologies');
+  // The Concepts / Timeline chooser on a concept page opens the map centred on that concept
+  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await expect(page).toHaveURL(/\/encyclopedia\?tab=timeline/);
+  await expect(page.getByRole('region', { name: /Map of organisation design/ })).toBeVisible();
 
   // Working interactive, embedded inline in a Foundations lesson (no separate page)
   await page.goto('/learn/foundations');
